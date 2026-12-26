@@ -161,6 +161,9 @@ INITIAL_PERMISSION_SPECS: tuple[PermissionSeedSpec, ...] = (
     PermissionSeedSpec("admin:tavern", "酒馆与世界书", "menu", None, "/tavern", 80),
     PermissionSeedSpec("admin:tavern:read", "查看酒馆与世界书", "api", "admin:tavern", "", 81),
     PermissionSeedSpec("admin:tavern:write", "维护酒馆与世界书", "button", "admin:tavern", "", 82),
+    # 对话与分支运维
+    PermissionSeedSpec("admin:chat", "对话与分支运维", "menu", None, "/chats", 90),
+    PermissionSeedSpec("admin:chat:read", "查看对话与分支记录", "api", "admin:chat", "", 91),
 )
 
 OPS_AUDITOR_PERMISSION_CODES: frozenset[str] = frozenset(
@@ -188,6 +191,8 @@ OPS_AUDITOR_PERMISSION_CODES: frozenset[str] = frozenset(
         "admin:llm:read",
         "admin:tavern",
         "admin:tavern:read",
+        "admin:chat",
+        "admin:chat:read",
     }
 )
 

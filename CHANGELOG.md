@@ -7,7 +7,16 @@
 ## [Unreleased]
 
 ### Added
-- 规划推进 Phase 1 核心业务域落地（双账号首版 Alembic 迁移、双端隔离认证与动态 RBAC、不可篡改审计与角色卡 V2/V3 广场），详见 [docs/designs/v2-master-plan.md](docs/designs/v2-master-plan.md)。
+- **Phase 2 · 后端核心叙事与内容全领域引擎及管理后台运营 API（迁移 `0002`）**：
+  - 新增 18 张业务表（全站共 29 张核心表 + 2 张 RBAC 多对多关联表）与可逆单轨 Alembic 迁移 `0002_narrative_and_content_tables.py`（含 `world_book_entries` 的 `pgvector` HNSW 余弦部分索引与运行时账号 DML 授权）。
+  - 落地 SillyTavern V2/V3 PNG (`tEXt`/`iTXt`) 与 JSON 无损编解码、像素/Chunk 防炸弹保护、防 IDOR 角色市场/互动/打赏及流式图片代理。
+  - 落地单轨世界书（Aho-Corasick 版本化缓存自动机 + `pgvector` HNSW 混合召回与安全降级）与付费 Mod 升序双锁 90/10 购买及凭证强校验激活优先级矩阵。
+  - 落地四协议加密 LLM 网关（OpenAI / Anthropic / Gemini / Ollama）、跨 Chunk `<think>` 解析器、实时可观测指标追踪、DB 持久化酒馆预设与 0.2s 防 ReDoS 安全正则沙箱，以及鉴权限流 TTS 合成。
+  - 落地三段短事务 SSE 推流与 Redis Abort 优雅中止总线、6 步可插拔叙事管线、38 变量主控台、6-Tab 纯语义叙事状态机与流式 `<narrative_delta>` 零泄漏过滤器，以及基于 PostgreSQL `WITH RECURSIVE` 的 DAG 分支树（Fork / Switch / Truncate）。
+  - 落地后台 6 大运营与沙箱模块（真实 SQL 聚合大盘、C 端用户治理与踢下线、角色审核、分支感知只读对话审计、`MultiFernet` 渠道加密/轮换/探活/沙箱、系统酒馆与世界书风控），离线导出 `@spikeai/api-types` 全量 OpenAPI 3.1 契约（99 paths / 291 schemas）。
+- **Phase 1 · 后端安全基座、单轨迁移 `0001`、双端认证、动态 RBAC、CSO 账本与不可篡改审计**：
+  - 落地首批 11 张核心表与 2 张多对多关联表及 `POSTGRES_APP_USER` 只追加防篡改权限回收，实现双端独立 `PyJWT` + Refresh 家族重放吊销、升序行锁 CSO 双币钱包与防重复冲正、防提权动态 RBAC 及脱敏审计日志。
+- 规划推进 Phase 3 C 端 React 19 四断点壳层与核心社区页面真联调，详见 [docs/designs/v2-master-plan.md](docs/designs/v2-master-plan.md)。
 
 ---
 

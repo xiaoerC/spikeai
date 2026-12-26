@@ -107,4 +107,20 @@
 ### 3. 优雅中止协议
 * 用户点击「停止生成」、切换分支或卸载对话组件时，前端必须同时执行：
   1. 立即调用 `AbortController.abort()` 释放本地流；
-  2. 异步通知后端中止端点（携 `stream_id`），由后端通过 Redis Abort 频道即时关闭上游 LLM 连接并进入 Stage 3 按已输出 Token 结算与退差。
+  2. 异步通知后端中止端点 `POST /api/v1/chat/streams/{stream_id}/stop`，由后端通过 Redis Abort 频道即时关闭上游 LLM 连接并进入 Stage 3 按已输出 Token 结算与退差。
+
+---
+
+## 五、 全量路由域分组总览
+
+* **C 端业务域（`/api/v1/*`，`aud="spikeai:client"`）**：
+  * `/health`、`/ready`：进程存活与 PostgreSQL/Redis 依赖就绪探针
+  * `/auth/*`、`/users/*`、`/wallet/*`：注册登录、Refresh 轮换、资料与邀请统计、双币 CSO 账本、日签与升序行锁打赏
+  * `/characters/*`、`/upload/*`：角色市场筛选、防 IDOR 详情、CRUD、SillyTavern V2/V3 角色卡导入导出、互动评论打赏及流式图片代理
+  * `/worldbooks/*`、`/mods/*`：单轨世界书（`pgvector` HNSW + Aho-Corasick）与付费 Mod 凭证激活优先级矩阵
+  * `/llm/models`、`/tavern/*`、`/tts/*`：公开可用模型透明指标目录、数据库持久化酒馆预设与安全正则、鉴权限流 TTS 合成
+  * `/chat/*`：会话与消息管理、DAG 分支树（Fork/Switch/Truncate）、38 变量主控台、6-Tab 状态机及三段短事务 SSE 推流/中止
+* **运营管理后台域（`/api/v1/admin/*`，`aud="spikeai:admin"` + 动态 RBAC）**：
+  * `/admin/auth/*`、`/admin/dashboard/*`、`/admin/rbac/*`：后台鉴权与动态菜单树、实时聚合大盘、组织部门/权限树/防提权角色与管理员管理
+  * `/admin/c-users/*`、`/admin/characters/*`、`/admin/chats/*`：C 端用户治理与踢下线、全站角色卡一致筛选与审核、分支感知只读对话审计
+  * `/admin/finance/*`、`/admin/llm/*`、`/admin/tavern/*`、`/admin/audit/*`：强幂等调账与防重放冲正、`MultiFernet` 加密渠道与密钥轮换/探活/实时沙箱、系统酒馆与世界书风控、不可篡改审计日志检索

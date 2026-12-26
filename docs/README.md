@@ -23,7 +23,7 @@ docs/
 │   └── 0006-前后台React19同构与OpenAPI单真源契约.md
 ├── architecture/
 │   ├── tech-stack.md                          # [权威基线] 三端、@spikeai/api-types 与基础设施技术栈基线
-│   └── data-dictionary.md                     # [数据现态] Phase 0 空表基线 (0000)、双账号权限规范与建模契约
+│   └── data-dictionary.md                     # [数据现态] 29 张核心表数据字典 (迁移 0001–0002)、双账号权限规范与 ER 契约
 ├── api/
 │   └── contract-and-sse.md                    # [接口契约] 统一 ApiResponse[T] 信封、标准错误码字典与结构化 SSE 协议
 ├── operations/
@@ -40,7 +40,7 @@ docs/
 
 1. **现态基线、契约与安全运维文档（受 `scripts/doc_governance_check.py` 自动化校验）**
    * [STATUS.md](STATUS.md) 与 [HANDOFF.md](HANDOFF.md)：项目诚实现状与研发/Agent 接手入口。
-   * [tech-stack.md](architecture/tech-stack.md) 与 [data-dictionary.md](architecture/data-dictionary.md)：三端技术栈基线与数据库迁移现态（当前基线 `0000`）。
+   * [tech-stack.md](architecture/tech-stack.md) 与 [data-dictionary.md](architecture/data-dictionary.md)：三端技术栈基线与数据库迁移现态（29 张核心表，迁移 `0001–0002`）。
    * [contract-and-sse.md](api/contract-and-sse.md) 与 [SECURITY.md](../SECURITY.md)：统一响应信封、错误码字典、结构化 SSE 事件流协议与威胁模型。
    * [production-runbook.md](operations/production-runbook.md)：本机 Docker 启动、容器生产部署、Alembic 双账号迁移回滚与 `MultiFernet` 零停机轮换 SOP。
 

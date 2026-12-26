@@ -1,6 +1,6 @@
 # SpikeAI v2 技术栈与工程治理基线
 
-> **权威性说明**：本文档定义 SpikeAI (叙梦 Naro) v2 全栈系统的锁定技术栈、包管理边界与依赖红线。当前处于 Phase 0 干净工程底座（数据库迁移基线 `0000`），架构决策依据见 [ADR-0001..0006](../adr/README.md)。
+> **权威性说明**：本文档定义 SpikeAI (叙梦 Naro) v2 全栈系统的锁定技术栈、包管理边界与依赖红线。当前后端全量核心域已落盘（29 张核心表，数据库单轨迁移范围 `0001–0002`），架构决策依据见 [ADR-0001..0006](../adr/README.md)。
 
 ---
 
@@ -24,7 +24,7 @@
 ### 1. 异步后端 (`backend/` · `:8080`)
 * **运行时与构建**：Python `>= 3.12` + **`uv`** + `hatchling`；严格启用 `mypy (strict=true)` 与 `ruff`。
 * **Web 与通信**：`fastapi`、`uvicorn[standard]`、`pydantic`、`pydantic-settings`、`python-multipart`、`httpx`（事件循环级共享异步连接池，用于多协议 LLM 流式网关）。
-* **存储与迁移**：`sqlalchemy[asyncio]` + `asyncpg` + `alembic`（单轨迁移，当前基线 `0000`）+ `pgvector` + `redis[hiredis]` + `minio`（流式代理）。
+* **存储与迁移**：`sqlalchemy[asyncio]` + `asyncpg` + `alembic`（单轨迁移 `0001–0002`）+ `pgvector` + `redis[hiredis]` + `minio`（流式代理）。
 * **领域与安全库**：`pillow`、`pyahocorasick`、`regex`、`PyJWT`、`cryptography`（`MultiFernet`）。
 * **严禁引入依赖**：同步数据库驱动（`psycopg2` / 同步 `psycopg`）、重型黑盒编排框架（`langgraph` / `langchain` 全家桶）、已废弃存在安全隐患的 `python-jose`（存量过渡清理完即彻底移除）、AGPL 传染协议组件。
 

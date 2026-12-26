@@ -127,6 +127,186 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/c-users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 分页筛选 C 端用户列表
+         * @description 按邮箱/昵称关键词与状态分页检索 C 端用户及其资料与双币余额。
+         */
+        get: operations["list_c_users_api_v1_admin_c_users_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/c-users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查看 C 端用户完整档案
+         * @description 返回指定 C 端用户的基础信息、成长资料、钱包余额及创作/会话统计。
+         */
+        get: operations["get_c_user_detail_api_v1_admin_c_users__user_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/c-users/{user_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 启用或禁用 C 端用户账号
+         * @description 变更 C 端账号状态; 禁用时递增 token_version 强制踢下线并写入审计日志。
+         */
+        patch: operations["update_c_user_status_api_v1_admin_c_users__user_id__status_patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/characters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 分页查询全站角色卡列表
+         * @description 按关键词、状态、分类、NSFW 与创作者分页检索全站角色卡。
+         */
+        get: operations["list_characters_api_v1_admin_characters_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/characters/{character_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查看角色卡完整审核详情
+         * @description 返回指定角色卡的完整设定正文、审核状态与聚合热度指标。
+         */
+        get: operations["get_character_detail_api_v1_admin_characters__character_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/characters/{character_id}/review": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 执行角色卡审核动作 (通过上架 / 违规封禁 / 退回草稿)
+         * @description 流转角色卡审核状态并同事务落盘不可篡改审计日志。
+         */
+        post: operations["review_character_api_v1_admin_characters__character_id__review_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/chats/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 只读分页查询全站对话会话
+         * @description 按用户、角色卡、关键词与归档状态分页查询全站对话会话元数据。
+         */
+        get: operations["list_chat_sessions_api_v1_admin_chats_sessions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/chats/sessions/{session_id}/transcript": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 只读查看会话指定分支或活跃分支的完整对话记录
+         * @description 按 DAG 剧情分支只读展开完整有序对话记录、上下文追踪与 Token/计费元数据。
+         */
+        get: operations["get_chat_session_transcript_api_v1_admin_chats_sessions__session_id__transcript_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/dashboard/overview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取实时聚合的运营总览指标与近 7 日趋势
+         * @description 返回全站用户、角色卡、对话、双币流通、在线模型渠道与近 7 日趋势聚合指标。
+         */
+        get: operations["get_dashboard_overview_api_v1_admin_dashboard_overview_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/finance/adjust": {
         parameters: {
             query?: never;
@@ -181,6 +361,162 @@ export interface paths {
         get: operations["list_finance_transactions_api_v1_admin_finance_transactions_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/llm/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查询规范化 LLM 模型目录
+         * @description 按渠道、档位、启用与公开状态筛选规范化模型目录。
+         */
+        get: operations["list_models_api_v1_admin_llm_models_get"];
+        put?: never;
+        /**
+         * 新增规范化 LLM 模型目录项
+         * @description 创建模型目录配置、双币定价与能力标记并写入审计日志。
+         */
+        post: operations["create_model_api_v1_admin_llm_models_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/llm/models/{model_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 更新规范化 LLM 模型配置
+         * @description 更新模型计费、能力标记、默认预设与上下线状态并写入审计日志。
+         */
+        put: operations["update_model_api_v1_admin_llm_models__model_id__put"];
+        post?: never;
+        /**
+         * 删除规范化 LLM 模型
+         * @description 删除模型目录项并记录审计日志。
+         */
+        delete: operations["delete_model_api_v1_admin_llm_models__model_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/llm/providers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查询全站加密 LLM 渠道列表 (仅含脱敏掩码)
+         * @description 查询 LLM 渠道清单与模型计数, 绝不返回明文或密文 API Key。
+         */
+        get: operations["list_providers_api_v1_admin_llm_providers_get"];
+        put?: never;
+        /**
+         * 新增加密 LLM 渠道
+         * @description 经 network_guard 校验基址并以 MultiFernet 加密保存 API Key。
+         */
+        post: operations["create_provider_api_v1_admin_llm_providers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/llm/providers/rotate-keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 零停机批量轮换全站渠道 API Key 密文
+         * @description 使用 MultiFernet 首密钥重加密全站渠道密文并记录审计日志。
+         */
+        post: operations["rotate_provider_keys_api_v1_admin_llm_providers_rotate_keys_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/llm/providers/{provider_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 更新加密 LLM 渠道配置
+         * @description 更新渠道地址、超时、启用状态或重加密 API Key 并写入审计日志。
+         */
+        put: operations["update_provider_api_v1_admin_llm_providers__provider_id__put"];
+        post?: never;
+        /**
+         * 删除 LLM 渠道
+         * @description 删除渠道及其下属模型目录项并记录审计日志。
+         */
+        delete: operations["delete_provider_api_v1_admin_llm_providers__provider_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/llm/providers/{provider_id}/probe": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 渠道安全连通性探活 (严格仅向已存基址发起)
+         * @description 向数据库既有渠道地址发起受 SSRF 重定向保护的探活并刷新健康状态。
+         */
+        post: operations["probe_provider_api_v1_admin_llm_providers__provider_id__probe_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/llm/sandbox/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 后台模型真实单轮对话测试沙箱
+         * @description 解密渠道凭据并经 network_guard 向真实上游模型发起单轮测试请求。
+         */
+        post: operations["sandbox_chat_api_v1_admin_llm_sandbox_chat_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -367,6 +703,114 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/tavern/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查询系统级酒馆预设列表
+         * @description 查询全部 ``scope='system'`` 系统级酒馆预设配置。
+         */
+        get: operations["list_system_presets_api_v1_admin_tavern_presets_get"];
+        put?: never;
+        /**
+         * 新增系统级酒馆预设
+         * @description 创建系统级酒馆预设 (设为默认时自动清除其他系统预设默认标记) 并写审计。
+         */
+        post: operations["create_system_preset_api_v1_admin_tavern_presets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tavern/presets/{preset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 更新系统级酒馆预设 (自动递增版本号)
+         * @description 更新系统酒馆预设内容、递增 version 并维护默认预设唯一性。
+         */
+        put: operations["update_system_preset_api_v1_admin_tavern_presets__preset_id__put"];
+        post?: never;
+        /**
+         * 删除系统级酒馆预设
+         * @description 删除系统酒馆预设并记录不可篡改审计日志。
+         */
+        delete: operations["delete_system_preset_api_v1_admin_tavern_presets__preset_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tavern/regex/sandbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 防 ReDoS 正则规则安全沙箱测试 (强制 0.2s 超时)
+         * @description 使用 ``regex`` 库强制 0.2 秒超时保护测试正则匹配与替换效果。
+         */
+        post: operations["test_regex_sandbox_api_v1_admin_tavern_regex_sandbox_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tavern/worldbooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 分页查询全站单轨世界书清单与词条统计
+         * @description 分页检索全站单轨世界书及其总词条数、启用词条数与向量化完成度。
+         */
+        get: operations["list_worldbooks_api_v1_admin_tavern_worldbooks_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/tavern/worldbooks/{worldbook_id}/visibility": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 运营调整世界书公开合规状态
+         * @description 调整世界书公开/私有状态并递增缓存版本号, 同步写入审计日志。
+         */
+        patch: operations["update_worldbook_visibility_api_v1_admin_tavern_worldbooks__worldbook_id__visibility_patch"];
+        trace?: never;
+    };
     "/api/v1/auth/change-password": {
         parameters: {
             query?: never;
@@ -467,6 +911,562 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/characters": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 分页检索角色市场或本人创作者工坊
+         * @description 检索公开角色市场或本人创作者工坊, 支持三态标签筛选与多维排序。
+         */
+        get: operations["list_characters_api_v1_characters_get"];
+        put?: never;
+        /**
+         * 新建角色卡
+         * @description 创作者创建角色卡并同步初始化指标行。
+         */
+        post: operations["create_character_api_v1_characters_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/characters/creators/{creator_id}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 关注或取消关注角色创作者
+         * @description 切换关注状态 (严禁自关注) 并返回最新真实粉丝数。
+         */
+        post: operations["toggle_follow_creator_api_v1_characters_creators__creator_id__follow_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/characters/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 导入 SillyTavern V2/V3 PNG 或 JSON 角色卡
+         * @description 解析角色卡, 安全存封面并将内嵌 character_book 写入单轨世界书表。
+         */
+        post: operations["import_character_card_api_v1_characters_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/characters/prologue/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 生成规范化安全序言 HTML 预览片段
+         * @description 根据结构化人设无外部依赖生成经 HTML 转义的安全序言展示片段。
+         */
+        post: operations["preview_prologue_html_api_v1_characters_prologue_preview_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/characters/{character_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取角色卡完整详情
+         * @description 返回角色详情、实时指标、真实创作者粉丝数与访问者互动态, 并累加浏览量。
+         */
+        get: operations["get_character_detail_api_v1_characters__character_id__get"];
+        /**
+         * 更新自有角色卡信息
+         * @description 创作者局部更新自有角色卡设定。
+         */
+        put: operations["update_character_api_v1_characters__character_id__put"];
+        post?: never;
+        /**
+         * 软删除自有角色卡
+         * @description 将自有角色卡标记为 deleted 状态。
+         */
+        delete: operations["delete_character_api_v1_characters__character_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/characters/{character_id}/comments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 分页查询角色卡评论列表
+         * @description 分页返回未删除评论, 遵循角色可见性防 IDOR 保护。
+         */
+        get: operations["list_character_comments_api_v1_characters__character_id__comments_get"];
+        put?: never;
+        /**
+         * 发表角色卡评论或回复
+         * @description 在公开角色卡下发表评论并原子累加有效评论数。
+         */
+        post: operations["create_character_comment_api_v1_characters__character_id__comments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/characters/{character_id}/comments/{comment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * 软删除角色卡评论
+         * @description 仅评论作者或角色创作者可软删除评论并同步递减评论数。
+         */
+        delete: operations["delete_character_comment_api_v1_characters__character_id__comments__comment_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/characters/{character_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 导出 SillyTavern V2/V3 PNG 或 JSON 角色卡
+         * @description 防 IDOR 无损导出角色卡及关联单轨世界书二进制流。
+         */
+        get: operations["export_character_card_api_v1_characters__character_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/characters/{character_id}/favorite": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 收藏或取消收藏公开角色
+         * @description 切换收藏状态并原子维护收藏数与综合热度分。
+         */
+        post: operations["toggle_favorite_character_api_v1_characters__character_id__favorite_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/characters/{character_id}/like": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 点赞或取消点赞公开角色
+         * @description 切换点赞状态并原子维护点赞数与综合热度分。
+         */
+        post: operations["toggle_like_character_api_v1_characters__character_id__like_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/characters/{character_id}/rate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 对公开角色进行 1-5 星评分
+         * @description 提交或修改 1-5 星评分并精确更新总评分人数与总分。
+         */
+        post: operations["rate_character_api_v1_characters__character_id__rate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/characters/{character_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 切换自有角色卡发布状态
+         * @description 在 draft/published/private 间合法切换, 封禁状态禁止创作者自助恢复。
+         */
+        patch: operations["update_character_status_api_v1_characters__character_id__status_patch"];
+        trace?: never;
+    };
+    "/api/v1/characters/{character_id}/tip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 打赏公开角色卡创作者
+         * @description 强制校验 Idempotency-Key, 透传 CSO 90/10 分成钱包并累加角色获赏总额。
+         */
+        post: operations["tip_character_api_v1_characters__character_id__tip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Chat Sessions
+         * @description 分页查询当前用户会话历史列表 (含角色摘要与最近消息时间)。
+         */
+        get: operations["list_chat_sessions_api_v1_chat_sessions_get"];
+        put?: never;
+        /**
+         * Create Chat Session
+         * @description 新建角色会话, 自动初始化默认主线分支、38 变量主控台、6-Tab 状态机与可选开场白。
+         */
+        post: operations["create_chat_session_api_v1_chat_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/sessions/{session_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Chat Session
+         * @description 获取会话完整详情 (含分支列表、主控台与 6-Tab 状态机)。
+         */
+        get: operations["get_chat_session_api_v1_chat_sessions__session_id__get"];
+        put?: never;
+        post?: never;
+        /**
+         * Remove Chat Session
+         * @description 永久删除当前用户拥有的对话会话及其下属记录。
+         */
+        delete: operations["remove_chat_session_api_v1_chat_sessions__session_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Patch Chat Session
+         * @description 更新会话标题、置顶、归档、选用模型、预设或挂载世界书列表。
+         */
+        patch: operations["patch_chat_session_api_v1_chat_sessions__session_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/chat/sessions/{session_id}/branches/fork": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Fork Chat Branch
+         * @description 基于指定历史消息节点分叉创建新剧情线。
+         */
+        post: operations["fork_chat_branch_api_v1_chat_sessions__session_id__branches_fork_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/sessions/{session_id}/branches/{branch_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Chat Branch
+         * @description 重命名或归档指定剧情分支 (默认主线不可归档)。
+         */
+        patch: operations["patch_chat_branch_api_v1_chat_sessions__session_id__branches__branch_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/chat/sessions/{session_id}/branches/{branch_id}/switch": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Switch Chat Branch
+         * @description 切换会话当前活跃剧情分支。
+         */
+        post: operations["switch_chat_branch_api_v1_chat_sessions__session_id__branches__branch_id__switch_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/sessions/{session_id}/branches/{branch_id}/truncate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Truncate Chat Branch
+         * @description 回溯截断分支至指定祖先节点并保护跨分支共享祖先。
+         */
+        post: operations["truncate_chat_branch_api_v1_chat_sessions__session_id__branches__branch_id__truncate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/sessions/{session_id}/control-panel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Chat Control Panel
+         * @description 获取会话 38 变量主控台配置。
+         */
+        get: operations["get_chat_control_panel_api_v1_chat_sessions__session_id__control_panel_get"];
+        /**
+         * Put Chat Control Panel
+         * @description 更新会话 38 变量主控台、玩家人设与长期记忆块。
+         */
+        put: operations["put_chat_control_panel_api_v1_chat_sessions__session_id__control_panel_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/sessions/{session_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Chat Messages
+         * @description 按当前或指定分支返回有序祖先链消息列表。
+         */
+        get: operations["list_chat_messages_api_v1_chat_sessions__session_id__messages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/sessions/{session_id}/messages/{message_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Remove Chat Message
+         * @description 软删除指定消息并在命中分支 head 时自动回退指针。
+         */
+        delete: operations["remove_chat_message_api_v1_chat_sessions__session_id__messages__message_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/sessions/{session_id}/narrative-state": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Chat Narrative State
+         * @description 获取会话 6-Tab 纯语义叙事状态机快照。
+         */
+        get: operations["get_chat_narrative_state_api_v1_chat_sessions__session_id__narrative_state_get"];
+        /**
+         * Put Chat Narrative State
+         * @description 人工更新 6-Tab 叙事状态机 (支持乐观锁版本校验)。
+         */
+        put: operations["put_chat_narrative_state_api_v1_chat_sessions__session_id__narrative_state_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/sessions/{session_id}/stream": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stream Chat Reply
+         * @description 三段短事务 SSE 流式对话: Stage 1 预冻结释放连接后进入零 DB 连接推流。
+         */
+        post: operations["stream_chat_reply_api_v1_chat_sessions__session_id__stream_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/sessions/{session_id}/tree": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Chat Story Tree
+         * @description 返回完整 React Flow DAG 拓扑节点、有向边与分支目录。
+         */
+        get: operations["get_chat_story_tree_api_v1_chat_sessions__session_id__tree_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/streams/{stream_id}/stop": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Stop Chat Stream
+         * @description 校验归属并向 Redis Abort 频道及本地降级集合写入中止信号。
+         */
+        post: operations["stop_chat_stream_api_v1_chat_streams__stream_id__stop_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -487,6 +1487,178 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/llm/models": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查询 C 端公开可用 LLM 模型目录与实时透明指标
+         * @description 返回启用中公开模型的计费规格、能力标记及近期 TTFT / 成功率 / 截断率 / 负载水位。
+         */
+        get: operations["get_public_llm_models_api_v1_llm_models_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mods": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 分页浏览 Mod 广场或本人创作列表
+         * @description 返回 Mod 广场列表, 非本人仅可见 published 状态, 附带用户购买与激活态。
+         */
+        get: operations["list_mods_api_v1_mods_get"];
+        put?: never;
+        /**
+         * 创建叙事 Mod
+         * @description 创建新的叙事 Mod 模组 (支持多锚点补丁、安全正则与默认变量)。
+         */
+        post: operations["create_mod_api_v1_mods_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mods/active/list": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取当前用户激活 Mod 矩阵与聚合补丁摘要
+         * @description 返回当前用户已装配 Mod 列表及按 priority_order 升序聚合的补丁摘要。
+         */
+        get: operations["list_active_mods_api_v1_mods_active_list_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mods/active/reorder": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 批量更新激活 Mod 优先级与开关状态
+         * @description 批量调整当前用户已装配 Mod 的 priority_order 与启用状态。
+         */
+        put: operations["reorder_active_mods_api_v1_mods_active_reorder_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mods/{mod_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取 Mod 详情
+         * @description 返回 Mod 详情, 非公开状态仅创作者本人可查 (防 IDOR)。
+         */
+        get: operations["get_mod_detail_api_v1_mods__mod_id__get"];
+        /**
+         * 更新 Mod 内容与配置
+         * @description 更新 Mod 元数据、定价、补丁与安全正则 (仅创作者)。
+         */
+        put: operations["update_mod_api_v1_mods__mod_id__put"];
+        post?: never;
+        /**
+         * 删除 Mod
+         * @description 删除 Mod 模组 (仅创作者)。
+         */
+        delete: operations["delete_mod_api_v1_mods__mod_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mods/{mod_id}/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 启用或停用 Mod
+         * @description 装配并启用/停用 Mod; 付费 Mod 强制校验购买凭证, 首次装配维护 install_count。
+         */
+        post: operations["activate_mod_api_v1_mods__mod_id__activate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mods/{mod_id}/purchase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 购买付费 Mod (强幂等 + 90/10 分成)
+         * @description 购买 Mod: 强校验 Idempotency-Key, 升序双锁扣款 90/10 分成并写入购买凭证。
+         */
+        post: operations["purchase_mod_api_v1_mods__mod_id__purchase_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/mods/{mod_id}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 切换 Mod 发布状态
+         * @description 切换 Mod 在 draft / published / private 之间的状态 (被封禁禁止自助发布)。
+         */
+        patch: operations["update_mod_status_api_v1_mods__mod_id__status_patch"];
+        trace?: never;
+    };
     "/api/v1/ready": {
         parameters: {
             query?: never;
@@ -501,6 +1673,158 @@ export interface paths {
         get: operations["readiness_probe_api_v1_ready_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tavern/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查询可用的系统酒馆预设与本人自定义预设
+         * @description 返回已启用的系统内置预设以及当前登录用户本人创建的自定义预设列表。
+         */
+        get: operations["list_tavern_presets_api_v1_tavern_presets_get"];
+        put?: never;
+        /**
+         * 创建用户自定义酒馆预设
+         * @description 创建归属当前用户的 ``scope='user'`` 预设并写入版本 1 缓存。
+         */
+        post: operations["create_tavern_preset_api_v1_tavern_presets_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tavern/presets/{preset_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查询单个酒馆预设详情
+         * @description 按 ID 查询启用的系统预设或本人自定义预设 (Redis 版本缓存优先)。
+         */
+        get: operations["get_tavern_preset_api_v1_tavern_presets__preset_id__get"];
+        /**
+         * 更新本人自定义酒馆预设
+         * @description 更新本人自定义预设并单调递增版本号; 系统预设或他人预设一律拒绝 (HTTP 403)。
+         */
+        put: operations["update_tavern_preset_api_v1_tavern_presets__preset_id__put"];
+        post?: never;
+        /**
+         * 删除本人自定义酒馆预设
+         * @description 删除本人自定义预设并失效版本缓存; 系统预设或他人预设一律拒绝 (HTTP 403)。
+         */
+        delete: operations["delete_tavern_preset_api_v1_tavern_presets__preset_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tavern/regex/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 受控防 ReDoS 正则表达式在线测试
+         * @description 在工作线程与 0.2 秒超时隔离保护下验证酒馆正则匹配与替换效果。
+         */
+        post: operations["test_tavern_regex_api_v1_tavern_regex_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tts/synthesize": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 受控限流文本转语音合成 (返回 MP3 字节流)
+         * @description 校验用户登录态、限流配额、白名单音色与语速音调参数后合成并返回 MP3 音频流。
+         */
+        post: operations["synthesize_tts_audio_api_v1_tts_synthesize_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tts/voices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查询受控白名单语音音色目录
+         * @description 返回平台允许调用的中文及多语种 Edge TTS 音色清单。
+         */
+        get: operations["get_tts_voices_api_v1_tts_voices_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/upload/files/{folder}/{filename}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 受控代理读取已存储静态图片资源
+         * @description 经对象存储路径穿越守卫读取文件并附带强缓存与 nosniff 安全头。
+         */
+        get: operations["serve_uploaded_file_api_v1_upload_files__folder___filename__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/upload/image": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 受控流式上传图片至对象存储
+         * @description 流式校验体积上限与图片魔数白名单, UUID 重命名存储并返回受控代理访问路径。
+         */
+        post: operations["upload_image_api_v1_upload_image_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -631,10 +1955,211 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/worldbooks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 分页查询世界书列表
+         * @description 按范围分页返回世界书摘要, 私有世界书仅所有者可见。
+         */
+        get: operations["list_worldbooks_api_v1_worldbooks_get"];
+        put?: never;
+        /**
+         * 创建单轨世界书
+         * @description 创建独立世界书或绑定至本人名下的角色卡。
+         */
+        post: operations["create_worldbook_api_v1_worldbooks_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worldbooks/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 导入标准 SillyTavern WorldBook JSON
+         * @description 导入 SillyTavern 世界书 JSON (兼容字典型与数组型 entries)。
+         */
+        post: operations["import_worldbook_api_v1_worldbooks_import_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worldbooks/{worldbook_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取世界书详情与词条列表
+         * @description 返回指定世界书及其按插入顺序排列的词条列表 (私有书防越权)。
+         */
+        get: operations["get_worldbook_detail_api_v1_worldbooks__worldbook_id__get"];
+        /**
+         * 更新世界书元数据
+         * @description 更新世界书名称、预算、递归配置与可见性 (仅所有者)。
+         */
+        put: operations["update_worldbook_api_v1_worldbooks__worldbook_id__put"];
+        post?: never;
+        /**
+         * 删除世界书
+         * @description 删除世界书并级联清理下属词条与自动机缓存 (仅所有者)。
+         */
+        delete: operations["delete_worldbook_api_v1_worldbooks__worldbook_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worldbooks/{worldbook_id}/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 新增世界书词条
+         * @description 新增词条, 自动计算正文 SHA-256 摘要、Token 估算并递增世界书版本号。
+         */
+        post: operations["create_worldbook_entry_api_v1_worldbooks__worldbook_id__entries_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worldbooks/{worldbook_id}/entries/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * 更新世界书词条
+         * @description 更新词条内容与触发条件; 正文变化时清空待重算向量并递增世界书版本号。
+         */
+        put: operations["update_worldbook_entry_api_v1_worldbooks__worldbook_id__entries__entry_id__put"];
+        post?: never;
+        /**
+         * 删除世界书词条
+         * @description 删除词条并递增世界书版本号使自动机缓存失效。
+         */
+        delete: operations["delete_worldbook_entry_api_v1_worldbooks__worldbook_id__entries__entry_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worldbooks/{worldbook_id}/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 导出标准 SillyTavern WorldBook JSON
+         * @description 导出标准 SillyTavern WorldBook JSON 数据 (私有世界书防越权)。
+         */
+        get: operations["export_worldbook_api_v1_worldbooks__worldbook_id__export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/worldbooks/{worldbook_id}/test-recall": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 调试世界书四步混合召回结果
+         * @description 传入样例对话文本与可选向量, 实时调试目标世界书的命中词条与降级状态。
+         */
+        post: operations["test_worldbook_recall_api_v1_worldbooks__worldbook_id__test_recall_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * ActiveModMatrixData
+         * @description 用户激活 Mod 矩阵列表与聚合补丁摘要响应模型。
+         */
+        ActiveModMatrixData: {
+            /**
+             * Items
+             * @description 当前用户全部已装配 Mod 列表 (按 priority_order 升序)
+             */
+            items?: components["schemas"]["UserActiveModItemData"][];
+            /** @description 当前有效激活 Mod 聚合后的多锚点补丁、安全正则与默认变量 */
+            patch_summary: components["schemas"]["ActiveModPatchSummary"];
+        };
+        /**
+         * ActiveModPatchSummary
+         * @description 当前用户有效激活 Mod 聚合后的多锚点补丁、安全正则与默认变量快照。
+         */
+        ActiveModPatchSummary: {
+            /**
+             * Active Mod Ids
+             * @description 按 priority_order 升序排列的有效激活 Mod ID 列表
+             */
+            active_mod_ids?: string[];
+            /**
+             * Default Variables
+             * @description 按优先级合并后的默认主控变量覆写字典
+             */
+            default_variables?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Patches By Anchor
+             * @description 按提示词锚点聚合的补丁正文列表
+             */
+            patches_by_anchor?: {
+                [key: string]: string[];
+            };
+            /**
+             * Regex Rules
+             * @description 按优先级聚合的受控安全正则规则列表
+             */
+            regex_rules?: {
+                [key: string]: unknown;
+            }[];
+        };
         /**
          * AdminActionAck
          * @description 后台管理操作确认响应。
@@ -653,6 +2178,258 @@ export interface components {
             detail: string;
         };
         /**
+         * AdminCUserDetailOut
+         * @description C 端用户完整档案详情输出。
+         */
+        AdminCUserDetailOut: {
+            /**
+             * Avatar Url
+             * @description 头像路径
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Badges
+             * @description 已解锁勋章代码列表
+             */
+            badges?: string[];
+            /**
+             * Bio
+             * @description 个人简介
+             * @default
+             */
+            bio?: string;
+            /**
+             * Character Count
+             * @description 创作角色卡数 (不含已删除)
+             */
+            character_count: number;
+            /**
+             * Chat Session Count
+             * @description 累计对话会话数
+             */
+            chat_session_count: number;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 注册时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Creator Level
+             * @description 创作者等级
+             */
+            creator_level: number;
+            /**
+             * Creator Xp
+             * @description 创作者经验值
+             */
+            creator_xp: number;
+            /**
+             * Email
+             * @description 注册邮箱
+             */
+            email: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 用户 ID
+             */
+            id: string;
+            /**
+             * Invite Code
+             * @description 专属邀请码
+             */
+            invite_code: string;
+            /**
+             * Invited By Id
+             * @description 邀请人用户 ID
+             */
+            invited_by_id?: string | null;
+            /**
+             * Moon Gems
+             * @description 月华余额
+             */
+            moon_gems: number;
+            /**
+             * Player Level
+             * @description 玩家等级
+             */
+            player_level: number;
+            /**
+             * Player Xp
+             * @description 玩家经验值
+             */
+            player_xp: number;
+            /**
+             * Star Coins
+             * @description 星元余额
+             */
+            star_coins: number;
+            /** @description 账号状态 (active / disabled / deleted) */
+            status: components["schemas"]["CUserStatus"];
+            /**
+             * Token Version
+             * @description 当前令牌版本号
+             */
+            token_version: number;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 最近更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * Username
+             * @description 用户展示昵称
+             * @default
+             */
+            username?: string;
+            /**
+             * Vip Level
+             * @description 会员等级
+             */
+            vip_level: number;
+            /**
+             * Wallet Version
+             * @description 钱包变更版本号
+             */
+            wallet_version: number;
+        };
+        /**
+         * AdminCUserItemOut
+         * @description C 端用户列表条目输出 (含资料与双币余额快照)。
+         */
+        AdminCUserItemOut: {
+            /**
+             * Avatar Url
+             * @description 头像路径
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 注册时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Creator Level
+             * @description 创作者等级
+             */
+            creator_level: number;
+            /**
+             * Email
+             * @description 注册邮箱
+             */
+            email: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 用户 ID
+             */
+            id: string;
+            /**
+             * Invite Code
+             * @description 专属邀请码
+             */
+            invite_code: string;
+            /**
+             * Moon Gems
+             * @description 月华余额
+             */
+            moon_gems: number;
+            /**
+             * Player Level
+             * @description 玩家等级
+             */
+            player_level: number;
+            /**
+             * Star Coins
+             * @description 星元余额
+             */
+            star_coins: number;
+            /** @description 账号状态 (active / disabled / deleted) */
+            status: components["schemas"]["CUserStatus"];
+            /**
+             * Token Version
+             * @description 当前令牌版本号
+             */
+            token_version: number;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 最近更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * Username
+             * @description 用户展示昵称
+             * @default
+             */
+            username?: string;
+            /**
+             * Vip Level
+             * @description 会员等级
+             */
+            vip_level: number;
+        };
+        /**
+         * AdminCUserStatusOut
+         * @description C 端用户状态变更结果响应。
+         */
+        AdminCUserStatusOut: {
+            /**
+             * Email
+             * @description 用户邮箱
+             */
+            email: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 用户 ID
+             */
+            id: string;
+            /** @description 变更前状态 */
+            previous_status: components["schemas"]["CUserStatus"];
+            /**
+             * Sessions Revoked
+             * @description 是否已触发全端令牌版本号递增与会话吊销
+             */
+            sessions_revoked: boolean;
+            /** @description 变更后状态 */
+            status: components["schemas"]["CUserStatus"];
+            /**
+             * Token Version
+             * @description 变更后令牌版本号
+             */
+            token_version: number;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+        };
+        /**
+         * AdminCUserStatusUpdateRequest
+         * @description 变更 C 端用户启用/禁用状态请求。
+         */
+        AdminCUserStatusUpdateRequest: {
+            /**
+             * Reason
+             * @description 运营操作事由说明
+             * @default
+             */
+            reason?: string;
+            /**
+             * Status
+             * @description 目标账号状态 (active / disabled)
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+        };
+        /**
          * AdminChangePasswordRequest
          * @description 管理员自主修改密码请求。
          */
@@ -667,6 +2444,825 @@ export interface components {
              * @description 当前旧密码
              */
             old_password: string;
+        };
+        /**
+         * AdminCharacterDetailOut
+         * @description 角色卡完整审核详情输出。
+         */
+        AdminCharacterDetailOut: {
+            /**
+             * Alternate Greetings
+             * @description 备用开场白列表
+             */
+            alternate_greetings?: string[];
+            /**
+             * Avatar Url
+             * @description 封面头像路径
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Banner Url
+             * @description 详情横幅路径
+             * @default
+             */
+            banner_url?: string;
+            /**
+             * Category
+             * @description 题材分类
+             */
+            category: string;
+            /**
+             * Character Version
+             * @description 角色卡版本号
+             * @default 1.0.0
+             */
+            character_version?: string;
+            /**
+             * Chat Count
+             * @description 累计会话数
+             * @default 0
+             */
+            chat_count?: number;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Creator Email
+             * @description 创作者邮箱
+             */
+            creator_email?: string | null;
+            /**
+             * Creator Id
+             * Format: uuid
+             * @description 创作者用户 ID
+             */
+            creator_id: string;
+            /**
+             * Creator Notes
+             * @description 创作者备注
+             * @default
+             */
+            creator_notes?: string;
+            /**
+             * Creator Username
+             * @description 创作者昵称
+             */
+            creator_username?: string | null;
+            /**
+             * Description
+             * @description 角色人设描述
+             * @default
+             */
+            description?: string;
+            /**
+             * Example Dialogues
+             * @description 示例对话
+             * @default
+             */
+            example_dialogues?: string;
+            /**
+             * Favorite Count
+             * @description 收藏数
+             * @default 0
+             */
+            favorite_count?: number;
+            /**
+             * First Message
+             * @description 首条开场白
+             * @default
+             */
+            first_message?: string;
+            /**
+             * Hot Score
+             * @description 热度分
+             * @default 0
+             */
+            hot_score?: number;
+            /**
+             * Id
+             * Format: uuid
+             * @description 角色卡 ID
+             */
+            id: string;
+            /**
+             * Is Nsfw
+             * @description 是否敏感分级
+             */
+            is_nsfw: boolean;
+            /**
+             * Like Count
+             * @description 点赞数
+             * @default 0
+             */
+            like_count?: number;
+            /**
+             * Message Count
+             * @description 累计消息轮次
+             * @default 0
+             */
+            message_count?: number;
+            /** @description 角色聚合统计指标 */
+            metrics?: components["schemas"]["AdminCharacterMetricsOut"];
+            /**
+             * Name
+             * @description 角色名称
+             */
+            name: string;
+            /**
+             * Personality
+             * @description 性格摘要
+             * @default
+             */
+            personality?: string;
+            /**
+             * Post History Instructions
+             * @description 上下文尾部追加指令
+             * @default
+             */
+            post_history_instructions?: string;
+            /**
+             * Prologue Html
+             * @description 序言 HTML (渲染端必须先净化)
+             * @default
+             */
+            prologue_html?: string;
+            /**
+             * Published At
+             * @description 首次上架时间 (UTC)
+             */
+            published_at?: string | null;
+            /**
+             * Review Note
+             * @description 审核说明
+             * @default
+             */
+            review_note?: string;
+            /**
+             * Scenario
+             * @description 场景与世界观
+             * @default
+             */
+            scenario?: string;
+            /**
+             * Source Card Sha256
+             * @description 导入卡摘要
+             * @default
+             */
+            source_card_sha256?: string;
+            /**
+             * Spec Version
+             * @description 兼容规范版本
+             * @enum {string}
+             */
+            spec_version: "v2" | "v3";
+            /** @description 审核发布状态 */
+            status: components["schemas"]["CharacterStatus"];
+            /**
+             * System Prompt
+             * @description 角色系统提示词
+             * @default
+             */
+            system_prompt?: string;
+            /**
+             * Tagline
+             * @description 一句话简介
+             * @default
+             */
+            tagline?: string;
+            /**
+             * Tags
+             * @description 标签列表
+             */
+            tags?: string[];
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+        };
+        /**
+         * AdminCharacterItemOut
+         * @description 角色卡列表分页条目输出。
+         */
+        AdminCharacterItemOut: {
+            /**
+             * Avatar Url
+             * @description 封面头像路径
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Category
+             * @description 题材分类
+             */
+            category: string;
+            /**
+             * Chat Count
+             * @description 累计会话数
+             * @default 0
+             */
+            chat_count?: number;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Creator Email
+             * @description 创作者邮箱
+             */
+            creator_email?: string | null;
+            /**
+             * Creator Id
+             * Format: uuid
+             * @description 创作者用户 ID
+             */
+            creator_id: string;
+            /**
+             * Creator Username
+             * @description 创作者昵称
+             */
+            creator_username?: string | null;
+            /**
+             * Favorite Count
+             * @description 收藏数
+             * @default 0
+             */
+            favorite_count?: number;
+            /**
+             * Hot Score
+             * @description 热度分
+             * @default 0
+             */
+            hot_score?: number;
+            /**
+             * Id
+             * Format: uuid
+             * @description 角色卡 ID
+             */
+            id: string;
+            /**
+             * Is Nsfw
+             * @description 是否敏感分级
+             */
+            is_nsfw: boolean;
+            /**
+             * Like Count
+             * @description 点赞数
+             * @default 0
+             */
+            like_count?: number;
+            /**
+             * Message Count
+             * @description 累计消息轮次
+             * @default 0
+             */
+            message_count?: number;
+            /**
+             * Name
+             * @description 角色名称
+             */
+            name: string;
+            /**
+             * Published At
+             * @description 首次上架时间 (UTC)
+             */
+            published_at?: string | null;
+            /**
+             * Review Note
+             * @description 审核说明
+             * @default
+             */
+            review_note?: string;
+            /**
+             * Spec Version
+             * @description 兼容规范版本
+             * @enum {string}
+             */
+            spec_version: "v2" | "v3";
+            /** @description 审核发布状态 */
+            status: components["schemas"]["CharacterStatus"];
+            /**
+             * Tagline
+             * @description 一句话简介
+             * @default
+             */
+            tagline?: string;
+            /**
+             * Tags
+             * @description 标签列表
+             */
+            tags?: string[];
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+        };
+        /**
+         * AdminCharacterMetricsOut
+         * @description 角色卡聚合热度指标快照。
+         */
+        AdminCharacterMetricsOut: {
+            /**
+             * Chat Count
+             * @description 累计会话数
+             * @default 0
+             */
+            chat_count?: number;
+            /**
+             * Comment Count
+             * @description 有效评论数
+             * @default 0
+             */
+            comment_count?: number;
+            /**
+             * Favorite Count
+             * @description 收藏数
+             * @default 0
+             */
+            favorite_count?: number;
+            /**
+             * Hot Score
+             * @description 综合热度分
+             * @default 0
+             */
+            hot_score?: number;
+            /**
+             * Like Count
+             * @description 点赞数
+             * @default 0
+             */
+            like_count?: number;
+            /**
+             * Message Count
+             * @description 累计消息轮次
+             * @default 0
+             */
+            message_count?: number;
+            /**
+             * Rating Count
+             * @description 评分人数
+             * @default 0
+             */
+            rating_count?: number;
+            /**
+             * Rating Sum
+             * @description 评分总分
+             * @default 0
+             */
+            rating_sum?: number;
+            /**
+             * Tip Total Coins
+             * @description 累计获赏星元
+             * @default 0
+             */
+            tip_total_coins?: number;
+            /**
+             * View Count
+             * @description 详情浏览数
+             * @default 0
+             */
+            view_count?: number;
+        };
+        /**
+         * AdminCharacterReviewOut
+         * @description 角色卡审核结果输出。
+         */
+        AdminCharacterReviewOut: {
+            /**
+             * Id
+             * Format: uuid
+             * @description 角色卡 ID
+             */
+            id: string;
+            /**
+             * Name
+             * @description 角色名称
+             */
+            name: string;
+            /** @description 审核前状态 */
+            previous_status: components["schemas"]["CharacterStatus"];
+            /**
+             * Published At
+             * @description 公开上架时间 (UTC)
+             */
+            published_at?: string | null;
+            /**
+             * Review Note
+             * @description 审核结论说明
+             */
+            review_note: string;
+            /** @description 审核后状态 */
+            status: components["schemas"]["CharacterStatus"];
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+        };
+        /**
+         * AdminCharacterReviewRequest
+         * @description 运营角色卡审核动作请求。
+         */
+        AdminCharacterReviewRequest: {
+            /**
+             * Action
+             * @description 审核动作 (approve 上架 / ban 下架封禁 / restore_draft 退回草稿)
+             * @enum {string}
+             */
+            action: "approve" | "ban" | "restore_draft";
+            /**
+             * Review Note
+             * @description 必填审核结论说明
+             */
+            review_note: string;
+        };
+        /**
+         * AdminChatMessageOut
+         * @description 只读审计对话消息条目输出 (含上下文追踪与计费元数据)。
+         */
+        AdminChatMessageOut: {
+            /**
+             * Branch Id
+             * Format: uuid
+             * @description 创建所属分支 ID
+             */
+            branch_id: string;
+            /**
+             * Charged Amount
+             * @description 实际扣费额度
+             * @default 0
+             */
+            charged_amount?: number;
+            /**
+             * @description 结算币种
+             * @default star
+             */
+            charged_currency?: components["schemas"]["CurrencyType"];
+            /**
+             * Content
+             * @description 消息正文
+             * @default
+             */
+            content?: string;
+            /**
+             * Context Trace Json
+             * @description 命中世界书、激活 Mod 与管线预算追踪数据
+             */
+            context_trace_json?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Finish Reason
+             * @description 上游终止原因
+             * @default
+             */
+            finish_reason?: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 消息 ID
+             */
+            id: string;
+            /**
+             * Input Tokens
+             * @description 输入 Token 消耗
+             * @default 0
+             */
+            input_tokens?: number;
+            /**
+             * Model Key
+             * @description 生成模型标识快照
+             * @default
+             */
+            model_key?: string;
+            /**
+             * Output Tokens
+             * @description 输出 Token 消耗
+             * @default 0
+             */
+            output_tokens?: number;
+            /**
+             * Parent Message Id
+             * @description 父消息节点 ID
+             */
+            parent_message_id?: string | null;
+            /**
+             * Role
+             * @description 消息角色
+             * @enum {string}
+             */
+            role: "system" | "user" | "assistant";
+            /**
+             * Run Id
+             * @description 单次执行追踪 ID
+             * @default
+             */
+            run_id?: string;
+            /**
+             * Session Id
+             * Format: uuid
+             * @description 所属会话 ID
+             */
+            session_id: string;
+            /**
+             * Status
+             * @description 生成状态
+             * @enum {string}
+             */
+            status: "streaming" | "completed" | "aborted" | "failed";
+            /**
+             * Thinking Content
+             * @description 思考链正文
+             * @default
+             */
+            thinking_content?: string;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+        };
+        /**
+         * AdminChatSessionItemOut
+         * @description 全站对话会话分页条目输出。
+         */
+        AdminChatSessionItemOut: {
+            /**
+             * Active Branch Id
+             * @description 当前活跃分支 ID
+             */
+            active_branch_id?: string | null;
+            /**
+             * Branch Count
+             * @description 剧情分支总数
+             * @default 0
+             */
+            branch_count?: number;
+            /**
+             * Character Id
+             * Format: uuid
+             * @description 角色卡 ID
+             */
+            character_id: string;
+            /**
+             * Character Name
+             * @description 角色卡名称
+             */
+            character_name?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 会话 ID
+             */
+            id: string;
+            /**
+             * Is Archived
+             * @description 是否已归档
+             */
+            is_archived: boolean;
+            /**
+             * Is Pinned
+             * @description 是否置顶
+             */
+            is_pinned: boolean;
+            /**
+             * Last Message At
+             * @description 最近消息时间 (UTC)
+             */
+            last_message_at?: string | null;
+            /**
+             * Message Count
+             * @description 有效消息总数
+             * @default 0
+             */
+            message_count?: number;
+            /**
+             * Model Id
+             * @description 选用模型 ID
+             */
+            model_id?: string | null;
+            /**
+             * Preset Id
+             * @description 选用预设 ID
+             */
+            preset_id?: string | null;
+            /**
+             * Title
+             * @description 会话标题
+             * @default
+             */
+            title?: string;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * User Email
+             * @description 所属用户邮箱
+             */
+            user_email?: string | null;
+            /**
+             * User Id
+             * Format: uuid
+             * @description 所属用户 ID
+             */
+            user_id: string;
+            /**
+             * Username
+             * @description 所属用户昵称
+             */
+            username?: string | null;
+        };
+        /**
+         * AdminChatTranscriptOut
+         * @description 分支感知会话完整只读对话记录响应。
+         */
+        AdminChatTranscriptOut: {
+            /**
+             * Active Branch Id
+             * @description 会话当前活跃分支 ID
+             */
+            active_branch_id?: string | null;
+            /**
+             * Branches
+             * @description 全部分支列表
+             */
+            branches?: components["schemas"]["AdminStoryBranchOut"][];
+            /**
+             * Character Id
+             * Format: uuid
+             * @description 角色卡 ID
+             */
+            character_id: string;
+            /**
+             * Character Name
+             * @description 角色卡名称
+             */
+            character_name?: string | null;
+            /**
+             * Is Archived
+             * @description 会话是否已归档
+             */
+            is_archived: boolean;
+            /**
+             * Messages
+             * @description 按 DAG 根节点至当前分支叶节点有序展开的消息列表
+             */
+            messages?: components["schemas"]["AdminChatMessageOut"][];
+            /**
+             * Selected Branch Id
+             * @description 本次查询命中的分支 ID
+             */
+            selected_branch_id?: string | null;
+            /**
+             * Session Id
+             * Format: uuid
+             * @description 会话 ID
+             */
+            session_id: string;
+            /**
+             * Title
+             * @description 会话标题
+             * @default
+             */
+            title?: string;
+            /**
+             * Total Charged Moon
+             * @description 当前分支累计实扣月华
+             * @default 0
+             */
+            total_charged_moon?: number;
+            /**
+             * Total Charged Star
+             * @description 当前分支累计实扣星元
+             * @default 0
+             */
+            total_charged_star?: number;
+            /**
+             * Total Input Tokens
+             * @description 当前分支累计输入 Token
+             * @default 0
+             */
+            total_input_tokens?: number;
+            /**
+             * Total Output Tokens
+             * @description 当前分支累计输出 Token
+             * @default 0
+             */
+            total_output_tokens?: number;
+            /**
+             * User Email
+             * @description 所属用户邮箱
+             */
+            user_email?: string | null;
+            /**
+             * User Id
+             * Format: uuid
+             * @description 所属用户 ID
+             */
+            user_id: string;
+            /**
+             * Username
+             * @description 所属用户昵称
+             */
+            username?: string | null;
+        };
+        /**
+         * AdminDashboardOverviewOut
+         * @description 运营仪表盘核心实时聚合总览。
+         */
+        AdminDashboardOverviewOut: {
+            /**
+             * Active Llm Providers
+             * @description 当前在线启用模型渠道数
+             */
+            active_llm_providers: number;
+            /**
+             * Banned Characters
+             * @description 已下架封禁角色卡数
+             */
+            banned_characters: number;
+            /**
+             * Draft Characters
+             * @description 待审/草稿状态角色卡数
+             */
+            draft_characters: number;
+            /**
+             * Enabled Llm Models
+             * @description 当前启用模型目录数
+             */
+            enabled_llm_models: number;
+            /**
+             * Generated At
+             * Format: date-time
+             * @description 指标聚合生成时间 (UTC)
+             */
+            generated_at: string;
+            /**
+             * Published Characters
+             * @description 已公开上架角色卡数
+             */
+            published_characters: number;
+            /**
+             * Today New Users
+             * @description 今日新增 C 端用户数 (UTC)
+             */
+            today_new_users: number;
+            /**
+             * Total Chat Messages
+             * @description 累计有效对话消息总数
+             */
+            total_chat_messages: number;
+            /**
+             * Total Chat Sessions
+             * @description 累计对话会话总数
+             */
+            total_chat_sessions: number;
+            /**
+             * Total Moon Gems Circulation
+             * @description 全站月华流通余额总额
+             */
+            total_moon_gems_circulation: number;
+            /**
+             * Total Star Coins Circulation
+             * @description 全站星元流通余额总额
+             */
+            total_star_coins_circulation: number;
+            /**
+             * Total Users
+             * @description C 端总注册用户数
+             */
+            total_users: number;
+            /**
+             * Trend 7D
+             * @description 近 7 日活跃与资金流水趋势点列表 (按日期升序)
+             */
+            trend_7d?: components["schemas"]["DashboardTrendPoint"][];
         };
         /**
          * AdminDepartmentBrief
@@ -763,6 +3359,652 @@ export interface components {
              * @description 待反向冲正的原资金流水 ID
              */
             target_tx_id: string;
+        };
+        /**
+         * AdminLLMKeyRotationOut
+         * @description 全站渠道密文零停机轮换结果响应。
+         */
+        AdminLLMKeyRotationOut: {
+            /**
+             * Rotated At
+             * Format: date-time
+             * @description 轮换完成时间 (UTC)
+             */
+            rotated_at: string;
+            /**
+             * Rotated Count
+             * @description 成功重加密至当前首密钥的渠道数
+             */
+            rotated_count: number;
+            /**
+             * Skipped Count
+             * @description 无 API Key 跳过轮换的渠道数
+             */
+            skipped_count: number;
+            /**
+             * Total Providers
+             * @description 扫描渠道总数
+             */
+            total_providers: number;
+        };
+        /**
+         * AdminLLMModelCreateRequest
+         * @description 创建规范化 LLM 模型请求。
+         */
+        AdminLLMModelCreateRequest: {
+            /**
+             * Context Window
+             * @description 最大上下文窗口
+             * @default 32768
+             */
+            context_window?: number;
+            /**
+             * Cost Per Turn
+             * @description 单轮预冻结额度
+             * @default 10
+             */
+            cost_per_turn?: number;
+            /**
+             * @description 计费币种
+             * @default star
+             */
+            currency?: components["schemas"]["CurrencyType"];
+            /**
+             * Default Preset Id
+             * @description 默认绑定系统预设 ID
+             */
+            default_preset_id?: string | null;
+            /**
+             * Display Name
+             * @description 展示名称
+             */
+            display_name: string;
+            /**
+             * Input Price Per 1K
+             * @description 每千输入 Token 单价
+             * @default 1
+             */
+            input_price_per_1k?: number;
+            /**
+             * Is Enabled
+             * @description 是否启用
+             * @default true
+             */
+            is_enabled?: boolean;
+            /**
+             * Is Public
+             * @description 是否对 C 端公开
+             * @default true
+             */
+            is_public?: boolean;
+            /**
+             * Max Output Tokens
+             * @description 单次最大生成 Token
+             * @default 4096
+             */
+            max_output_tokens?: number;
+            /**
+             * Model Key
+             * @description 上游真实模型标识
+             */
+            model_key: string;
+            /**
+             * Output Price Per 1K
+             * @description 每千输出 Token 单价
+             * @default 2
+             */
+            output_price_per_1k?: number;
+            /**
+             * Provider Id
+             * Format: uuid
+             * @description 所属渠道 ID
+             */
+            provider_id: string;
+            /**
+             * Sort Order
+             * @description 排序权重
+             * @default 100
+             */
+            sort_order?: number;
+            /**
+             * Supports Embedding
+             * @description 是否支持 Embedding
+             * @default false
+             */
+            supports_embedding?: boolean;
+            /**
+             * Supports Reasoning
+             * @description 是否支持思考链
+             * @default false
+             */
+            supports_reasoning?: boolean;
+            /**
+             * @description 模型档位
+             * @default standard
+             */
+            tier?: components["schemas"]["ModelTier"];
+        };
+        /**
+         * AdminLLMModelOut
+         * @description 规范化 LLM 模型目录条目输出。
+         */
+        AdminLLMModelOut: {
+            /**
+             * Context Window
+             * @description 最大上下文窗口
+             */
+            context_window: number;
+            /**
+             * Cost Per Turn
+             * @description 单轮预冻结基准额度
+             */
+            cost_per_turn: number;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /** @description 计费币种 */
+            currency: components["schemas"]["CurrencyType"];
+            /**
+             * Default Preset Id
+             * @description 默认系统预设 ID
+             */
+            default_preset_id?: string | null;
+            /**
+             * Display Name
+             * @description 前端展示名称
+             */
+            display_name: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 模型 ID
+             */
+            id: string;
+            /**
+             * Input Price Per 1K
+             * @description 每千输入 Token 结算单价
+             */
+            input_price_per_1k: number;
+            /**
+             * Is Enabled
+             * @description 模型是否启用
+             */
+            is_enabled: boolean;
+            /**
+             * Is Public
+             * @description 是否对 C 端公开
+             */
+            is_public: boolean;
+            /**
+             * Max Output Tokens
+             * @description 单次最大输出 Token
+             */
+            max_output_tokens: number;
+            /**
+             * Model Key
+             * @description 上游真实模型标识
+             */
+            model_key: string;
+            /**
+             * Output Price Per 1K
+             * @description 每千输出 Token 结算单价
+             */
+            output_price_per_1k: number;
+            /**
+             * Provider Id
+             * Format: uuid
+             * @description 所属渠道 ID
+             */
+            provider_id: string;
+            /**
+             * Provider Name
+             * @description 所属渠道名称
+             */
+            provider_name?: string | null;
+            /** @description 所属渠道协议 */
+            provider_type?: components["schemas"]["ProviderType"] | null;
+            /**
+             * Sort Order
+             * @description 展示排序权重
+             */
+            sort_order: number;
+            /**
+             * Supports Embedding
+             * @description 是否支持向量化 Embedding
+             */
+            supports_embedding: boolean;
+            /**
+             * Supports Reasoning
+             * @description 是否支持思考链
+             */
+            supports_reasoning: boolean;
+            /** @description 模型档位 */
+            tier: components["schemas"]["ModelTier"];
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+        };
+        /**
+         * AdminLLMModelUpdateRequest
+         * @description 更新规范化 LLM 模型请求。
+         */
+        AdminLLMModelUpdateRequest: {
+            /**
+             * Context Window
+             * @description 上下文窗口
+             */
+            context_window?: number | null;
+            /**
+             * Cost Per Turn
+             * @description 单轮预冻结额度
+             */
+            cost_per_turn?: number | null;
+            /** @description 计费币种 */
+            currency?: components["schemas"]["CurrencyType"] | null;
+            /**
+             * Default Preset Id
+             * @description 默认系统预设 ID
+             */
+            default_preset_id?: string | null;
+            /**
+             * Display Name
+             * @description 展示名称
+             */
+            display_name?: string | null;
+            /**
+             * Input Price Per 1K
+             * @description 输入单价
+             */
+            input_price_per_1k?: number | null;
+            /**
+             * Is Enabled
+             * @description 是否启用
+             */
+            is_enabled?: boolean | null;
+            /**
+             * Is Public
+             * @description 是否对 C 端公开
+             */
+            is_public?: boolean | null;
+            /**
+             * Max Output Tokens
+             * @description 最大生成 Token
+             */
+            max_output_tokens?: number | null;
+            /**
+             * Model Key
+             * @description 模型标识
+             */
+            model_key?: string | null;
+            /**
+             * Output Price Per 1K
+             * @description 输出单价
+             */
+            output_price_per_1k?: number | null;
+            /**
+             * Provider Id
+             * @description 所属渠道 ID
+             */
+            provider_id?: string | null;
+            /**
+             * Sort Order
+             * @description 排序权重
+             */
+            sort_order?: number | null;
+            /**
+             * Supports Embedding
+             * @description 是否支持 Embedding
+             */
+            supports_embedding?: boolean | null;
+            /**
+             * Supports Reasoning
+             * @description 是否支持思考链
+             */
+            supports_reasoning?: boolean | null;
+            /** @description 模型档位 */
+            tier?: components["schemas"]["ModelTier"] | null;
+        };
+        /**
+         * AdminLLMProbeOut
+         * @description 渠道安全连通性探活结果响应。
+         */
+        AdminLLMProbeOut: {
+            /**
+             * Checked At
+             * Format: date-time
+             * @description 探活完成时间 (UTC)
+             */
+            checked_at: string;
+            /**
+             * Detail
+             * @description 探活结果说明
+             */
+            detail: string;
+            /** @description 探活判定健康状态 */
+            health_status: components["schemas"]["HealthStatus"];
+            /**
+             * Http Status
+             * @description 上游返回 HTTP 状态码
+             */
+            http_status?: number | null;
+            /**
+             * Latency Ms
+             * @description 探活耗时 (毫秒)
+             */
+            latency_ms: number;
+            /**
+             * Provider Id
+             * Format: uuid
+             * @description 渠道 ID
+             */
+            provider_id: string;
+            /**
+             * Provider Name
+             * @description 渠道名称
+             */
+            provider_name: string;
+        };
+        /**
+         * AdminLLMProviderCreateRequest
+         * @description 创建加密 LLM 渠道请求。
+         */
+        AdminLLMProviderCreateRequest: {
+            /**
+             * Allow Local Ollama
+             * @description Ollama 本地受控白名单开关
+             * @default false
+             */
+            allow_local_ollama?: boolean;
+            /**
+             * Api Key
+             * @description 明文 API Key (加密落库)
+             * @default
+             */
+            api_key?: string;
+            /**
+             * Base Url
+             * @description 上游接口基址
+             */
+            base_url: string;
+            /**
+             * Custom Headers Json
+             * @description 自定义请求头
+             */
+            custom_headers_json?: {
+                [key: string]: string;
+            };
+            /**
+             * Is Active
+             * @description 渠道是否启用
+             * @default true
+             */
+            is_active?: boolean;
+            /**
+             * Name
+             * @description 渠道唯一标识名称
+             */
+            name: string;
+            /**
+             * Priority
+             * @description 路由排序权重
+             * @default 100
+             */
+            priority?: number;
+            /** @description 协议类型 (openai/anthropic/gemini/ollama) */
+            provider_type: components["schemas"]["ProviderType"];
+            /**
+             * Timeout Seconds
+             * @description 请求超时秒数
+             * @default 60
+             */
+            timeout_seconds?: number;
+        };
+        /**
+         * AdminLLMProviderOut
+         * @description 模型渠道输出 (严格仅含掩码与布尔标记, 严禁回显明文或密文 API Key)。
+         */
+        AdminLLMProviderOut: {
+            /**
+             * Allow Local Ollama
+             * @description 是否允许受控本地 Ollama 地址
+             */
+            allow_local_ollama: boolean;
+            /**
+             * Api Key Masked
+             * @description API Key 脱敏掩码
+             * @default
+             */
+            api_key_masked?: string;
+            /**
+             * Base Url
+             * @description 上游接口基址
+             */
+            base_url: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Custom Headers Json
+             * @description 自定义请求头
+             */
+            custom_headers_json?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Has Api Key
+             * @description 是否已配置加密 API Key
+             * @default false
+             */
+            has_api_key?: boolean;
+            /**
+             * Id
+             * Format: uuid
+             * @description 渠道 ID
+             */
+            id: string;
+            /**
+             * Is Active
+             * @description 渠道是否启用
+             */
+            is_active: boolean;
+            /**
+             * Last Health Checked At
+             * @description 最近探活时间 (UTC)
+             */
+            last_health_checked_at?: string | null;
+            /** @description 最近探活健康状态 */
+            last_health_status: components["schemas"]["HealthStatus"];
+            /**
+             * Model Count
+             * @description 下属模型数量
+             * @default 0
+             */
+            model_count?: number;
+            /**
+             * Name
+             * @description 渠道唯一名称
+             */
+            name: string;
+            /**
+             * Priority
+             * @description 路由优先级权重
+             */
+            priority: number;
+            /** @description 协议类型 */
+            provider_type: components["schemas"]["ProviderType"];
+            /**
+             * Timeout Seconds
+             * @description 上游超时秒数
+             */
+            timeout_seconds: number;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+        };
+        /**
+         * AdminLLMProviderUpdateRequest
+         * @description 更新加密 LLM 渠道请求 (api_key 传 None 时保持既有密文不变)。
+         */
+        AdminLLMProviderUpdateRequest: {
+            /**
+             * Allow Local Ollama
+             * @description 本地 Ollama 白名单开关
+             */
+            allow_local_ollama?: boolean | null;
+            /**
+             * Api Key
+             * @description 新 API Key (留空或 None 保持原密文)
+             */
+            api_key?: string | null;
+            /**
+             * Base Url
+             * @description 上游基址
+             */
+            base_url?: string | null;
+            /**
+             * Clear Api Key
+             * @description 是否显式清空已保存 API Key
+             * @default false
+             */
+            clear_api_key?: boolean;
+            /**
+             * Custom Headers Json
+             * @description 自定义请求头
+             */
+            custom_headers_json?: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Is Active
+             * @description 渠道是否启用
+             */
+            is_active?: boolean | null;
+            /**
+             * Name
+             * @description 名称
+             */
+            name?: string | null;
+            /**
+             * Priority
+             * @description 路由排序权重
+             */
+            priority?: number | null;
+            /** @description 协议类型 */
+            provider_type?: components["schemas"]["ProviderType"] | null;
+            /**
+             * Timeout Seconds
+             * @description 超时秒数
+             */
+            timeout_seconds?: number | null;
+        };
+        /**
+         * AdminLLMSandboxChatOut
+         * @description 后台模型单轮对话沙箱响应。
+         */
+        AdminLLMSandboxChatOut: {
+            /**
+             * Finish Reason
+             * @description 上游终止原因
+             * @default
+             */
+            finish_reason?: string;
+            /**
+             * Input Tokens
+             * @description 输入 Token 消耗
+             */
+            input_tokens: number;
+            /**
+             * Latency Ms
+             * @description 真实请求耗时 (毫秒)
+             */
+            latency_ms: number;
+            /**
+             * Model Id
+             * Format: uuid
+             * @description 模型 ID
+             */
+            model_id: string;
+            /**
+             * Model Key
+             * @description 上游模型标识
+             */
+            model_key: string;
+            /**
+             * Output Tokens
+             * @description 输出 Token 消耗
+             */
+            output_tokens: number;
+            /**
+             * Provider Id
+             * Format: uuid
+             * @description 渠道 ID
+             */
+            provider_id: string;
+            /** @description 渠道协议类型 */
+            provider_type: components["schemas"]["ProviderType"];
+            /**
+             * Reasoning
+             * @description 可选模型思考链内容
+             * @default
+             */
+            reasoning?: string;
+            /**
+             * Reply
+             * @description 上游模型返回正文
+             */
+            reply: string;
+            /**
+             * Total Tokens
+             * @description 总 Token 消耗
+             */
+            total_tokens: number;
+        };
+        /**
+         * AdminLLMSandboxChatRequest
+         * @description 后台模型真实单轮对话沙箱请求。
+         */
+        AdminLLMSandboxChatRequest: {
+            /**
+             * Max Tokens
+             * @description 最大输出 Token 上限
+             * @default 512
+             */
+            max_tokens?: number;
+            /**
+             * Model Id
+             * Format: uuid
+             * @description 目标 LLM 模型 ID
+             */
+            model_id: string;
+            /**
+             * Prompt
+             * @description 用户输入测试提示词
+             */
+            prompt: string;
+            /**
+             * System Prompt
+             * @description 可选系统提示词
+             * @default
+             */
+            system_prompt?: string;
+            /**
+             * Temperature
+             * @description 采样温度
+             * @default 0.7
+             */
+            temperature?: number;
         };
         /**
          * AdminLoginRequest
@@ -906,6 +4148,23 @@ export interface components {
             sort_order?: number;
         };
         /**
+         * AdminOpsActionAck
+         * @description 后台运营写操作通用确认响应。
+         */
+        AdminOpsActionAck: {
+            /**
+             * Affected Id
+             * Format: uuid
+             * @description 受影响资源 ID
+             */
+            affected_id: string;
+            /**
+             * Detail
+             * @description 操作结果摘要
+             */
+            detail: string;
+        };
+        /**
          * AdminProfileOut
          * @description 管理员当前资料载荷。
          */
@@ -984,6 +4243,65 @@ export interface components {
             refresh_token: string;
         };
         /**
+         * AdminRegexSandboxOut
+         * @description 防 ReDoS 正则安全测试沙箱响应。
+         */
+        AdminRegexSandboxOut: {
+            /**
+             * Detail
+             * @description 执行状态说明
+             */
+            detail: string;
+            /**
+             * Elapsed Ms
+             * @description 实际执行耗时 (毫秒)
+             */
+            elapsed_ms: number;
+            /**
+             * Matched Count
+             * @description 实际替换命中次数
+             */
+            matched_count: number;
+            /**
+             * Output Text
+             * @description 替换后的输出文本 (超时时原样返回输入文本)
+             */
+            output_text: string;
+            /**
+             * Timed Out
+             * @description 是否触发 0.2s 安全超时阻断
+             */
+            timed_out: boolean;
+        };
+        /**
+         * AdminRegexSandboxRequest
+         * @description 防 ReDoS 正则安全测试沙箱请求 (强制 0.2s 超时阻断)。
+         */
+        AdminRegexSandboxRequest: {
+            /**
+             * Flags
+             * @description 可选正则标志位 (i / m / s)
+             */
+            flags?: ("i" | "m" | "s")[];
+            /**
+             * Pattern
+             * @description 待测正则表达式
+             */
+            pattern: string;
+            /**
+             * Replacement
+             * @description 替换模板文本
+             * @default
+             */
+            replacement?: string;
+            /**
+             * Sample Text
+             * @description 待匹配样本文本
+             * @default
+             */
+            sample_text?: string;
+        };
+        /**
          * AdminResetPasswordRequest
          * @description 重置指定管理员密码请求。
          */
@@ -1026,6 +4344,283 @@ export interface components {
              * @enum {string}
              */
             status: "active" | "disabled";
+        };
+        /**
+         * AdminStoryBranchOut
+         * @description 会话剧情分支摘要输出。
+         */
+        AdminStoryBranchOut: {
+            /**
+             * Created At
+             * Format: date-time
+             * @description 分支创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Fork Message Id
+             * @description 分叉起点消息 ID
+             */
+            fork_message_id?: string | null;
+            /**
+             * Head Message Id
+             * @description 分支叶节点消息 ID
+             */
+            head_message_id?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             * @description 分支 ID
+             */
+            id: string;
+            /**
+             * Is Default
+             * @description 是否主线默认分支
+             */
+            is_default: boolean;
+            /**
+             * Message Count
+             * @description 归属该分支的直属消息数
+             * @default 0
+             */
+            message_count?: number;
+            /**
+             * Name
+             * @description 分支名称
+             */
+            name: string;
+            /**
+             * Parent Branch Id
+             * @description 父分支 ID
+             */
+            parent_branch_id?: string | null;
+            /**
+             * Session Id
+             * Format: uuid
+             * @description 所属会话 ID
+             */
+            session_id: string;
+            /**
+             * Status
+             * @description 分支状态
+             * @enum {string}
+             */
+            status: "active" | "archived";
+        };
+        /**
+         * AdminTavernPresetCreateRequest
+         * @description 创建系统级酒馆预设请求。
+         */
+        AdminTavernPresetCreateRequest: {
+            /**
+             * Description
+             * @description 预设说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Formatting Json
+             * @description 包裹格式配置
+             */
+            formatting_json?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Is Active
+             * @description 是否启用
+             * @default true
+             */
+            is_active?: boolean;
+            /**
+             * Is Default
+             * @description 是否设为系统默认预设
+             * @default false
+             */
+            is_default?: boolean;
+            /**
+             * Name
+             * @description 预设名称
+             */
+            name: string;
+            /**
+             * Prompt Order Json
+             * @description 槽位顺序
+             */
+            prompt_order_json?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Prompts Json
+             * @description 提示词槽位数组
+             */
+            prompts_json?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Regex Scripts Json
+             * @description 正则脚本
+             */
+            regex_scripts_json?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Sampling Params Json
+             * @description 采样参数
+             */
+            sampling_params_json?: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * AdminTavernPresetOut
+         * @description 系统级酒馆预设输出。
+         */
+        AdminTavernPresetOut: {
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Description
+             * @description 预设用途说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Formatting Json
+             * @description 格式化配置
+             */
+            formatting_json?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             * @description 预设 ID
+             */
+            id: string;
+            /**
+             * Is Active
+             * @description 预设是否启用
+             */
+            is_active: boolean;
+            /**
+             * Is Default
+             * @description 是否为系统默认预设
+             */
+            is_default: boolean;
+            /**
+             * Name
+             * @description 预设名称
+             */
+            name: string;
+            /**
+             * Prompt Order Json
+             * @description 槽位排序
+             */
+            prompt_order_json?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Prompts Json
+             * @description 提示词槽位定义
+             */
+            prompts_json?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Regex Scripts Json
+             * @description 正则规则
+             */
+            regex_scripts_json?: {
+                [key: string]: unknown;
+            }[];
+            /**
+             * Sampling Params Json
+             * @description 采样参数
+             */
+            sampling_params_json?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Scope
+             * @description 预设作用域
+             * @enum {string}
+             */
+            scope: "system" | "user";
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * Version
+             * @description 单调递增版本号
+             */
+            version: number;
+        };
+        /**
+         * AdminTavernPresetUpdateRequest
+         * @description 更新系统级酒馆预设请求 (保存时自动递增 version)。
+         */
+        AdminTavernPresetUpdateRequest: {
+            /**
+             * Description
+             * @description 预设说明
+             */
+            description?: string | null;
+            /**
+             * Formatting Json
+             * @description 包裹格式配置
+             */
+            formatting_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Is Active
+             * @description 是否启用
+             */
+            is_active?: boolean | null;
+            /**
+             * Is Default
+             * @description 是否设为系统默认预设
+             */
+            is_default?: boolean | null;
+            /**
+             * Name
+             * @description 预设名称
+             */
+            name?: string | null;
+            /**
+             * Prompt Order Json
+             * @description 槽位顺序
+             */
+            prompt_order_json?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
+             * Prompts Json
+             * @description 提示词槽位数组
+             */
+            prompts_json?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
+             * Regex Scripts Json
+             * @description 正则脚本
+             */
+            regex_scripts_json?: {
+                [key: string]: unknown;
+            }[] | null;
+            /**
+             * Sampling Params Json
+             * @description 采样参数
+             */
+            sampling_params_json?: {
+                [key: string]: unknown;
+            } | null;
         };
         /**
          * AdminTokenPair
@@ -1340,6 +4935,198 @@ export interface components {
              */
             username?: string | null;
         };
+        /**
+         * AdminWorldBookItemOut
+         * @description 全站单轨世界书分页条目输出 (含词条与向量化统计)。
+         */
+        AdminWorldBookItemOut: {
+            /**
+             * Character Id
+             * @description 绑定角色卡 ID
+             */
+            character_id?: string | null;
+            /**
+             * Character Name
+             * @description 绑定角色卡名称
+             */
+            character_name?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Description
+             * @description 世界书说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Embedded Entry Count
+             * @description 已完成向量化词条数
+             * @default 0
+             */
+            embedded_entry_count?: number;
+            /**
+             * Enabled Entry Count
+             * @description 已启用词条数
+             * @default 0
+             */
+            enabled_entry_count?: number;
+            /**
+             * Entry Count
+             * @description 总词条数
+             * @default 0
+             */
+            entry_count?: number;
+            /**
+             * Id
+             * Format: uuid
+             * @description 世界书 ID
+             */
+            id: string;
+            /**
+             * Is Public
+             * @description 是否公开可见
+             */
+            is_public: boolean;
+            /**
+             * Max Recursion Depth
+             * @description 最大递归深度
+             */
+            max_recursion_depth: number;
+            /**
+             * Name
+             * @description 世界书名称
+             */
+            name: string;
+            /**
+             * Owner Email
+             * @description 所有者邮箱
+             */
+            owner_email?: string | null;
+            /**
+             * Owner User Id
+             * Format: uuid
+             * @description 所有者用户 ID
+             */
+            owner_user_id: string;
+            /**
+             * Owner Username
+             * @description 所有者昵称
+             */
+            owner_username?: string | null;
+            /**
+             * Recursive Scan
+             * @description 是否开启递归扫描
+             */
+            recursive_scan: boolean;
+            /**
+             * Scan Depth
+             * @description 扫描回顾轮次
+             */
+            scan_depth: number;
+            /**
+             * Token Budget
+             * @description 单轮注入 Token 上限
+             */
+            token_budget: number;
+            /**
+             * Total Tokens
+             * @description 词条估算 Token 总量
+             * @default 0
+             */
+            total_tokens?: number;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * Version
+             * @description 自动机缓存版本号
+             */
+            version: number;
+        };
+        /**
+         * AdminWorldBookVisibilityOut
+         * @description 世界书公开状态变更结果响应。
+         */
+        AdminWorldBookVisibilityOut: {
+            /**
+             * Id
+             * Format: uuid
+             * @description 世界书 ID
+             */
+            id: string;
+            /**
+             * Is Public
+             * @description 变更后公开状态
+             */
+            is_public: boolean;
+            /**
+             * Name
+             * @description 世界书名称
+             */
+            name: string;
+            /**
+             * Previous Is Public
+             * @description 变更前公开状态
+             */
+            previous_is_public: boolean;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * Version
+             * @description 递增后的自动机缓存版本号
+             */
+            version: number;
+        };
+        /**
+         * AdminWorldBookVisibilityRequest
+         * @description 运营调整世界书公开合规状态请求。
+         */
+        AdminWorldBookVisibilityRequest: {
+            /**
+             * Is Public
+             * @description 目标公开状态 (false 合规下架私有 / true 允许公开)
+             */
+            is_public: boolean;
+            /**
+             * Reason
+             * @description 合规操作说明
+             * @default
+             */
+            reason?: string;
+        };
+        /** ApiResponse[ActiveModMatrixData] */
+        ApiResponse_ActiveModMatrixData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["ActiveModMatrixData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
         /** ApiResponse[AdminActionAck] */
         ApiResponse_AdminActionAck_: {
             /**
@@ -1362,6 +5149,138 @@ export interface components {
              */
             request_id?: string | null;
         };
+        /** ApiResponse[AdminCUserDetailOut] */
+        ApiResponse_AdminCUserDetailOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminCUserDetailOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminCUserStatusOut] */
+        ApiResponse_AdminCUserStatusOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminCUserStatusOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminCharacterDetailOut] */
+        ApiResponse_AdminCharacterDetailOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminCharacterDetailOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminCharacterReviewOut] */
+        ApiResponse_AdminCharacterReviewOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminCharacterReviewOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminChatTranscriptOut] */
+        ApiResponse_AdminChatTranscriptOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminChatTranscriptOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminDashboardOverviewOut] */
+        ApiResponse_AdminDashboardOverviewOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminDashboardOverviewOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
         /** ApiResponse[AdminFinanceMutationOut] */
         ApiResponse_AdminFinanceMutationOut_: {
             /**
@@ -1372,6 +5291,116 @@ export interface components {
             code?: number;
             /** @description 业务响应数据载荷 */
             data?: components["schemas"]["AdminFinanceMutationOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminLLMKeyRotationOut] */
+        ApiResponse_AdminLLMKeyRotationOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminLLMKeyRotationOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminLLMModelOut] */
+        ApiResponse_AdminLLMModelOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminLLMModelOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminLLMProbeOut] */
+        ApiResponse_AdminLLMProbeOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminLLMProbeOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminLLMProviderOut] */
+        ApiResponse_AdminLLMProviderOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminLLMProviderOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminLLMSandboxChatOut] */
+        ApiResponse_AdminLLMSandboxChatOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminLLMSandboxChatOut"] | null;
             /**
              * Message
              * @description 响应消息描述
@@ -1428,6 +5457,72 @@ export interface components {
              */
             request_id?: string | null;
         };
+        /** ApiResponse[AdminOpsActionAck] */
+        ApiResponse_AdminOpsActionAck_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminOpsActionAck"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminRegexSandboxOut] */
+        ApiResponse_AdminRegexSandboxOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminRegexSandboxOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminTavernPresetOut] */
+        ApiResponse_AdminTavernPresetOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminTavernPresetOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
         /** ApiResponse[AdminTokenPair] */
         ApiResponse_AdminTokenPair_: {
             /**
@@ -1472,6 +5567,28 @@ export interface components {
              */
             request_id?: string | null;
         };
+        /** ApiResponse[AdminWorldBookVisibilityOut] */
+        ApiResponse_AdminWorldBookVisibilityOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminWorldBookVisibilityOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
         /** ApiResponse[AuthTokenData] */
         ApiResponse_AuthTokenData_: {
             /**
@@ -1494,6 +5611,226 @@ export interface components {
              */
             request_id?: string | null;
         };
+        /** ApiResponse[CharacterCommentData] */
+        ApiResponse_CharacterCommentData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["CharacterCommentData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[CharacterCommentDeleteData] */
+        ApiResponse_CharacterCommentDeleteData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["CharacterCommentDeleteData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[CharacterDeleteData] */
+        ApiResponse_CharacterDeleteData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["CharacterDeleteData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[CharacterDetailData] */
+        ApiResponse_CharacterDetailData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["CharacterDetailData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[CharacterImportData] */
+        ApiResponse_CharacterImportData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["CharacterImportData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[CharacterTipData] */
+        ApiResponse_CharacterTipData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["CharacterTipData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[ChatMessageListData] */
+        ApiResponse_ChatMessageListData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["ChatMessageListData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[ChatSessionDetailData] */
+        ApiResponse_ChatSessionDetailData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["ChatSessionDetailData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[ChatSessionSummaryData] */
+        ApiResponse_ChatSessionSummaryData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["ChatSessionSummaryData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[ControlPanelData] */
+        ApiResponse_ControlPanelData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["ControlPanelData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
         /** ApiResponse[DailyCheckinData] */
         ApiResponse_DailyCheckinData_: {
             /**
@@ -1504,6 +5841,28 @@ export interface components {
             code?: number;
             /** @description 业务响应数据载荷 */
             data?: components["schemas"]["DailyCheckinData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[DeleteResultData] */
+        ApiResponse_DeleteResultData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["DeleteResultData"] | null;
             /**
              * Message
              * @description 响应消息描述
@@ -1604,6 +5963,94 @@ export interface components {
              */
             request_id?: string | null;
         };
+        /** ApiResponse[ModDeleteData] */
+        ApiResponse_ModDeleteData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["ModDeleteData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[ModItemData] */
+        ApiResponse_ModItemData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["ModItemData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[ModPurchaseData] */
+        ApiResponse_ModPurchaseData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["ModPurchaseData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[NarrativeStateData] */
+        ApiResponse_NarrativeStateData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["NarrativeStateData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
         /** ApiResponse[NoneType] */
         ApiResponse_NoneType_: {
             /**
@@ -1617,6 +6064,72 @@ export interface components {
              * @description 业务响应数据载荷
              */
             data?: null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[PaginatedData[AdminCUserItemOut]] */
+        ApiResponse_PaginatedData_AdminCUserItemOut__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PaginatedData_AdminCUserItemOut_"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[PaginatedData[AdminCharacterItemOut]] */
+        ApiResponse_PaginatedData_AdminCharacterItemOut__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PaginatedData_AdminCharacterItemOut_"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[PaginatedData[AdminChatSessionItemOut]] */
+        ApiResponse_PaginatedData_AdminChatSessionItemOut__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PaginatedData_AdminChatSessionItemOut_"] | null;
             /**
              * Message
              * @description 响应消息描述
@@ -1673,6 +6186,28 @@ export interface components {
              */
             request_id?: string | null;
         };
+        /** ApiResponse[PaginatedData[AdminWorldBookItemOut]] */
+        ApiResponse_PaginatedData_AdminWorldBookItemOut__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PaginatedData_AdminWorldBookItemOut_"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
         /** ApiResponse[PaginatedData[AuditLogOut]] */
         ApiResponse_PaginatedData_AuditLogOut__: {
             /**
@@ -1683,6 +6218,94 @@ export interface components {
             code?: number;
             /** @description 业务响应数据载荷 */
             data?: components["schemas"]["PaginatedData_AuditLogOut_"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[PaginatedData[CharacterCommentData]] */
+        ApiResponse_PaginatedData_CharacterCommentData__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PaginatedData_CharacterCommentData_"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[PaginatedData[CharacterListItem]] */
+        ApiResponse_PaginatedData_CharacterListItem__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PaginatedData_CharacterListItem_"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[PaginatedData[ChatSessionSummaryData]] */
+        ApiResponse_PaginatedData_ChatSessionSummaryData__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PaginatedData_ChatSessionSummaryData_"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[PaginatedData[ModItemData]] */
+        ApiResponse_PaginatedData_ModItemData__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PaginatedData_ModItemData_"] | null;
             /**
              * Message
              * @description 响应消息描述
@@ -1717,6 +6340,94 @@ export interface components {
              */
             request_id?: string | null;
         };
+        /** ApiResponse[PaginatedData[WorldBookSummaryData]] */
+        ApiResponse_PaginatedData_WorldBookSummaryData__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PaginatedData_WorldBookSummaryData_"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[ProloguePreviewData] */
+        ApiResponse_ProloguePreviewData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["ProloguePreviewData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[PublicLLMModelListData] */
+        ApiResponse_PublicLLMModelListData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PublicLLMModelListData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[RateCharacterData] */
+        ApiResponse_RateCharacterData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["RateCharacterData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
         /** ApiResponse[ReadyData] */
         ApiResponse_ReadyData_: {
             /**
@@ -1727,6 +6438,28 @@ export interface components {
             code?: number;
             /** @description 业务响应数据载荷 */
             data?: components["schemas"]["ReadyData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[RegexTestResult] */
+        ApiResponse_RegexTestResult_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["RegexTestResult"] | null;
             /**
              * Message
              * @description 响应消息描述
@@ -1761,6 +6494,226 @@ export interface components {
              */
             request_id?: string | null;
         };
+        /** ApiResponse[StopStreamData] */
+        ApiResponse_StopStreamData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["StopStreamData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[StoryBranchData] */
+        ApiResponse_StoryBranchData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["StoryBranchData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[StoryDagData] */
+        ApiResponse_StoryDagData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["StoryDagData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[TTSVoiceListData] */
+        ApiResponse_TTSVoiceListData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["TTSVoiceListData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[TavernPresetData] */
+        ApiResponse_TavernPresetData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["TavernPresetData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[TavernPresetDeleteData] */
+        ApiResponse_TavernPresetDeleteData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["TavernPresetDeleteData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[TavernPresetListData] */
+        ApiResponse_TavernPresetListData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["TavernPresetListData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[ToggleFavoriteData] */
+        ApiResponse_ToggleFavoriteData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["ToggleFavoriteData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[ToggleFollowData] */
+        ApiResponse_ToggleFollowData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["ToggleFollowData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[ToggleLikeData] */
+        ApiResponse_ToggleLikeData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["ToggleLikeData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
         /** ApiResponse[TransferTipData] */
         ApiResponse_TransferTipData_: {
             /**
@@ -1771,6 +6724,72 @@ export interface components {
             code?: number;
             /** @description 业务响应数据载荷 */
             data?: components["schemas"]["TransferTipData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[TruncateBranchData] */
+        ApiResponse_TruncateBranchData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["TruncateBranchData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[UploadImageData] */
+        ApiResponse_UploadImageData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["UploadImageData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[UserActiveModItemData] */
+        ApiResponse_UserActiveModItemData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["UserActiveModItemData"] | null;
             /**
              * Message
              * @description 响应消息描述
@@ -1815,6 +6834,191 @@ export interface components {
             code?: number;
             /** @description 业务响应数据载荷 */
             data?: components["schemas"]["WalletBalanceData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[WorldBookDeleteData] */
+        ApiResponse_WorldBookDeleteData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["WorldBookDeleteData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[WorldBookDetailData] */
+        ApiResponse_WorldBookDetailData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["WorldBookDetailData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[WorldBookEntryData] */
+        ApiResponse_WorldBookEntryData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["WorldBookEntryData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[WorldBookExportData] */
+        ApiResponse_WorldBookExportData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["WorldBookExportData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[WorldBookRecallResult] */
+        ApiResponse_WorldBookRecallResult_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["WorldBookRecallResult"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[list[AdminLLMModelOut]] */
+        ApiResponse_list_AdminLLMModelOut__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /**
+             * Data
+             * @description 业务响应数据载荷
+             */
+            data?: components["schemas"]["AdminLLMModelOut"][] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[list[AdminLLMProviderOut]] */
+        ApiResponse_list_AdminLLMProviderOut__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /**
+             * Data
+             * @description 业务响应数据载荷
+             */
+            data?: components["schemas"]["AdminLLMProviderOut"][] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[list[AdminTavernPresetOut]] */
+        ApiResponse_list_AdminTavernPresetOut__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /**
+             * Data
+             * @description 业务响应数据载荷
+             */
+            data?: components["schemas"]["AdminTavernPresetOut"][] | null;
             /**
              * Message
              * @description 响应消息描述
@@ -2015,6 +7219,45 @@ export interface components {
             /** @description 当前认证用户资料与余额快照 */
             user: components["schemas"]["UserProfileData"];
         };
+        /** Body_import_character_card_api_v1_characters_import_post */
+        Body_import_character_card_api_v1_characters_import_post: {
+            /**
+             * Category
+             * @default fantasy
+             */
+            category?: string;
+            /**
+             * File
+             * @description SillyTavern PNG 或 JSON 角色卡文件
+             */
+            file: string;
+            /**
+             * Is Nsfw
+             * @default false
+             */
+            is_nsfw?: boolean;
+            /**
+             * Status
+             * @default draft
+             * @enum {string}
+             */
+            status?: "draft" | "published" | "private";
+        };
+        /** Body_upload_image_api_v1_upload_image_post */
+        Body_upload_image_api_v1_upload_image_post: {
+            /**
+             * File
+             * @description 待上传图片文件 (仅允许 PNG/JPEG/WEBP)
+             */
+            file: string;
+            /**
+             * @description 存储分类目录
+             * @default avatars
+             */
+            folder?: components["schemas"]["StorageFolder"];
+        };
+        /** @enum {string} */
+        CUserStatus: "active" | "disabled" | "deleted";
         /**
          * ChangePasswordRequest
          * @description 已登录用户修改密码请求体。
@@ -2030,6 +7273,1311 @@ export interface components {
              * @description 新密码 (至少 8 位且包含字母与数字)
              */
             new_password: string;
+        };
+        /**
+         * CharacterBriefData
+         * @description 会话列表与详情中内嵌的角色卡摘要。
+         */
+        CharacterBriefData: {
+            /**
+             * Avatar Url
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Category
+             * @default
+             */
+            category?: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Tagline
+             * @default
+             */
+            tagline?: string;
+        };
+        /**
+         * CharacterCommentCreateRequest
+         * @description 发表角色卡评论或楼中楼回复请求体。
+         */
+        CharacterCommentCreateRequest: {
+            /**
+             * Content
+             * @description 评论纯文本正文
+             */
+            content: string;
+            /**
+             * Parent Id
+             * @description 回复的父评论 ID
+             */
+            parent_id?: string | null;
+        };
+        /**
+         * CharacterCommentData
+         * @description 角色卡评论视图对象。
+         */
+        CharacterCommentData: {
+            /**
+             * Avatar Url
+             * @description 评论者头像地址
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Character Id
+             * Format: uuid
+             * @description 关联角色卡 ID
+             */
+            character_id: string;
+            /**
+             * Content
+             * @description 评论纯文本内容
+             */
+            content: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 发表时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 评论 ID
+             */
+            id: string;
+            /**
+             * Parent Id
+             * @description 父评论 ID
+             */
+            parent_id?: string | null;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 最后更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * User Id
+             * Format: uuid
+             * @description 评论者用户 ID
+             */
+            user_id: string;
+            /**
+             * Username
+             * @description 评论者展示昵称
+             */
+            username: string;
+        };
+        /**
+         * CharacterCommentDeleteData
+         * @description 软删除角色评论结果载荷。
+         */
+        CharacterCommentDeleteData: {
+            /**
+             * Comment Count
+             * @description 角色卡最新有效评论数
+             */
+            comment_count: number;
+            /**
+             * Comment Id
+             * Format: uuid
+             * @description 已删除评论 ID
+             */
+            comment_id: string;
+            /**
+             * Deleted
+             * @description 是否删除成功
+             * @default true
+             */
+            deleted?: boolean;
+        };
+        /**
+         * CharacterCreateRequest
+         * @description 创建角色卡请求体。
+         */
+        CharacterCreateRequest: {
+            /**
+             * Alternate Greetings
+             * @description 备用开场白列表
+             */
+            alternate_greetings?: string[];
+            /**
+             * Avatar Url
+             * @description 头像/海报受控路径
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Banner Url
+             * @description 横幅受控路径
+             * @default
+             */
+            banner_url?: string;
+            /**
+             * Category
+             * @description 题材分类
+             * @default fantasy
+             */
+            category?: string;
+            /**
+             * Character Version
+             * @description 角色卡版本号
+             * @default 1.0.0
+             */
+            character_version?: string;
+            /**
+             * Creator Notes
+             * @description 创作者说明
+             * @default
+             */
+            creator_notes?: string;
+            /**
+             * Description
+             * @description 角色人设描述
+             * @default
+             */
+            description?: string;
+            /**
+             * Example Dialogues
+             * @description 示例对话模板
+             * @default
+             */
+            example_dialogues?: string;
+            /**
+             * Extensions
+             * @description 扩展元数据
+             */
+            extensions?: {
+                [key: string]: unknown;
+            };
+            /**
+             * First Message
+             * @description 首条开场白
+             * @default
+             */
+            first_message?: string;
+            /**
+             * Is Nsfw
+             * @description 是否成人敏感分级
+             * @default false
+             */
+            is_nsfw?: boolean;
+            /**
+             * Name
+             * @description 角色名称
+             */
+            name: string;
+            /**
+             * Personality
+             * @description 性格摘要
+             * @default
+             */
+            personality?: string;
+            /**
+             * Post History Instructions
+             * @description 历史消息后指令
+             * @default
+             */
+            post_history_instructions?: string;
+            /**
+             * Prologue Html
+             * @description 受控展示序言 HTML
+             * @default
+             */
+            prologue_html?: string;
+            /**
+             * Scenario
+             * @description 当前场景与世界观设定
+             * @default
+             */
+            scenario?: string;
+            /**
+             * Spec Version
+             * @description 规范版本
+             * @default v3
+             * @enum {string}
+             */
+            spec_version?: "v2" | "v3";
+            /**
+             * Status
+             * @description 初始状态
+             * @default draft
+             * @enum {string}
+             */
+            status?: "draft" | "published" | "private";
+            /**
+             * System Prompt
+             * @description 角色级系统提示词
+             * @default
+             */
+            system_prompt?: string;
+            /**
+             * Tagline
+             * @description 一句话简介
+             * @default
+             */
+            tagline?: string;
+            /**
+             * Tags
+             * @description 角色标签列表
+             */
+            tags?: string[];
+        };
+        /**
+         * CharacterCreatorSummary
+         * @description 角色创作者公开基础信息与真实粉丝数。
+         */
+        CharacterCreatorSummary: {
+            /**
+             * Avatar Url
+             * @description 创作者头像地址
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Creator Level
+             * @description 创作者等级
+             * @default 1
+             */
+            creator_level?: number;
+            /**
+             * Follower Count
+             * @description 真实粉丝关注数
+             * @default 0
+             */
+            follower_count?: number;
+            /**
+             * User Id
+             * Format: uuid
+             * @description 创作者用户 ID
+             */
+            user_id: string;
+            /**
+             * Username
+             * @description 创作者昵称
+             */
+            username: string;
+        };
+        /**
+         * CharacterDeleteData
+         * @description 角色卡软删除响应载荷。
+         */
+        CharacterDeleteData: {
+            /**
+             * Character Id
+             * Format: uuid
+             * @description 已删除角色卡 ID
+             */
+            character_id: string;
+            /**
+             * Deleted
+             * @description 是否删除成功
+             * @default true
+             */
+            deleted?: boolean;
+        };
+        /**
+         * CharacterDetailData
+         * @description 角色卡完整详情 (含指标、创作者真实粉丝数与当前访问者互动态)。
+         */
+        CharacterDetailData: {
+            /**
+             * Alternate Greetings
+             * @description 备用开场白列表
+             */
+            alternate_greetings?: string[];
+            /**
+             * Avatar Url
+             * @description 海报封面受控代理路径
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Banner Url
+             * @description 详情页横幅受控代理路径
+             * @default
+             */
+            banner_url?: string;
+            /**
+             * Category
+             * @description 题材分类
+             */
+            category: string;
+            /**
+             * Character Version
+             * @description 角色卡版本号
+             * @default 1.0.0
+             */
+            character_version?: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /** @description 创作者基础信息与真实粉丝数 */
+            creator: components["schemas"]["CharacterCreatorSummary"];
+            /**
+             * Creator Id
+             * Format: uuid
+             * @description 创作者用户 ID
+             */
+            creator_id: string;
+            /**
+             * Creator Notes
+             * @description 创作者说明
+             * @default
+             */
+            creator_notes?: string;
+            /**
+             * Description
+             * @description 角色人设描述
+             * @default
+             */
+            description?: string;
+            /**
+             * Example Dialogues
+             * @description 示例对话模板
+             * @default
+             */
+            example_dialogues?: string;
+            /**
+             * Extensions
+             * @description 扩展元数据
+             */
+            extensions?: {
+                [key: string]: unknown;
+            };
+            /**
+             * First Message
+             * @description 首条开场白
+             * @default
+             */
+            first_message?: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 角色卡 ID
+             */
+            id: string;
+            /**
+             * Is Favorited
+             * @description 当前用户是否已收藏
+             * @default false
+             */
+            is_favorited?: boolean;
+            /**
+             * Is Following Creator
+             * @description 当前用户是否已关注创作者
+             * @default false
+             */
+            is_following_creator?: boolean;
+            /**
+             * Is Liked
+             * @description 当前用户是否已点赞
+             * @default false
+             */
+            is_liked?: boolean;
+            /**
+             * Is Nsfw
+             * @description 是否成人敏感分级
+             * @default false
+             */
+            is_nsfw?: boolean;
+            /** @description 实时聚合指标 */
+            metrics: components["schemas"]["CharacterMetricsData"];
+            /**
+             * Name
+             * @description 角色名称
+             */
+            name: string;
+            /**
+             * Personality
+             * @description 性格摘要
+             * @default
+             */
+            personality?: string;
+            /**
+             * Post History Instructions
+             * @description 历史消息后指令
+             * @default
+             */
+            post_history_instructions?: string;
+            /**
+             * Prologue Html
+             * @description 受控展示序言 HTML
+             * @default
+             */
+            prologue_html?: string;
+            /**
+             * Published At
+             * @description 首次公开上架时间 (UTC)
+             */
+            published_at?: string | null;
+            /**
+             * Rating
+             * @description 当前用户评分 (1-5)
+             */
+            rating?: number | null;
+            /**
+             * Review Note
+             * @description 运营审核与下架说明
+             * @default
+             */
+            review_note?: string;
+            /**
+             * Scenario
+             * @description 当前场景与世界观设定
+             * @default
+             */
+            scenario?: string;
+            /**
+             * Source Card Sha256
+             * @description 导入角色卡内容摘要
+             * @default
+             */
+            source_card_sha256?: string;
+            /**
+             * Spec Version
+             * @description 兼容规范版本 (v2 / v3)
+             * @enum {string}
+             */
+            spec_version: "v2" | "v3";
+            /**
+             * Status
+             * @description 发布审核状态
+             * @enum {string}
+             */
+            status: "draft" | "published" | "private" | "banned" | "deleted";
+            /**
+             * System Prompt
+             * @description 角色级系统提示词
+             * @default
+             */
+            system_prompt?: string;
+            /**
+             * Tagline
+             * @description 一句话简介
+             * @default
+             */
+            tagline?: string;
+            /**
+             * Tags
+             * @description 角色标签列表
+             */
+            tags?: string[];
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 最后更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * World Book Entry Count
+             * @description 绑定世界书词条总数
+             * @default 0
+             */
+            world_book_entry_count?: number;
+            /**
+             * World Book Id
+             * @description 绑定的单轨世界书 ID
+             */
+            world_book_id?: string | null;
+        };
+        /**
+         * CharacterImportData
+         * @description 导入 SillyTavern PNG/JSON 角色卡结果载荷。
+         */
+        CharacterImportData: {
+            /** @description 落库后的角色详情 */
+            character: components["schemas"]["CharacterDetailData"];
+            /**
+             * Imported World Book Entries
+             * @description 写入单轨 world_book_entries 的词条数量
+             * @default 0
+             */
+            imported_world_book_entries?: number;
+            /**
+             * Imported World Book Id
+             * @description 内嵌 character_book 落入单轨 world_books 后的主键 ID
+             */
+            imported_world_book_id?: string | null;
+            /**
+             * Spec Version
+             * @description 导入识别出的角色卡规范版本
+             * @enum {string}
+             */
+            spec_version: "v2" | "v3";
+        };
+        /**
+         * CharacterListItem
+         * @description 角色市场与个人工坊卡片列表单项。
+         */
+        CharacterListItem: {
+            /**
+             * Avatar Url
+             * @description 海报封面受控代理路径
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Category
+             * @description 题材分类
+             */
+            category: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Creator Avatar Url
+             * @description 创作者头像地址
+             * @default
+             */
+            creator_avatar_url?: string;
+            /**
+             * Creator Id
+             * Format: uuid
+             * @description 创作者用户 ID
+             */
+            creator_id: string;
+            /**
+             * Creator Name
+             * @description 创作者展示昵称
+             */
+            creator_name: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 角色卡 ID
+             */
+            id: string;
+            /**
+             * Is Nsfw
+             * @description 是否成人敏感分级
+             * @default false
+             */
+            is_nsfw?: boolean;
+            /** @description 聚合指标 */
+            metrics: components["schemas"]["CharacterMetricsData"];
+            /**
+             * Name
+             * @description 角色名称
+             */
+            name: string;
+            /**
+             * Published At
+             * @description 首次公开上架时间 (UTC)
+             */
+            published_at?: string | null;
+            /**
+             * Spec Version
+             * @description 兼容规范版本 (v2 / v3)
+             * @enum {string}
+             */
+            spec_version: "v2" | "v3";
+            /**
+             * Status
+             * @description 发布审核状态
+             * @enum {string}
+             */
+            status: "draft" | "published" | "private" | "banned" | "deleted";
+            /**
+             * Tagline
+             * @description 一句话简介
+             * @default
+             */
+            tagline?: string;
+            /**
+             * Tags
+             * @description 角色标签数组
+             */
+            tags?: string[];
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 最后更新时间 (UTC)
+             */
+            updated_at: string;
+        };
+        /**
+         * CharacterMetricsData
+         * @description 角色卡聚合互动指标与综合热度分。
+         */
+        CharacterMetricsData: {
+            /**
+             * Average Rating
+             * @description 平均评分 (0-5)
+             * @default 0
+             */
+            average_rating?: number;
+            /**
+             * Chat Count
+             * @description 累计对话会话数
+             * @default 0
+             */
+            chat_count?: number;
+            /**
+             * Comment Count
+             * @description 有效评论数
+             * @default 0
+             */
+            comment_count?: number;
+            /**
+             * Favorite Count
+             * @description 收藏数
+             * @default 0
+             */
+            favorite_count?: number;
+            /**
+             * Hot Score
+             * @description 综合热度排序分
+             * @default 0
+             */
+            hot_score?: number;
+            /**
+             * Like Count
+             * @description 点赞数
+             * @default 0
+             */
+            like_count?: number;
+            /**
+             * Message Count
+             * @description 累计对话消息轮次数
+             * @default 0
+             */
+            message_count?: number;
+            /**
+             * Rating Count
+             * @description 评分人数
+             * @default 0
+             */
+            rating_count?: number;
+            /**
+             * Rating Sum
+             * @description 评分总分
+             * @default 0
+             */
+            rating_sum?: number;
+            /**
+             * Tip Total Coins
+             * @description 累计获赏星元总额
+             * @default 0
+             */
+            tip_total_coins?: number;
+            /**
+             * View Count
+             * @description 累计浏览数
+             * @default 0
+             */
+            view_count?: number;
+        };
+        /** @enum {string} */
+        CharacterStatus: "draft" | "published" | "private" | "banned" | "deleted";
+        /**
+         * CharacterStatusUpdateRequest
+         * @description 创作者合法状态切换请求体 (严禁自助恢复 banned 状态)。
+         */
+        CharacterStatusUpdateRequest: {
+            /**
+             * Status
+             * @description 目标状态 (draft / published / private)
+             * @enum {string}
+             */
+            status: "draft" | "published" | "private";
+        };
+        /**
+         * CharacterTipData
+         * @description 角色卡打赏结算结果 (含双边账本回执与累计获赏总额)。
+         */
+        CharacterTipData: {
+            /**
+             * Character Id
+             * Format: uuid
+             * @description 获赏角色卡 ID
+             */
+            character_id: string;
+            /** @description CSO 钱包 90/10 分成转账回执 */
+            tip: components["schemas"]["TransferTipData"];
+            /**
+             * Tip Total Coins
+             * @description 角色卡累计获赏总额
+             */
+            tip_total_coins: number;
+        };
+        /**
+         * CharacterTipRequest
+         * @description 角色卡详情页打赏请求体 (复用 CSO 90/10 分成钱包账本)。
+         */
+        CharacterTipRequest: {
+            /**
+             * Amount
+             * @description 打赏金额 (最低 10 币)
+             */
+            amount: number;
+            /**
+             * Currency
+             * @description 打赏币种 (star / moon)
+             * @default star
+             * @enum {string}
+             */
+            currency?: "star" | "moon";
+            /**
+             * Note
+             * @description 打赏留言
+             * @default
+             */
+            note?: string;
+        };
+        /**
+         * CharacterUpdateRequest
+         * @description 更新角色卡主体信息请求体 (局部更新, 状态切换请走 PATCH /status)。
+         */
+        CharacterUpdateRequest: {
+            /**
+             * Alternate Greetings
+             * @description 备用开场白列表
+             */
+            alternate_greetings?: string[] | null;
+            /**
+             * Avatar Url
+             * @description 头像/海报受控路径
+             */
+            avatar_url?: string | null;
+            /**
+             * Banner Url
+             * @description 横幅受控路径
+             */
+            banner_url?: string | null;
+            /**
+             * Category
+             * @description 题材分类
+             */
+            category?: string | null;
+            /**
+             * Character Version
+             * @description 角色卡版本号
+             */
+            character_version?: string | null;
+            /**
+             * Creator Notes
+             * @description 创作者说明
+             */
+            creator_notes?: string | null;
+            /**
+             * Description
+             * @description 角色人设描述
+             */
+            description?: string | null;
+            /**
+             * Example Dialogues
+             * @description 示例对话模板
+             */
+            example_dialogues?: string | null;
+            /**
+             * Extensions
+             * @description 扩展元数据
+             */
+            extensions?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * First Message
+             * @description 首条开场白
+             */
+            first_message?: string | null;
+            /**
+             * Is Nsfw
+             * @description 是否成人敏感分级
+             */
+            is_nsfw?: boolean | null;
+            /**
+             * Name
+             * @description 角色名称
+             */
+            name?: string | null;
+            /**
+             * Personality
+             * @description 性格摘要
+             */
+            personality?: string | null;
+            /**
+             * Post History Instructions
+             * @description 历史消息后指令
+             */
+            post_history_instructions?: string | null;
+            /**
+             * Prologue Html
+             * @description 受控展示序言 HTML
+             */
+            prologue_html?: string | null;
+            /**
+             * Scenario
+             * @description 当前场景与世界观设定
+             */
+            scenario?: string | null;
+            /**
+             * Spec Version
+             * @description 规范版本
+             */
+            spec_version?: ("v2" | "v3") | null;
+            /**
+             * System Prompt
+             * @description 角色级系统提示词
+             */
+            system_prompt?: string | null;
+            /**
+             * Tagline
+             * @description 一句话简介
+             */
+            tagline?: string | null;
+            /**
+             * Tags
+             * @description 角色标签列表
+             */
+            tags?: string[] | null;
+        };
+        /**
+         * ChatMessageData
+         * @description 单条对话 DAG 消息节点响应载荷。
+         */
+        ChatMessageData: {
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /**
+             * Charged Amount
+             * @default 0
+             */
+            charged_amount?: number;
+            /**
+             * Charged Currency
+             * @default star
+             * @enum {string}
+             */
+            charged_currency?: "star" | "moon";
+            /**
+             * Content
+             * @default
+             */
+            content?: string;
+            /** Context Trace Json */
+            context_trace_json?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Finish Reason
+             * @default
+             */
+            finish_reason?: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Input Tokens
+             * @default 0
+             */
+            input_tokens?: number;
+            /**
+             * Model Key
+             * @default
+             */
+            model_key?: string;
+            /**
+             * Output Tokens
+             * @default 0
+             */
+            output_tokens?: number;
+            /** Parent Message Id */
+            parent_message_id?: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "system" | "user" | "assistant";
+            /**
+             * Run Id
+             * @default
+             */
+            run_id?: string;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "streaming" | "completed" | "aborted" | "failed";
+            /**
+             * Thinking Content
+             * @default
+             */
+            thinking_content?: string;
+        };
+        /**
+         * ChatMessageListData
+         * @description 指定剧情分支的有序祖先链消息列表载荷。
+         */
+        ChatMessageListData: {
+            /**
+             * Branch Id
+             * Format: uuid
+             */
+            branch_id: string;
+            /** Head Message Id */
+            head_message_id?: string | null;
+            /** Messages */
+            messages?: components["schemas"]["ChatMessageData"][];
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+        };
+        /**
+         * ChatSessionDetailData
+         * @description 会话完整详情响应载荷 (含分支列表、主控台与 6-Tab 状态机)。
+         */
+        ChatSessionDetailData: {
+            /** Active Branch Id */
+            active_branch_id?: string | null;
+            /** Branches */
+            branches?: components["schemas"]["StoryBranchData"][];
+            character?: components["schemas"]["CharacterBriefData"] | null;
+            /**
+             * Character Id
+             * Format: uuid
+             */
+            character_id: string;
+            control_panel?: components["schemas"]["ControlPanelData"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Is Archived
+             * @default false
+             */
+            is_archived?: boolean;
+            /**
+             * Is Pinned
+             * @default false
+             */
+            is_pinned?: boolean;
+            /** Last Message At */
+            last_message_at?: string | null;
+            /**
+             * Message Count
+             * @default 0
+             */
+            message_count?: number;
+            /** Model Id */
+            model_id?: string | null;
+            /** Mounted Worldbook Ids */
+            mounted_worldbook_ids?: string[];
+            narrative_state?: components["schemas"]["NarrativeStateData"] | null;
+            /** Preset Id */
+            preset_id?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * ChatSessionSummaryData
+         * @description 会话分页列表单条摘要载荷。
+         */
+        ChatSessionSummaryData: {
+            /** Active Branch Id */
+            active_branch_id?: string | null;
+            character?: components["schemas"]["CharacterBriefData"] | null;
+            /**
+             * Character Id
+             * Format: uuid
+             */
+            character_id: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Is Archived
+             * @default false
+             */
+            is_archived?: boolean;
+            /**
+             * Is Pinned
+             * @default false
+             */
+            is_pinned?: boolean;
+            /** Last Message At */
+            last_message_at?: string | null;
+            /**
+             * Message Count
+             * @default 0
+             */
+            message_count?: number;
+            /** Model Id */
+            model_id?: string | null;
+            /** Mounted Worldbook Ids */
+            mounted_worldbook_ids?: string[];
+            /** Preset Id */
+            preset_id?: string | null;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * ChatStreamRequest
+         * @description 发起三段短事务 SSE 流式对话请求体。
+         */
+        ChatStreamRequest: {
+            /** Branch Id */
+            branch_id?: string | null;
+            /** Content */
+            content: string;
+            /** Model Id */
+            model_id?: string | null;
+            /** Parent Message Id */
+            parent_message_id?: string | null;
+            /** Preset Id */
+            preset_id?: string | null;
+        };
+        /**
+         * ControlPanelData
+         * @description 会话级 38 变量主控台、玩家人设与记忆块配置响应载荷。
+         */
+        ControlPanelData: {
+            /**
+             * Bgm Enabled
+             * @description 是否开启环境背景音偏好
+             * @default true
+             */
+            bgm_enabled?: boolean;
+            /**
+             * Custom Prompt
+             * @description 用户自定义系统指令补充
+             * @default
+             */
+            custom_prompt?: string;
+            /** Memory Blocks */
+            memory_blocks?: components["schemas"]["MemoryBlockItem"][];
+            /**
+             * Session Id
+             * Format: uuid
+             * @description 关联会话 ID
+             */
+            session_id: string;
+            /** Text Replacements */
+            text_replacements?: components["schemas"]["TextReplacementRule"][];
+            /**
+             * Tts Voice
+             * @description 默认 TTS 音色标识
+             * @default
+             */
+            tts_voice?: string;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 最近更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * User Name
+             * @description 当前剧情中玩家扮演称呼
+             */
+            user_name: string;
+            /**
+             * User Persona
+             * @description 玩家人设与背景描述
+             * @default
+             */
+            user_persona?: string;
+            /**
+             * Variables
+             * @description 完整合并后的 38 项主控参数键值对
+             */
+            variables?: {
+                [key: string]: boolean | number | string;
+            };
+            /**
+             * Version
+             * @description 乐观锁版本号
+             * @default 1
+             */
+            version?: number;
+        };
+        /**
+         * ControlPanelUpdateRequest
+         * @description 更新会话 38 变量主控台、玩家人设与记忆块请求体。
+         */
+        ControlPanelUpdateRequest: {
+            /** Bgm Enabled */
+            bgm_enabled?: boolean | null;
+            /** Custom Prompt */
+            custom_prompt?: string | null;
+            /** Expected Version */
+            expected_version?: number | null;
+            /** Memory Blocks */
+            memory_blocks?: components["schemas"]["MemoryBlockItem"][] | null;
+            /** Text Replacements */
+            text_replacements?: components["schemas"]["TextReplacementRule"][] | null;
+            /** Tts Voice */
+            tts_voice?: string | null;
+            /** User Name */
+            user_name?: string | null;
+            /** User Persona */
+            user_persona?: string | null;
+            /** Variables */
+            variables?: {
+                [key: string]: boolean | number | string;
+            } | null;
+        };
+        /**
+         * CreateSessionRequest
+         * @description 新建角色对话会话请求体。
+         */
+        CreateSessionRequest: {
+            /**
+             * Character Id
+             * Format: uuid
+             * @description 目标角色卡 ID
+             */
+            character_id: string;
+            /**
+             * Greeting Index
+             * @description -1 跳过, 0 主开场白
+             * @default 0
+             */
+            greeting_index?: number;
+            /**
+             * Model Id
+             * @description 初始选用的 LLM 模型 ID
+             */
+            model_id?: string | null;
+            /** Mounted Worldbook Ids */
+            mounted_worldbook_ids?: string[];
+            /**
+             * Preset Id
+             * @description 初始选用的酒馆预设 ID
+             */
+            preset_id?: string | null;
+            /**
+             * Title
+             * @description 自定义会话标题
+             */
+            title?: string | null;
+            /** User Name */
+            user_name?: string | null;
+        };
+        /** @enum {string} */
+        CurrencyType: "star" | "moon";
+        /**
+         * DagEdgeData
+         * @description 面向 React Flow + Dagre 拓扑渲染的有向边载荷。
+         */
+        DagEdgeData: {
+            /** Branch Id */
+            branch_id: string;
+            /** Id */
+            id: string;
+            /**
+             * Is Fork Edge
+             * @default false
+             */
+            is_fork_edge?: boolean;
+            /** Source */
+            source: string;
+            /** Target */
+            target: string;
+        };
+        /**
+         * DagNodeData
+         * @description 面向 React Flow + Dagre 拓扑渲染的剧情节点载荷。
+         */
+        DagNodeData: {
+            /** Branch Id */
+            branch_id: string;
+            /** Branch Names */
+            branch_names?: string[];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: string;
+            /**
+             * Is Active Branch
+             * @default false
+             */
+            is_active_branch?: boolean;
+            /**
+             * Is Branch Head
+             * @default false
+             */
+            is_branch_head?: boolean;
+            /**
+             * Is Leaf
+             * @default false
+             */
+            is_leaf?: boolean;
+            /** Parent Id */
+            parent_id?: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "system" | "user" | "assistant";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "streaming" | "completed" | "aborted" | "failed";
+            /**
+             * Summary
+             * @default
+             */
+            summary?: string;
         };
         /**
          * DailyCheckinData
@@ -2075,6 +8623,53 @@ export interface components {
              * @description 对应不可变入账流水 ID
              */
             transaction_id: string;
+        };
+        /**
+         * DashboardTrendPoint
+         * @description 单日运营指标与双币流水趋势点 (UTC)。
+         */
+        DashboardTrendPoint: {
+            /**
+             * Chat Messages
+             * @description 当日新增有效对话消息数
+             */
+            chat_messages: number;
+            /**
+             * Day
+             * @description 统计日期 (YYYY-MM-DD, UTC)
+             */
+            day: string;
+            /**
+             * Moon Volume
+             * @description 当日月华流水绝对总额
+             */
+            moon_volume: number;
+            /**
+             * New Users
+             * @description 当日新增 C 端用户数
+             */
+            new_users: number;
+            /**
+             * Star Volume
+             * @description 当日星元流水绝对总额
+             */
+            star_volume: number;
+        };
+        /**
+         * DeleteResultData
+         * @description 通用资源删除结果载荷。
+         */
+        DeleteResultData: {
+            /**
+             * Deleted
+             * @default true
+             */
+            deleted?: boolean;
+            /**
+             * Target Id
+             * Format: uuid
+             */
+            target_id: string;
         };
         /**
          * DepartmentCreateRequest
@@ -2192,6 +8787,56 @@ export interface components {
              */
             status?: ("active" | "disabled") | null;
         };
+        /**
+         * ForkBranchRequest
+         * @description 从任意历史消息节点分叉创建新剧情线请求体。
+         */
+        ForkBranchRequest: {
+            /**
+             * From Message Id
+             * Format: uuid
+             */
+            from_message_id: string;
+            /** Name */
+            name: string;
+            /**
+             * Switch To New
+             * @default true
+             */
+            switch_to_new?: boolean;
+        };
+        /**
+         * FormattingConfigSchema
+         * @description 酒馆宏变量与包裹格式配置。
+         */
+        FormattingConfigSchema: {
+            /**
+             * Personality Format
+             * @description 性格包裹格式
+             * @default {{personality}}
+             */
+            personality_format?: string;
+            /**
+             * Scenario Format
+             * @description 场景包裹格式
+             * @default {{scenario}}
+             */
+            scenario_format?: string;
+            /**
+             * Trim Spaces
+             * @description 是否清理多余首尾空白
+             * @default true
+             */
+            trim_spaces?: boolean;
+            /**
+             * Wi Format
+             * @description 世界书包裹格式
+             * @default {0}
+             */
+            wi_format?: string;
+        } & {
+            [key: string]: unknown;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -2230,6 +8875,48 @@ export interface components {
              * @description 服务版本号
              */
             version: string;
+        };
+        /** @enum {string} */
+        HealthStatus: "unknown" | "healthy" | "degraded" | "down";
+        /**
+         * InventoryItem
+         * @description Tab 4: 背包道具、装备与关键线索条目。
+         */
+        InventoryItem: {
+            /**
+             * Category
+             * @description 物品类别
+             * @default item
+             */
+            category?: string;
+            /**
+             * Description
+             * @description 物品用途或线索描述
+             * @default
+             */
+            description?: string;
+            /**
+             * Equipped
+             * @description 是否处于装备/随身激活态
+             * @default false
+             */
+            equipped?: boolean;
+            /**
+             * Item Id
+             * @description 物品稳定标识
+             */
+            item_id: string;
+            /**
+             * Name
+             * @description 物品名称
+             */
+            name: string;
+            /**
+             * Quantity
+             * @description 持有数量
+             * @default 1
+             */
+            quantity?: number;
         };
         /**
          * InviteSummaryData
@@ -2303,6 +8990,703 @@ export interface components {
              */
             refresh_token?: string | null;
         };
+        /**
+         * MemoryBlockItem
+         * @description 用户置顶长期记忆块定义。
+         */
+        MemoryBlockItem: {
+            /**
+             * Content
+             * @description 记忆正文
+             */
+            content: string;
+            /**
+             * Enabled
+             * @description 是否参与本轮提示词注入
+             * @default true
+             */
+            enabled?: boolean;
+            /**
+             * Id
+             * @description 记忆块唯一标识
+             * @default
+             */
+            id?: string;
+            /**
+             * Priority
+             * @description 升序注入优先级
+             * @default 100
+             */
+            priority?: number;
+            /**
+             * Title
+             * @description 记忆块标题
+             * @default
+             */
+            title?: string;
+        };
+        /**
+         * ModActivateRequest
+         * @description 启用或停用 Mod 请求体。
+         */
+        ModActivateRequest: {
+            /**
+             * Config Json
+             * @description 可选用户级 Mod 参数覆写配置
+             */
+            config_json?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Is Active
+             * @description 是否启用
+             * @default true
+             */
+            is_active?: boolean;
+            /**
+             * Priority Order
+             * @description 可选指定升序执行优先级权重
+             */
+            priority_order?: number | null;
+        };
+        /**
+         * ModCreateRequest
+         * @description 创建叙事 Mod 请求体。
+         */
+        ModCreateRequest: {
+            /**
+             * Category
+             * @description 模组分类
+             * @default gameplay
+             * @enum {string}
+             */
+            category?: "gameplay" | "writing" | "state_engine" | "world" | "ui";
+            /**
+             * Default Variables
+             * @description 默认主控变量覆写字典
+             */
+            default_variables?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Description
+             * @description 详细玩法说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Icon Url
+             * @description 图标受控代理路径或 URL
+             * @default
+             */
+            icon_url?: string;
+            /**
+             * Name
+             * @description Mod 名称
+             */
+            name: string;
+            /**
+             * Price Amount
+             * @description 定价金额 (0 为免费)
+             * @default 0
+             */
+            price_amount?: number;
+            /**
+             * Price Currency
+             * @description 定价币种
+             * @default star
+             * @enum {string}
+             */
+            price_currency?: "star" | "moon";
+            /**
+             * Prompt Patches
+             * @description 多锚点提示词补丁列表
+             */
+            prompt_patches?: components["schemas"]["ModPromptPatch"][];
+            /**
+             * Regex Rules
+             * @description 受控安全正则列表
+             */
+            regex_rules?: components["schemas"]["ModRegexRule"][];
+            /**
+             * Status
+             * @description 初始发布状态
+             * @default draft
+             * @enum {string}
+             */
+            status?: "draft" | "published" | "private";
+            /**
+             * Summary
+             * @description 一句话简介
+             * @default
+             */
+            summary?: string;
+            /**
+             * Version
+             * @description 版本号
+             * @default 1.0.0
+             */
+            version?: string;
+        };
+        /**
+         * ModDeleteData
+         * @description 删除 Mod 响应模型。
+         */
+        ModDeleteData: {
+            /**
+             * Deleted Id
+             * Format: uuid
+             * @description 已删除的 Mod ID
+             */
+            deleted_id: string;
+        };
+        /**
+         * ModItemData
+         * @description Mod 广场与详情统一强类型响应模型 (含当前用户购买与激活态)。
+         */
+        ModItemData: {
+            /**
+             * Category
+             * @description Mod 分类
+             * @enum {string}
+             */
+            category: "gameplay" | "writing" | "state_engine" | "world" | "ui";
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Creator Id
+             * Format: uuid
+             * @description 创作者用户 ID
+             */
+            creator_id: string;
+            /**
+             * Default Variables
+             * @description 默认主控变量覆写 (未购付费 Mod 对非创作者脱敏为空)
+             */
+            default_variables?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Description
+             * @description 详细玩法与机制说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Icon Url
+             * @description 图标受控代理路径或 URL
+             * @default
+             */
+            icon_url?: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description Mod 唯一 ID
+             */
+            id: string;
+            /**
+             * Install Count
+             * @description 累计装配用户数
+             */
+            install_count: number;
+            /**
+             * Is Active
+             * @description 当前用户是否已启用该 Mod
+             * @default false
+             */
+            is_active?: boolean;
+            /**
+             * Is Purchased
+             * @description 当前用户是否已拥有使用权
+             * @default false
+             */
+            is_purchased?: boolean;
+            /**
+             * Name
+             * @description Mod 名称
+             */
+            name: string;
+            /**
+             * Price Amount
+             * @description 定价金额 (0 表示免费)
+             */
+            price_amount: number;
+            /**
+             * Price Currency
+             * @description 定价币种 (star / moon)
+             * @enum {string}
+             */
+            price_currency: "star" | "moon";
+            /**
+             * Priority Order
+             * @description 当前用户装配优先级权重
+             */
+            priority_order?: number | null;
+            /**
+             * Prompt Patch Count
+             * @description 提示词补丁条目数
+             * @default 0
+             */
+            prompt_patch_count?: number;
+            /**
+             * Prompt Patches
+             * @description 多锚点提示词补丁列表 (未购付费 Mod 对非创作者脱敏为空)
+             */
+            prompt_patches?: components["schemas"]["ModPromptPatch"][];
+            /**
+             * Regex Rules
+             * @description 受控安全正则列表 (未购付费 Mod 对非创作者脱敏为空)
+             */
+            regex_rules?: components["schemas"]["ModRegexRule"][];
+            /**
+             * Status
+             * @description 发布状态
+             * @enum {string}
+             */
+            status: "draft" | "published" | "private" | "banned";
+            /**
+             * Summary
+             * @description 一句话简介
+             * @default
+             */
+            summary?: string;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * Version
+             * @description Mod 版本号
+             */
+            version: string;
+        };
+        /**
+         * ModPromptPatch
+         * @description Mod 多锚点提示词补丁条目。
+         */
+        ModPromptPatch: {
+            /**
+             * Anchor
+             * @description 提示词注入锚点位置
+             * @default after_char
+             * @enum {string}
+             */
+            anchor?: "system_head" | "before_char" | "after_char" | "post_history" | "output_style";
+            /**
+             * Content
+             * @description 补丁正文内容
+             */
+            content: string;
+            /**
+             * Enabled
+             * @description 该补丁条目是否启用
+             * @default true
+             */
+            enabled?: boolean;
+        };
+        /**
+         * ModPurchaseData
+         * @description 购买付费 Mod 结算与幂等响应模型。
+         */
+        ModPurchaseData: {
+            /**
+             * Already Owned
+             * @description 是否已免费/本人创作或已购幂等返回
+             * @default false
+             */
+            already_owned?: boolean;
+            /**
+             * Amount Paid
+             * @description 实付总额
+             */
+            amount_paid: number;
+            /**
+             * Buyer Balance After
+             * @description 购买后买家剩余对应币种余额
+             */
+            buyer_balance_after: number;
+            /**
+             * Creator Net Amount
+             * @description 创作者 90% 实得分成
+             */
+            creator_net_amount: number;
+            /**
+             * Creator Transaction Id
+             * @description 创作者分成入账流水 ID
+             */
+            creator_transaction_id?: string | null;
+            /**
+             * Currency
+             * @description 支付币种
+             * @enum {string}
+             */
+            currency: "star" | "moon";
+            /**
+             * Mod Id
+             * Format: uuid
+             * @description 购买的 Mod ID
+             */
+            mod_id: string;
+            /**
+             * Platform Fee
+             * @description 平台 10% 服务分成
+             */
+            platform_fee: number;
+            /**
+             * Purchase Id
+             * @description 购买凭证记录 ID
+             */
+            purchase_id?: string | null;
+            /**
+             * Transaction Id
+             * @description 买家扣款流水 ID
+             */
+            transaction_id?: string | null;
+        };
+        /**
+         * ModRegexRule
+         * @description Mod 附带的受控安全正则脚本条目。
+         */
+        ModRegexRule: {
+            /**
+             * Enabled
+             * @description 规则是否启用
+             * @default true
+             */
+            enabled?: boolean;
+            /**
+             * Flags
+             * @description 受控正则标志位 (仅 i/m/s)
+             * @default
+             */
+            flags?: string;
+            /**
+             * Name
+             * @description 规则名称
+             * @default
+             */
+            name?: string;
+            /**
+             * Pattern
+             * @description 正则
+             */
+            pattern: string;
+            /**
+             * Replacement
+             * @description 替换内容
+             * @default
+             */
+            replacement?: string;
+            /**
+             * Scope
+             * @description 生效范围 (input / output / both)
+             * @default output
+             * @enum {string}
+             */
+            scope?: "input" | "output" | "both";
+        };
+        /**
+         * ModReorderItem
+         * @description 批量重排 Mod 优先级的单项配置。
+         */
+        ModReorderItem: {
+            /**
+             * Is Active
+             * @description 可选同步切换启用状态
+             */
+            is_active?: boolean | null;
+            /**
+             * Mod Id
+             * Format: uuid
+             * @description 目标 Mod ID
+             */
+            mod_id: string;
+            /**
+             * Priority Order
+             * @description 新的升序优先级权重
+             */
+            priority_order: number;
+        };
+        /**
+         * ModReorderRequest
+         * @description 批量更新用户激活 Mod 优先级与开关状态请求体。
+         */
+        ModReorderRequest: {
+            /**
+             * Items
+             * @description 待更新的 Mod 排序项列表
+             */
+            items: components["schemas"]["ModReorderItem"][];
+        };
+        /**
+         * ModStatusUpdateRequest
+         * @description 更新 Mod 发布状态请求体 (创作者仅可在 draft/published/private 间切换)。
+         */
+        ModStatusUpdateRequest: {
+            /**
+             * Status
+             * @description 目标状态 (draft / published / private)
+             * @enum {string}
+             */
+            status: "draft" | "published" | "private";
+        };
+        /**
+         * ModUpdateRequest
+         * @description 更新叙事 Mod 请求体。
+         */
+        ModUpdateRequest: {
+            /**
+             * Category
+             * @description 模组分类
+             */
+            category?: ("gameplay" | "writing" | "state_engine" | "world" | "ui") | null;
+            /**
+             * Default Variables
+             * @description 默认主控变量覆写字典
+             */
+            default_variables?: {
+                [key: string]: unknown;
+            } | null;
+            /**
+             * Description
+             * @description 详细玩法说明
+             */
+            description?: string | null;
+            /**
+             * Icon Url
+             * @description 图标路径或 URL
+             */
+            icon_url?: string | null;
+            /**
+             * Name
+             * @description Mod 名称
+             */
+            name?: string | null;
+            /**
+             * Price Amount
+             * @description 定价金额
+             */
+            price_amount?: number | null;
+            /**
+             * Price Currency
+             * @description 定价币种
+             */
+            price_currency?: ("star" | "moon") | null;
+            /**
+             * Prompt Patches
+             * @description 多锚点提示词补丁列表
+             */
+            prompt_patches?: components["schemas"]["ModPromptPatch"][] | null;
+            /**
+             * Regex Rules
+             * @description 受控安全正则列表
+             */
+            regex_rules?: components["schemas"]["ModRegexRule"][] | null;
+            /**
+             * Summary
+             * @description 一句话简介
+             */
+            summary?: string | null;
+            /**
+             * Version
+             * @description 版本号
+             */
+            version?: string | null;
+        };
+        /** @enum {string} */
+        ModelTier: "free" | "standard" | "pro" | "reasoning";
+        /**
+         * NarrativeStateData
+         * @description 会话级 6-Tab 结构化叙事状态机完整响应载荷。
+         */
+        NarrativeStateData: {
+            /**
+             * Branch Id
+             * @description 最近同步的剧情分支 ID
+             */
+            branch_id?: string | null;
+            /** Events */
+            events?: components["schemas"]["WorldEventItem"][];
+            /** Inventory */
+            inventory?: components["schemas"]["InventoryItem"][];
+            protagonist?: components["schemas"]["ProtagonistState"];
+            /** Quests */
+            quests?: components["schemas"]["QuestItem"][];
+            /** Relationships */
+            relationships?: components["schemas"]["RelationshipItem"][];
+            /**
+             * Session Id
+             * Format: uuid
+             * @description 关联会话 ID
+             */
+            session_id: string;
+            time_location?: components["schemas"]["TimeLocationState"];
+            /**
+             * Turn Count
+             * @description 叙事推进总回合数
+             * @default 0
+             */
+            turn_count?: number;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 最近更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * Version
+             * @description 乐观锁版本号
+             * @default 1
+             */
+            version?: number;
+        };
+        /**
+         * NarrativeStateUpdateRequest
+         * @description 人工编辑或覆写 6-Tab 叙事状态机请求体。
+         */
+        NarrativeStateUpdateRequest: {
+            /**
+             * Branch Id
+             * @description 目标剧情分支 ID
+             */
+            branch_id?: string | null;
+            /**
+             * Events
+             * @description Tab 6 覆写
+             */
+            events?: components["schemas"]["WorldEventItem"][] | null;
+            /**
+             * Expected Version
+             * @description 可选乐观锁期望版本号
+             */
+            expected_version?: number | null;
+            /**
+             * Inventory
+             * @description Tab 4 覆写
+             */
+            inventory?: components["schemas"]["InventoryItem"][] | null;
+            /** @description Tab 2 覆写 */
+            protagonist?: components["schemas"]["ProtagonistState"] | null;
+            /**
+             * Quests
+             * @description Tab 5 覆写
+             */
+            quests?: components["schemas"]["QuestItem"][] | null;
+            /**
+             * Relationships
+             * @description Tab 3 覆写
+             */
+            relationships?: components["schemas"]["RelationshipItem"][] | null;
+            /** @description Tab 1 覆写 */
+            time_location?: components["schemas"]["TimeLocationState"] | null;
+            /**
+             * Turn Count
+             * @description 可选覆写回合数
+             */
+            turn_count?: number | null;
+        };
+        /** PaginatedData[AdminCUserItemOut] */
+        PaginatedData_AdminCUserItemOut_: {
+            /**
+             * Has More
+             * @description 是否存在下一页数据
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Items
+             * @description 当前页数据列表
+             */
+            items?: components["schemas"]["AdminCUserItemOut"][];
+            /**
+             * Page
+             * @description 当前页码 (从 1 开始)
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Page Size
+             * @description 单页记录条数
+             * @default 20
+             */
+            page_size?: number;
+            /**
+             * Total
+             * @description 符合条件的总记录数
+             * @default 0
+             */
+            total?: number;
+        };
+        /** PaginatedData[AdminCharacterItemOut] */
+        PaginatedData_AdminCharacterItemOut_: {
+            /**
+             * Has More
+             * @description 是否存在下一页数据
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Items
+             * @description 当前页数据列表
+             */
+            items?: components["schemas"]["AdminCharacterItemOut"][];
+            /**
+             * Page
+             * @description 当前页码 (从 1 开始)
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Page Size
+             * @description 单页记录条数
+             * @default 20
+             */
+            page_size?: number;
+            /**
+             * Total
+             * @description 符合条件的总记录数
+             * @default 0
+             */
+            total?: number;
+        };
+        /** PaginatedData[AdminChatSessionItemOut] */
+        PaginatedData_AdminChatSessionItemOut_: {
+            /**
+             * Has More
+             * @description 是否存在下一页数据
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Items
+             * @description 当前页数据列表
+             */
+            items?: components["schemas"]["AdminChatSessionItemOut"][];
+            /**
+             * Page
+             * @description 当前页码 (从 1 开始)
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Page Size
+             * @description 单页记录条数
+             * @default 20
+             */
+            page_size?: number;
+            /**
+             * Total
+             * @description 符合条件的总记录数
+             * @default 0
+             */
+            total?: number;
+        };
         /** PaginatedData[AdminUserOut] */
         PaginatedData_AdminUserOut_: {
             /**
@@ -2367,6 +9751,38 @@ export interface components {
              */
             total?: number;
         };
+        /** PaginatedData[AdminWorldBookItemOut] */
+        PaginatedData_AdminWorldBookItemOut_: {
+            /**
+             * Has More
+             * @description 是否存在下一页数据
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Items
+             * @description 当前页数据列表
+             */
+            items?: components["schemas"]["AdminWorldBookItemOut"][];
+            /**
+             * Page
+             * @description 当前页码 (从 1 开始)
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Page Size
+             * @description 单页记录条数
+             * @default 20
+             */
+            page_size?: number;
+            /**
+             * Total
+             * @description 符合条件的总记录数
+             * @default 0
+             */
+            total?: number;
+        };
         /** PaginatedData[AuditLogOut] */
         PaginatedData_AuditLogOut_: {
             /**
@@ -2399,6 +9815,134 @@ export interface components {
              */
             total?: number;
         };
+        /** PaginatedData[CharacterCommentData] */
+        PaginatedData_CharacterCommentData_: {
+            /**
+             * Has More
+             * @description 是否存在下一页数据
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Items
+             * @description 当前页数据列表
+             */
+            items?: components["schemas"]["CharacterCommentData"][];
+            /**
+             * Page
+             * @description 当前页码 (从 1 开始)
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Page Size
+             * @description 单页记录条数
+             * @default 20
+             */
+            page_size?: number;
+            /**
+             * Total
+             * @description 符合条件的总记录数
+             * @default 0
+             */
+            total?: number;
+        };
+        /** PaginatedData[CharacterListItem] */
+        PaginatedData_CharacterListItem_: {
+            /**
+             * Has More
+             * @description 是否存在下一页数据
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Items
+             * @description 当前页数据列表
+             */
+            items?: components["schemas"]["CharacterListItem"][];
+            /**
+             * Page
+             * @description 当前页码 (从 1 开始)
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Page Size
+             * @description 单页记录条数
+             * @default 20
+             */
+            page_size?: number;
+            /**
+             * Total
+             * @description 符合条件的总记录数
+             * @default 0
+             */
+            total?: number;
+        };
+        /** PaginatedData[ChatSessionSummaryData] */
+        PaginatedData_ChatSessionSummaryData_: {
+            /**
+             * Has More
+             * @description 是否存在下一页数据
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Items
+             * @description 当前页数据列表
+             */
+            items?: components["schemas"]["ChatSessionSummaryData"][];
+            /**
+             * Page
+             * @description 当前页码 (从 1 开始)
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Page Size
+             * @description 单页记录条数
+             * @default 20
+             */
+            page_size?: number;
+            /**
+             * Total
+             * @description 符合条件的总记录数
+             * @default 0
+             */
+            total?: number;
+        };
+        /** PaginatedData[ModItemData] */
+        PaginatedData_ModItemData_: {
+            /**
+             * Has More
+             * @description 是否存在下一页数据
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Items
+             * @description 当前页数据列表
+             */
+            items?: components["schemas"]["ModItemData"][];
+            /**
+             * Page
+             * @description 当前页码 (从 1 开始)
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Page Size
+             * @description 单页记录条数
+             * @default 20
+             */
+            page_size?: number;
+            /**
+             * Total
+             * @description 符合条件的总记录数
+             * @default 0
+             */
+            total?: number;
+        };
         /** PaginatedData[WalletTransactionData] */
         PaginatedData_WalletTransactionData_: {
             /**
@@ -2412,6 +9956,38 @@ export interface components {
              * @description 当前页数据列表
              */
             items?: components["schemas"]["WalletTransactionData"][];
+            /**
+             * Page
+             * @description 当前页码 (从 1 开始)
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Page Size
+             * @description 单页记录条数
+             * @default 20
+             */
+            page_size?: number;
+            /**
+             * Total
+             * @description 符合条件的总记录数
+             * @default 0
+             */
+            total?: number;
+        };
+        /** PaginatedData[WorldBookSummaryData] */
+        PaginatedData_WorldBookSummaryData_: {
+            /**
+             * Has More
+             * @description 是否存在下一页数据
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Items
+             * @description 当前页数据列表
+             */
+            items?: components["schemas"]["WorldBookSummaryData"][];
             /**
              * Page
              * @description 当前页码 (从 1 开始)
@@ -2488,6 +10064,411 @@ export interface components {
             status: "active" | "disabled";
         };
         /**
+         * ProloguePreviewData
+         * @description 规范化安全序言 HTML 片段预览响应。
+         */
+        ProloguePreviewData: {
+            /**
+             * Plain Summary
+             * @description 用于检索或回退展示的纯文本摘要
+             */
+            plain_summary: string;
+            /**
+             * Prologue Html
+             * @description 经全字段 HTML 转义的安全序言片段
+             */
+            prologue_html: string;
+            /**
+             * Theme
+             * @description 应用的主题样式标识
+             * @enum {string}
+             */
+            theme: "obsidian_amber" | "moonlit_velvet" | "crimson_chronicle";
+        };
+        /**
+         * ProloguePreviewRequest
+         * @description 从结构化人设生成安全展示序言 HTML 片段的请求体。
+         */
+        ProloguePreviewRequest: {
+            /**
+             * Description
+             * @description 人设描述
+             * @default
+             */
+            description?: string;
+            /**
+             * First Message
+             * @description 首条开场白
+             * @default
+             */
+            first_message?: string;
+            /**
+             * Name
+             * @description 角色名称
+             */
+            name: string;
+            /**
+             * Personality
+             * @description 性格摘要
+             * @default
+             */
+            personality?: string;
+            /**
+             * Scenario
+             * @description 场景设定
+             * @default
+             */
+            scenario?: string;
+            /**
+             * Tagline
+             * @description 一句话简介
+             * @default
+             */
+            tagline?: string;
+            /**
+             * Tags
+             * @description 角色标签
+             */
+            tags?: string[];
+            /**
+             * Theme
+             * @description 展示主题风格
+             * @default obsidian_amber
+             * @enum {string}
+             */
+            theme?: "obsidian_amber" | "moonlit_velvet" | "crimson_chronicle";
+        };
+        /**
+         * PromptOrderItemSchema
+         * @description 酒馆提示词槽位编排顺序项。
+         */
+        PromptOrderItemSchema: {
+            /**
+             * Enabled
+             * @description 编排中是否启用该槽位
+             * @default true
+             */
+            enabled?: boolean;
+            /**
+             * Identifier
+             * @description 槽位唯一标识
+             */
+            identifier: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * PromptSlotSchema
+         * @description 酒馆模块化提示词槽位定义。
+         */
+        PromptSlotSchema: {
+            /**
+             * Content
+             * @description 提示词模板正文 (支持宏)
+             * @default
+             */
+            content?: string;
+            /**
+             * Enabled
+             * @description 该槽位是否启用
+             * @default true
+             */
+            enabled?: boolean;
+            /**
+             * Identifier
+             * @description 槽位唯一标识
+             */
+            identifier: string;
+            /**
+             * Injection Depth
+             * @description 可选按历史倒数深度注入位置
+             */
+            injection_depth?: number | null;
+            /**
+             * Marker
+             * @description 是否为内置动态内容占位标记
+             * @default false
+             */
+            marker?: boolean;
+            /**
+             * Name
+             * @description 槽位展示名称
+             * @default
+             */
+            name?: string;
+            /**
+             * Role
+             * @description 消息角色 (system / user / assistant)
+             * @default system
+             * @enum {string}
+             */
+            role?: "system" | "user" | "assistant";
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * ProtagonistState
+         * @description Tab 2: 主角/玩家角色纯语义状态、基础数值与 Buff 列表。
+         */
+        ProtagonistState: {
+            /**
+             * Attributes
+             * @description 扩展属性键值表
+             */
+            attributes?: {
+                [key: string]: number | string;
+            };
+            /**
+             * Buffs
+             * @description 当前生效状态标签列表
+             */
+            buffs?: string[];
+            /**
+             * Energy
+             * @description 精力值 (0-100)
+             * @default 100
+             */
+            energy?: number;
+            /**
+             * Health
+             * @description 健康度 (0-100)
+             * @default 100
+             */
+            health?: number;
+            /**
+             * Mood
+             * @description 当前情绪状态
+             * @default
+             */
+            mood?: string;
+            /**
+             * Name
+             * @description 主角称呼
+             * @default
+             */
+            name?: string;
+            /**
+             * Status Summary
+             * @description 当前状态一句话摘要
+             * @default
+             */
+            status_summary?: string;
+            /**
+             * Title
+             * @description 身份或头衔
+             * @default
+             */
+            title?: string;
+        };
+        /** @enum {string} */
+        ProviderType: "openai" | "anthropic" | "gemini" | "ollama";
+        /**
+         * PublicLLMModelItem
+         * @description C 端公开模型目录单项 (零渠道密钥与内网地址泄漏)。
+         */
+        PublicLLMModelItem: {
+            /**
+             * Context Window
+             * @description 上下文窗口长度
+             */
+            context_window: number;
+            /**
+             * Cost Per Turn
+             * @description 单轮对话预冻结上限
+             */
+            cost_per_turn: number;
+            /**
+             * Currency
+             * @description 计费币种 (star / moon)
+             * @enum {string}
+             */
+            currency: "star" | "moon";
+            /**
+             * Default Preset Id
+             * @description 默认绑定酒馆预设 ID
+             */
+            default_preset_id?: string | null;
+            /**
+             * Display Name
+             * @description 面向前端展示的模型名称
+             */
+            display_name: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 模型唯一 ID
+             */
+            id: string;
+            /**
+             * Input Price Per 1K
+             * @description 每千输入 Token 结算单价
+             */
+            input_price_per_1k: number;
+            /**
+             * Load Level
+             * @description 当前负载水位
+             * @default unknown
+             * @enum {string}
+             */
+            load_level?: "low" | "medium" | "high" | "unknown";
+            /**
+             * Max Output Tokens
+             * @description 单次最大输出 Token 数
+             */
+            max_output_tokens: number;
+            /**
+             * Model Key
+             * @description 模型标准标识
+             */
+            model_key: string;
+            /**
+             * Output Price Per 1K
+             * @description 每千输出 Token 结算单价
+             */
+            output_price_per_1k: number;
+            /**
+             * Sample Count
+             * @description 指标统计样本数
+             * @default 0
+             */
+            sample_count?: number;
+            /**
+             * Sort Order
+             * @description 排序权重
+             * @default 100
+             */
+            sort_order?: number;
+            /**
+             * Success Rate
+             * @description 近期成功率 (0-1)
+             * @default 1
+             */
+            success_rate?: number;
+            /**
+             * Supports Reasoning
+             * @description 是否支持思考链
+             * @default false
+             */
+            supports_reasoning?: boolean;
+            /**
+             * Tier
+             * @description 模型档位 (free / standard / pro / reasoning)
+             * @enum {string}
+             */
+            tier: "free" | "standard" | "pro" | "reasoning";
+            /**
+             * Truncation Rate
+             * @description 近期截断率 (0-1)
+             * @default 0
+             */
+            truncation_rate?: number;
+            /**
+             * Ttft Ms
+             * @description 近期首字延迟 (毫秒)
+             */
+            ttft_ms?: number | null;
+        };
+        /**
+         * PublicLLMModelListData
+         * @description C 端公开可用模型目录响应体。
+         */
+        PublicLLMModelListData: {
+            /**
+             * Items
+             * @description 公开可用模型列表
+             */
+            items?: components["schemas"]["PublicLLMModelItem"][];
+            /**
+             * Total
+             * @description 模型总数
+             * @default 0
+             */
+            total?: number;
+        };
+        /**
+         * QuestItem
+         * @description Tab 5: 剧情任务目标与推进进度条目。
+         */
+        QuestItem: {
+            /**
+             * Progress
+             * @description 当前推进进展
+             * @default
+             */
+            progress?: string;
+            /**
+             * Quest Id
+             * @description 任务稳定标识
+             */
+            quest_id: string;
+            /**
+             * Status
+             * @description 任务状态
+             * @default active
+             * @enum {string}
+             */
+            status?: "active" | "completed" | "failed" | "paused";
+            /**
+             * Summary
+             * @description 任务背景与目标说明
+             * @default
+             */
+            summary?: string;
+            /**
+             * Title
+             * @description 任务标题
+             */
+            title: string;
+        };
+        /**
+         * RateCharacterData
+         * @description 角色卡评分结果载荷。
+         */
+        RateCharacterData: {
+            /**
+             * Average Rating
+             * @description 最新平均分
+             */
+            average_rating: number;
+            /**
+             * Character Id
+             * Format: uuid
+             * @description 目标角色卡 ID
+             */
+            character_id: string;
+            /**
+             * Hot Score
+             * @description 最新综合热度分
+             */
+            hot_score: number;
+            /**
+             * Rating
+             * @description 当前用户提交的星级
+             */
+            rating: number;
+            /**
+             * Rating Count
+             * @description 最新评分总人数
+             */
+            rating_count: number;
+            /**
+             * Rating Sum
+             * @description 最新评分总分
+             */
+            rating_sum: number;
+        };
+        /**
+         * RateCharacterRequest
+         * @description 角色卡 1-5 星评分请求体。
+         */
+        RateCharacterRequest: {
+            /**
+             * Rating
+             * @description 星级评分 (1 至 5)
+             */
+            rating: number;
+        };
+        /**
          * ReadyData
          * @description 服务就绪探针 (`/api/v1/ready`) 响应载荷。
          */
@@ -2553,6 +10534,126 @@ export interface components {
             refresh_token: string;
         };
         /**
+         * RegexScriptSchema
+         * @description 受控安全正则脚本条目 (模式长度严格限制 <= 1000 字符)。
+         */
+        RegexScriptSchema: {
+            /**
+             * Enabled
+             * @description 脚本是否启用
+             * @default true
+             */
+            enabled?: boolean;
+            /**
+             * Flags
+             * @description 正则标志位 (仅支持 i / m / s / u)
+             * @default
+             */
+            flags?: string;
+            /**
+             * Id
+             * @description 脚本标识
+             * @default
+             */
+            id?: string;
+            /**
+             * Name
+             * @description 脚本名称
+             * @default
+             */
+            name?: string;
+            /**
+             * Pattern
+             * @description 正则表达式模式
+             */
+            pattern: string;
+            /**
+             * Replacement
+             * @description 替换模板字符串
+             * @default
+             */
+            replacement?: string;
+            /**
+             * Stage
+             * @description 生效阶段 (input / output / both)
+             * @default output
+             * @enum {string}
+             */
+            stage?: "input" | "output" | "both";
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * RegexTestRequest
+         * @description 受控安全正则测试请求体。
+         */
+        RegexTestRequest: {
+            /**
+             * Flags
+             * @description 正则标志位 (仅支持 i / m / s / u)
+             * @default
+             */
+            flags?: string;
+            /**
+             * Pattern
+             * @description 待测正则表达式
+             */
+            pattern: string;
+            /**
+             * Replacement
+             * @description 替换模板字符串
+             * @default
+             */
+            replacement?: string;
+            /**
+             * Sample Text
+             * @description 测试样本文本
+             */
+            sample_text: string;
+        };
+        /**
+         * RegexTestResult
+         * @description 受控安全正则测试执行结果。
+         */
+        RegexTestResult: {
+            /**
+             * Elapsed Ms
+             * @description 正则实际执行耗时 (毫秒)
+             */
+            elapsed_ms: number;
+            /**
+             * Error
+             * @description 语法或执行错误提示
+             */
+            error?: string | null;
+            /**
+             * Match Count
+             * @description 累计匹配次数
+             */
+            match_count: number;
+            /**
+             * Matched
+             * @description 样本中是否存在至少一处匹配
+             */
+            matched: boolean;
+            /**
+             * Matches
+             * @description 匹配命中的子串预览 (最多 50 项)
+             */
+            matches?: string[];
+            /**
+             * Output Text
+             * @description 执行替换后的输出文本 (超时或错误时返回原文本)
+             */
+            output_text: string;
+            /**
+             * Timed Out
+             * @description 是否触发防 ReDoS 超时熔断
+             * @default false
+             */
+            timed_out?: boolean;
+        };
+        /**
          * RegisterRequest
          * @description C 端邮箱注册请求体。
          */
@@ -2578,6 +10679,46 @@ export interface components {
              * @description 可选自定义展示昵称
              */
             username?: string | null;
+        };
+        /**
+         * RelationshipItem
+         * @description Tab 3: NPC 好感度、立场与羁绊关系条目。
+         */
+        RelationshipItem: {
+            /**
+             * Affinity
+             * @description 好感度 (-100 至 100)
+             * @default 0
+             */
+            affinity?: number;
+            /**
+             * Bond Label
+             * @description 羁绊关系描述
+             * @default
+             */
+            bond_label?: string;
+            /**
+             * Name
+             * @description NPC 姓名
+             */
+            name: string;
+            /**
+             * Notes
+             * @description 近期互动备注
+             * @default
+             */
+            notes?: string;
+            /**
+             * Npc Id
+             * @description NPC 稳定标识
+             */
+            npc_id: string;
+            /**
+             * Stance
+             * @description 当前立场标签
+             * @default neutral
+             */
+            stance?: string;
         };
         /**
          * RoleCreateRequest
@@ -2701,6 +10842,572 @@ export interface components {
             status?: ("active" | "disabled") | null;
         };
         /**
+         * SamplingParamsSchema
+         * @description 酒馆预设 LLM 采样参数配置。
+         */
+        SamplingParamsSchema: {
+            /**
+             * Frequency Penalty
+             * @description 频率惩罚
+             */
+            frequency_penalty?: number | null;
+            /**
+             * Max Tokens
+             * @description 单次最大生成 Token
+             */
+            max_tokens?: number | null;
+            /**
+             * Presence Penalty
+             * @description 存在惩罚
+             */
+            presence_penalty?: number | null;
+            /**
+             * Stop
+             * @description 停止词序列
+             */
+            stop?: string[] | null;
+            /**
+             * Temperature
+             * @description 采样温度
+             */
+            temperature?: number | null;
+            /**
+             * Top K
+             * @description Top-K 候选截断
+             */
+            top_k?: number | null;
+            /**
+             * Top P
+             * @description 核采样阈值
+             */
+            top_p?: number | null;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * StopStreamData
+         * @description 优雅中止流式对话端点响应载荷。
+         */
+        StopStreamData: {
+            /**
+             * Aborted
+             * @default true
+             */
+            aborted?: boolean;
+            /** Signal Channel */
+            signal_channel: string;
+            /** Stream Id */
+            stream_id: string;
+        };
+        /** @enum {string} */
+        StorageFolder: "avatars" | "banners" | "cards" | "chat";
+        /**
+         * StoryBranchData
+         * @description DAG 剧情分支元数据载荷。
+         */
+        StoryBranchData: {
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Fork Message Id */
+            fork_message_id?: string | null;
+            /** Head Message Id */
+            head_message_id?: string | null;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Is Default
+             * @default false
+             */
+            is_default?: boolean;
+            /** Name */
+            name: string;
+            /** Parent Branch Id */
+            parent_branch_id?: string | null;
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+            /**
+             * Status
+             * @default active
+             * @enum {string}
+             */
+            status?: "active" | "archived";
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * StoryDagData
+         * @description 完整会话剧情 DAG 拓扑与分支目录载荷。
+         */
+        StoryDagData: {
+            /** Active Branch Id */
+            active_branch_id?: string | null;
+            /** Branches */
+            branches?: components["schemas"]["StoryBranchData"][];
+            /** Edges */
+            edges?: components["schemas"]["DagEdgeData"][];
+            /** Nodes */
+            nodes?: components["schemas"]["DagNodeData"][];
+            /**
+             * Session Id
+             * Format: uuid
+             */
+            session_id: string;
+        };
+        /**
+         * TTSSynthesizeRequest
+         * @description 受控语音合成请求体 (强制文本长度、白名单音色、语速与音调区间校验)。
+         */
+        TTSSynthesizeRequest: {
+            /**
+             * Pitch
+             * @description 音调调节 (-20Hz 至 +20Hz)
+             * @default +0Hz
+             */
+            pitch?: string;
+            /**
+             * Rate
+             * @description 语速调节 (-50% 至 +50%)
+             * @default +0%
+             */
+            rate?: string;
+            /**
+             * Text
+             * @description 待合成文本 (1-500 字符)
+             */
+            text: string;
+            /**
+             * Voice
+             * @description 白名单音色标识
+             * @default zh-CN-XiaoxiaoNeural
+             */
+            voice?: string;
+        };
+        /**
+         * TTSVoiceItem
+         * @description 白名单可用语音音色元数据项。
+         */
+        TTSVoiceItem: {
+            /**
+             * Display Name
+             * @description 音色可读名称
+             */
+            display_name: string;
+            /**
+             * Gender
+             * @description 音色性别 (Female / Male)
+             * @enum {string}
+             */
+            gender: "Female" | "Male";
+            /**
+             * Locale
+             * @description 语种区域码 (如 zh-CN / ja-JP / en-US)
+             */
+            locale: string;
+            /**
+             * Style Tags
+             * @description 推荐人设与风格标签
+             */
+            style_tags?: string[];
+            /**
+             * Voice Id
+             * @description Edge TTS 标准音色标识
+             */
+            voice_id: string;
+        };
+        /**
+         * TTSVoiceListData
+         * @description 白名单可用语音音色目录响应体。
+         */
+        TTSVoiceListData: {
+            /**
+             * Items
+             * @description 可用音色列表
+             */
+            items?: components["schemas"]["TTSVoiceItem"][];
+            /**
+             * Total
+             * @description 音色总数
+             * @default 0
+             */
+            total?: number;
+        };
+        /**
+         * TavernPresetCreateRequest
+         * @description 创建用户自定义酒馆预设请求体。
+         */
+        TavernPresetCreateRequest: {
+            /**
+             * Description
+             * @description 预设风格说明
+             * @default
+             */
+            description?: string;
+            /** @description 宏与格式包裹配置 */
+            formatting_json?: components["schemas"]["FormattingConfigSchema"];
+            /**
+             * Is Default
+             * @description 是否设为本人默认预设
+             * @default false
+             */
+            is_default?: boolean;
+            /**
+             * Name
+             * @description 预设名称
+             */
+            name: string;
+            /**
+             * Prompt Order Json
+             * @description 提示词槽位编排顺序数组
+             */
+            prompt_order_json?: components["schemas"]["PromptOrderItemSchema"][];
+            /**
+             * Prompts Json
+             * @description 模块化提示词槽位定义数组
+             */
+            prompts_json?: components["schemas"]["PromptSlotSchema"][];
+            /**
+             * Regex Scripts Json
+             * @description 受控安全正则脚本数组
+             */
+            regex_scripts_json?: components["schemas"]["RegexScriptSchema"][];
+            /** @description LLM 采样参数配置 */
+            sampling_params_json?: components["schemas"]["SamplingParamsSchema"];
+        };
+        /**
+         * TavernPresetData
+         * @description 酒馆预设强类型响应快照。
+         */
+        TavernPresetData: {
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Description
+             * @description 预设描述说明
+             * @default
+             */
+            description?: string;
+            /** @description 宏与格式包裹配置 */
+            formatting_json?: components["schemas"]["FormattingConfigSchema"];
+            /**
+             * Id
+             * Format: uuid
+             * @description 预设唯一 ID
+             */
+            id: string;
+            /**
+             * Is Active
+             * @description 预设是否启用
+             * @default true
+             */
+            is_active?: boolean;
+            /**
+             * Is Default
+             * @description 是否为当前作用域默认预设
+             * @default false
+             */
+            is_default?: boolean;
+            /**
+             * Name
+             * @description 预设名称
+             */
+            name: string;
+            /**
+             * Owner User Id
+             * @description 归属用户 ID
+             */
+            owner_user_id?: string | null;
+            /**
+             * Prompt Order Json
+             * @description 提示词槽位编排顺序数组
+             */
+            prompt_order_json?: components["schemas"]["PromptOrderItemSchema"][];
+            /**
+             * Prompts Json
+             * @description 模块化提示词槽位定义数组
+             */
+            prompts_json?: components["schemas"]["PromptSlotSchema"][];
+            /**
+             * Regex Scripts Json
+             * @description 受控安全正则脚本数组
+             */
+            regex_scripts_json?: components["schemas"]["RegexScriptSchema"][];
+            /** @description LLM 采样参数配置 */
+            sampling_params_json?: components["schemas"]["SamplingParamsSchema"];
+            /**
+             * Scope
+             * @description 预设作用域 (system / user)
+             * @enum {string}
+             */
+            scope: "system" | "user";
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * Version
+             * @description 单调递增版本号
+             */
+            version: number;
+        };
+        /**
+         * TavernPresetDeleteData
+         * @description 删除用户自定义酒馆预设响应载荷。
+         */
+        TavernPresetDeleteData: {
+            /**
+             * Deleted
+             * @description 删除状态标识
+             * @default true
+             */
+            deleted?: boolean;
+            /**
+             * Deleted Id
+             * Format: uuid
+             * @description 已删除预设 ID
+             */
+            deleted_id: string;
+        };
+        /**
+         * TavernPresetListData
+         * @description 酒馆预设列表响应体。
+         */
+        TavernPresetListData: {
+            /**
+             * Items
+             * @description 可见预设列表
+             */
+            items?: components["schemas"]["TavernPresetData"][];
+            /**
+             * Total
+             * @description 预设总数
+             * @default 0
+             */
+            total?: number;
+        };
+        /**
+         * TavernPresetUpdateRequest
+         * @description 更新用户自定义酒馆预设请求体 (仅更新非空字段, 每次成功更新递增 version)。
+         */
+        TavernPresetUpdateRequest: {
+            /**
+             * Description
+             * @description 预设风格说明
+             */
+            description?: string | null;
+            /** @description 宏与格式包裹配置 */
+            formatting_json?: components["schemas"]["FormattingConfigSchema"] | null;
+            /**
+             * Is Active
+             * @description 是否启用该预设
+             */
+            is_active?: boolean | null;
+            /**
+             * Is Default
+             * @description 是否设为本人默认预设
+             */
+            is_default?: boolean | null;
+            /**
+             * Name
+             * @description 预设名称
+             */
+            name?: string | null;
+            /**
+             * Prompt Order Json
+             * @description 提示词槽位编排顺序数组
+             */
+            prompt_order_json?: components["schemas"]["PromptOrderItemSchema"][] | null;
+            /**
+             * Prompts Json
+             * @description 模块化提示词槽位定义数组
+             */
+            prompts_json?: components["schemas"]["PromptSlotSchema"][] | null;
+            /**
+             * Regex Scripts Json
+             * @description 受控安全正则脚本数组
+             */
+            regex_scripts_json?: components["schemas"]["RegexScriptSchema"][] | null;
+            /** @description LLM 采样参数配置 */
+            sampling_params_json?: components["schemas"]["SamplingParamsSchema"] | null;
+        };
+        /**
+         * TextReplacementRule
+         * @description 会话级输入/输出词表替换规则。
+         */
+        TextReplacementRule: {
+            /**
+             * Enabled
+             * @description 是否启用该规则
+             * @default true
+             */
+            enabled?: boolean;
+            /**
+             * Is Regex
+             * @description 是否按受控正则表达式匹配
+             * @default false
+             */
+            is_regex?: boolean;
+            /**
+             * Pattern
+             * @description 匹配模式或原文
+             */
+            pattern: string;
+            /**
+             * Replacement
+             * @description 替换目标文本
+             * @default
+             */
+            replacement?: string;
+            /**
+             * Scope
+             * @description 作用范围 (input/output/both)
+             * @default both
+             * @enum {string}
+             */
+            scope?: "input" | "output" | "both";
+        };
+        /**
+         * TimeLocationState
+         * @description Tab 1: 当前时空、天气与场景环境纯语义状态。
+         */
+        TimeLocationState: {
+            /**
+             * Atmosphere
+             * @description 环境氛围摘要
+             * @default
+             */
+            atmosphere?: string;
+            /**
+             * Date Label
+             * @description 当前剧情日期标签
+             * @default
+             */
+            date_label?: string;
+            /**
+             * Era
+             * @description 时代或纪年描述
+             * @default
+             */
+            era?: string;
+            /**
+             * Location
+             * @description 主场景地点
+             * @default
+             */
+            location?: string;
+            /**
+             * Sub Location
+             * @description 子区域或房间
+             * @default
+             */
+            sub_location?: string;
+            /**
+             * Time Of Day
+             * @description 时段描述 (如深夜/黎明)
+             * @default
+             */
+            time_of_day?: string;
+            /**
+             * Weather
+             * @description 天气状况
+             * @default
+             */
+            weather?: string;
+        };
+        /**
+         * ToggleFavoriteData
+         * @description 切换收藏状态结果。
+         */
+        ToggleFavoriteData: {
+            /**
+             * Character Id
+             * Format: uuid
+             * @description 目标角色卡 ID
+             */
+            character_id: string;
+            /**
+             * Favorite Count
+             * @description 最新收藏总数
+             */
+            favorite_count: number;
+            /**
+             * Hot Score
+             * @description 最新综合热度分
+             */
+            hot_score: number;
+            /**
+             * Is Favorited
+             * @description 切换后的收藏状态
+             */
+            is_favorited: boolean;
+        };
+        /**
+         * ToggleFollowData
+         * @description 切换关注创作者结果载荷。
+         */
+        ToggleFollowData: {
+            /**
+             * Creator Id
+             * Format: uuid
+             * @description 目标创作者用户 ID
+             */
+            creator_id: string;
+            /**
+             * Follower Count
+             * @description 创作者最新真实粉丝数
+             */
+            follower_count: number;
+            /**
+             * Is Following
+             * @description 切换后的关注状态
+             */
+            is_following: boolean;
+        };
+        /**
+         * ToggleLikeData
+         * @description 切换点赞状态结果。
+         */
+        ToggleLikeData: {
+            /**
+             * Character Id
+             * Format: uuid
+             * @description 目标角色卡 ID
+             */
+            character_id: string;
+            /**
+             * Hot Score
+             * @description 最新综合热度分
+             */
+            hot_score: number;
+            /**
+             * Is Liked
+             * @description 切换后的点赞状态
+             */
+            is_liked: boolean;
+            /**
+             * Like Count
+             * @description 最新点赞总数
+             */
+            like_count: number;
+        };
+        /**
          * TransferTipData
          * @description 打赏转账结算结果载荷 (90% 归创作者, 10% 平台分成)。
          */
@@ -2805,6 +11512,41 @@ export interface components {
             reference_type?: string;
         };
         /**
+         * TruncateBranchData
+         * @description 剧情分支回溯截断结果载荷。
+         */
+        TruncateBranchData: {
+            branch: components["schemas"]["StoryBranchData"];
+            /**
+             * Deleted Count
+             * @default 0
+             */
+            deleted_count?: number;
+            /** Deleted Message Ids */
+            deleted_message_ids?: string[];
+        };
+        /**
+         * TruncateBranchRequest
+         * @description 将剧情分支回溯截断至指定祖先节点请求体。
+         */
+        TruncateBranchRequest: {
+            /**
+             * Keep Until Message Id
+             * Format: uuid
+             */
+            keep_until_message_id: string;
+        };
+        /**
+         * UpdateBranchRequest
+         * @description 分支重命名或归档状态变更请求体。
+         */
+        UpdateBranchRequest: {
+            /** Name */
+            name?: string | null;
+            /** Status */
+            status?: ("active" | "archived") | null;
+        };
+        /**
          * UpdateProfileRequest
          * @description 更新 C 端用户公开资料请求体。
          */
@@ -2824,6 +11566,137 @@ export interface components {
              * @description 新展示昵称 (2-64 字符)
              */
             username?: string | null;
+        };
+        /**
+         * UpdateSessionRequest
+         * @description 更新会话标题、置顶、归档、模型、预设或世界书挂载请求体。
+         */
+        UpdateSessionRequest: {
+            /** Is Archived */
+            is_archived?: boolean | null;
+            /** Is Pinned */
+            is_pinned?: boolean | null;
+            /** Model Id */
+            model_id?: string | null;
+            /** Mounted Worldbook Ids */
+            mounted_worldbook_ids?: string[] | null;
+            /** Preset Id */
+            preset_id?: string | null;
+            /** Title */
+            title?: string | null;
+        };
+        /**
+         * UploadImageData
+         * @description 图片流式上传并安全持久化后的响应载荷。
+         */
+        UploadImageData: {
+            /**
+             * Content Type
+             * @description 经魔数白名单识别的安全 MIME 类型
+             */
+            content_type: string;
+            /** @description 上传目标分类目录 */
+            folder: components["schemas"]["StorageFolder"];
+            /**
+             * Object Key
+             * @description 对象存储内部路径键 ({folder}/{uuid}{ext})
+             */
+            object_key: string;
+            /**
+             * Sha256
+             * @description 图片内容 SHA-256 摘要
+             */
+            sha256: string;
+            /**
+             * Size Bytes
+             * @description 图片文件字节大小
+             */
+            size_bytes: number;
+            /**
+             * Url
+             * @description 受控后端代理访问路径 (/api/v1/upload/files/{object_key})
+             */
+            url: string;
+        };
+        /**
+         * UserActiveModItemData
+         * @description 用户已装配 Mod 矩阵条目模型。
+         */
+        UserActiveModItemData: {
+            /**
+             * Config Json
+             * @description 用户级参数覆写配置
+             */
+            config_json?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             * @description 装配记录 ID
+             */
+            id: string;
+            /**
+             * Is Active
+             * @description 当前是否启用
+             */
+            is_active: boolean;
+            /**
+             * Mod Category
+             * @description Mod 分类
+             * @enum {string}
+             */
+            mod_category: "gameplay" | "writing" | "state_engine" | "world" | "ui";
+            /**
+             * Mod Id
+             * Format: uuid
+             * @description Mod ID
+             */
+            mod_id: string;
+            /**
+             * Mod Name
+             * @description Mod 名称
+             */
+            mod_name: string;
+            /**
+             * Mod Status
+             * @description Mod 当前发布状态
+             * @enum {string}
+             */
+            mod_status: "draft" | "published" | "private" | "banned";
+            /**
+             * Mod Summary
+             * @description Mod 简介
+             * @default
+             */
+            mod_summary?: string;
+            /**
+             * Mod Version
+             * @description Mod 版本号
+             */
+            mod_version: string;
+            /**
+             * Price Amount
+             * @description 定价金额
+             */
+            price_amount: number;
+            /**
+             * Price Currency
+             * @description 定价币种
+             * @enum {string}
+             */
+            price_currency: "star" | "moon";
+            /**
+             * Priority Order
+             * @description 升序执行优先级权重
+             */
+            priority_order: number;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 最后更新时间 (UTC)
+             */
+            updated_at: string;
         };
         /**
          * UserProfileData
@@ -3045,6 +11918,949 @@ export interface components {
              */
             user_id: string;
         };
+        /**
+         * WorldBookCreateRequest
+         * @description 创建世界书请求体。
+         */
+        WorldBookCreateRequest: {
+            /**
+             * Character Id
+             * @description 可选绑定的本人角色卡 ID
+             */
+            character_id?: string | null;
+            /**
+             * Description
+             * @description 世界书说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Is Public
+             * @description 是否公开
+             * @default false
+             */
+            is_public?: boolean;
+            /**
+             * Max Recursion Depth
+             * @description 最大递归层数 (0-3)
+             * @default 2
+             */
+            max_recursion_depth?: number;
+            /**
+             * Name
+             * @description 世界书名称 (1-120 字符)
+             */
+            name: string;
+            /**
+             * Recursive Scan
+             * @description 是否开启递归扫描
+             * @default false
+             */
+            recursive_scan?: boolean;
+            /**
+             * Scan Depth
+             * @description 关键词扫描深度 (1-50)
+             * @default 6
+             */
+            scan_depth?: number;
+            /**
+             * Token Budget
+             * @description Token 预算上限
+             * @default 2048
+             */
+            token_budget?: number;
+        };
+        /**
+         * WorldBookDeleteData
+         * @description 删除世界书或词条响应模型。
+         */
+        WorldBookDeleteData: {
+            /**
+             * Deleted Id
+             * Format: uuid
+             * @description 已删除的资源 ID
+             */
+            deleted_id: string;
+            /**
+             * World Book Version
+             * @description 词条变更后所属世界书的最新版本号
+             */
+            world_book_version?: number | null;
+        };
+        /**
+         * WorldBookDetailData
+         * @description 世界书详情响应模型 (包含按插入顺序排列的词条列表)。
+         */
+        WorldBookDetailData: {
+            /**
+             * Character Id
+             * @description 绑定的角色卡 ID
+             */
+            character_id?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Description
+             * @description 世界书用途与设定说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Entries
+             * @description 词条列表
+             */
+            entries?: components["schemas"]["WorldBookEntryData"][];
+            /**
+             * Entry Count
+             * @description 词条总数
+             * @default 0
+             */
+            entry_count?: number;
+            /**
+             * Id
+             * Format: uuid
+             * @description 世界书唯一 ID
+             */
+            id: string;
+            /**
+             * Is Public
+             * @description 是否公开给其他会话或角色复用
+             * @default false
+             */
+            is_public?: boolean;
+            /**
+             * Max Recursion Depth
+             * @description 最大递归扫描层数 (0-3)
+             * @default 2
+             */
+            max_recursion_depth?: number;
+            /**
+             * Name
+             * @description 世界书名称
+             */
+            name: string;
+            /**
+             * Owner User Id
+             * Format: uuid
+             * @description 所有者用户 ID
+             */
+            owner_user_id: string;
+            /**
+             * Recursive Scan
+             * @description 是否允许命中条目触发递归扫描
+             * @default false
+             */
+            recursive_scan?: boolean;
+            /**
+             * Scan Depth
+             * @description 关键词扫描回顾消息轮次数
+             * @default 6
+             */
+            scan_depth?: number;
+            /**
+             * Token Budget
+             * @description 单轮召回注入 Token 上限
+             * @default 2048
+             */
+            token_budget?: number;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * Version
+             * @description 单调递增版本号
+             * @default 1
+             */
+            version?: number;
+        };
+        /**
+         * WorldBookEntryCreateRequest
+         * @description 新增世界书词条请求体。
+         */
+        WorldBookEntryCreateRequest: {
+            /**
+             * Constant
+             * @description 是否常驻注入
+             * @default false
+             */
+            constant?: boolean;
+            /**
+             * Content
+             * @description 词条正文
+             */
+            content: string;
+            /**
+             * Depth
+             * @description at_depth 锚点对话深度
+             * @default 4
+             */
+            depth?: number;
+            /**
+             * Enabled
+             * @description 是否启用
+             * @default true
+             */
+            enabled?: boolean;
+            /**
+             * Insertion Order
+             * @description 升序插入顺序
+             * @default 100
+             */
+            insertion_order?: number;
+            /**
+             * Keys
+             * @description 主触发关键词列表
+             */
+            keys?: string[];
+            /**
+             * Position
+             * @description 提示词注入位置
+             * @default before_char
+             * @enum {string}
+             */
+            position?: "before_char" | "after_char" | "before_an" | "after_an" | "at_depth";
+            /**
+             * Secondary Keys
+             * @description 次级过滤关键词列表
+             */
+            secondary_keys?: string[];
+            /**
+             * Selective
+             * @description 是否启用次级关键词逻辑校验
+             * @default false
+             */
+            selective?: boolean;
+            /**
+             * Selective Logic
+             * @description 次级关键词逻辑
+             * @default and_any
+             * @enum {string}
+             */
+            selective_logic?: "and_any" | "and_all" | "not_any" | "not_all";
+            /**
+             * Title
+             * @description 词条名称 / 备注
+             * @default
+             */
+            title?: string;
+        };
+        /**
+         * WorldBookEntryData
+         * @description 世界书单条词条详情响应模型。
+         */
+        WorldBookEntryData: {
+            /**
+             * Constant
+             * @description 是否无条件常驻注入
+             * @default false
+             */
+            constant?: boolean;
+            /**
+             * Content
+             * @description 词条正文内容
+             */
+            content: string;
+            /**
+             * Content Digest
+             * @description 正文 SHA-256 摘要
+             * @default
+             */
+            content_digest?: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Depth
+             * @description at_depth 锚点对话深度
+             * @default 4
+             */
+            depth?: number;
+            /**
+             * Enabled
+             * @description 是否启用该词条
+             * @default true
+             */
+            enabled?: boolean;
+            /**
+             * Has Embedding
+             * @description 是否已写入 1536 维语义向量
+             * @default false
+             */
+            has_embedding?: boolean;
+            /**
+             * Id
+             * Format: uuid
+             * @description 词条唯一 ID
+             */
+            id: string;
+            /**
+             * Insertion Order
+             * @description 同优先级下的升序插入顺序
+             * @default 100
+             */
+            insertion_order?: number;
+            /**
+             * Keys
+             * @description 主触发关键词列表
+             */
+            keys?: string[];
+            /**
+             * Position
+             * @description 提示词注入锚点位置
+             * @default before_char
+             * @enum {string}
+             */
+            position?: "before_char" | "after_char" | "before_an" | "after_an" | "at_depth";
+            /**
+             * Secondary Keys
+             * @description 次级过滤关键词列表
+             */
+            secondary_keys?: string[];
+            /**
+             * Selective
+             * @description 是否启用次级关键词逻辑校验
+             * @default false
+             */
+            selective?: boolean;
+            /**
+             * Selective Logic
+             * @description 次级关键词匹配逻辑
+             * @default and_any
+             * @enum {string}
+             */
+            selective_logic?: "and_any" | "and_all" | "not_any" | "not_all";
+            /**
+             * Title
+             * @description 词条标题 / 备注
+             * @default
+             */
+            title?: string;
+            /**
+             * Token Count
+             * @description 估算 Token 占用量
+             * @default 0
+             */
+            token_count?: number;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * World Book Id
+             * Format: uuid
+             * @description 所属世界书 ID
+             */
+            world_book_id: string;
+        };
+        /**
+         * WorldBookEntryUpdateRequest
+         * @description 更新世界书词条请求体。
+         */
+        WorldBookEntryUpdateRequest: {
+            /**
+             * Constant
+             * @description 是否常驻注入
+             */
+            constant?: boolean | null;
+            /**
+             * Content
+             * @description 正文
+             */
+            content?: string | null;
+            /**
+             * Depth
+             * @description at_depth 锚点对话深度
+             */
+            depth?: number | null;
+            /**
+             * Enabled
+             * @description 是否启用
+             */
+            enabled?: boolean | null;
+            /**
+             * Insertion Order
+             * @description 升序插入顺序
+             */
+            insertion_order?: number | null;
+            /**
+             * Keys
+             * @description 主触发关键词列表
+             */
+            keys?: string[] | null;
+            /**
+             * Position
+             * @description 提示词注入位置
+             */
+            position?: ("before_char" | "after_char" | "before_an" | "after_an" | "at_depth") | null;
+            /**
+             * Secondary Keys
+             * @description 次级过滤关键词列表
+             */
+            secondary_keys?: string[] | null;
+            /**
+             * Selective
+             * @description 是否启用次级关键词逻辑校验
+             */
+            selective?: boolean | null;
+            /**
+             * Selective Logic
+             * @description 次级关键词逻辑
+             */
+            selective_logic?: ("and_any" | "and_all" | "not_any" | "not_all") | null;
+            /**
+             * Title
+             * @description 词条名称 / 备注
+             */
+            title?: string | null;
+        };
+        /**
+         * WorldBookExportData
+         * @description 标准 SillyTavern WorldBook JSON 导出响应模型。
+         */
+        WorldBookExportData: {
+            /**
+             * Description
+             * @description 世界书说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Entries
+             * @description 按字符串编号索引的标准 ST 词条字典
+             */
+            entries?: {
+                [key: string]: components["schemas"]["WorldBookExportEntryData"];
+            };
+            /**
+             * Extensions
+             * @description 扩展元数据
+             */
+            extensions?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Max Recursion Depth
+             * @description 最大递归层数
+             * @default 2
+             */
+            max_recursion_depth?: number;
+            /**
+             * Name
+             * @description 世界书名称
+             */
+            name: string;
+            /**
+             * Recursive Scanning
+             * @description 是否开启递归扫描
+             * @default false
+             */
+            recursive_scanning?: boolean;
+            /**
+             * Scan Depth
+             * @description 关键词扫描深度
+             * @default 6
+             */
+            scan_depth?: number;
+            /**
+             * Token Budget
+             * @description Token 预算
+             * @default 2048
+             */
+            token_budget?: number;
+        };
+        /**
+         * WorldBookExportEntryData
+         * @description 标准 SillyTavern WorldBook 导出词条结构。
+         */
+        WorldBookExportEntryData: {
+            /**
+             * Comment
+             * @description SillyTavern 词条备注标题
+             * @default
+             */
+            comment?: string;
+            /**
+             * Constant
+             * @description 是否常驻注入
+             * @default false
+             */
+            constant?: boolean;
+            /**
+             * Content
+             * @description 词条正文内容
+             * @default
+             */
+            content?: string;
+            /**
+             * Depth
+             * @description at_depth 锚点对话深度
+             * @default 4
+             */
+            depth?: number;
+            /**
+             * Disable
+             * @description SillyTavern 兼容禁用标记
+             * @default false
+             */
+            disable?: boolean;
+            /**
+             * Enabled
+             * @description 是否启用
+             * @default true
+             */
+            enabled?: boolean;
+            /**
+             * Id
+             * @description SillyTavern 兼容词条编号
+             */
+            id: number;
+            /**
+             * Insertion Order
+             * @description V2/V3 兼容插入顺序
+             * @default 100
+             */
+            insertion_order?: number;
+            /**
+             * Key
+             * @description SillyTavern 主触发关键词
+             */
+            key?: string[];
+            /**
+             * Keys
+             * @description V2/V3 兼容主触发关键词
+             */
+            keys?: string[];
+            /**
+             * Keysecondary
+             * @description SillyTavern 次级关键词
+             */
+            keysecondary?: string[];
+            /**
+             * Name
+             * @description 词条名称
+             * @default
+             */
+            name?: string;
+            /**
+             * Order
+             * @description SillyTavern 插入顺序
+             * @default 100
+             */
+            order?: number;
+            /**
+             * Position
+             * @description 注入锚点位置
+             * @default before_char
+             * @enum {string}
+             */
+            position?: "before_char" | "after_char" | "before_an" | "after_an" | "at_depth";
+            /**
+             * Secondary Keys
+             * @description V2/V3 兼容次级关键词
+             */
+            secondary_keys?: string[];
+            /**
+             * Selective
+             * @description 是否启用次级关键词逻辑
+             * @default false
+             */
+            selective?: boolean;
+            /**
+             * Selectivelogic
+             * @description SillyTavern 次级逻辑数值码
+             * @default 0
+             */
+            selectiveLogic?: number;
+            /**
+             * Selective Logic
+             * @description 次级逻辑字符串标识
+             * @default and_any
+             * @enum {string}
+             */
+            selective_logic?: "and_any" | "and_all" | "not_any" | "not_all";
+            /**
+             * Uid
+             * @description 词条顺序编号
+             */
+            uid: number;
+        };
+        /**
+         * WorldBookHit
+         * @description 世界书混合召回命中的单条词条快照。
+         */
+        WorldBookHit: {
+            /**
+             * Content
+             * @description 注入提示词的词条正文
+             */
+            content: string;
+            /**
+             * Depth
+             * @description at_depth 锚点对话深度
+             * @default 4
+             */
+            depth?: number;
+            /**
+             * Entry Id
+             * Format: uuid
+             * @description 命中的词条 ID
+             */
+            entry_id: string;
+            /**
+             * Insertion Order
+             * @description 同优先级下的升序插入顺序
+             * @default 100
+             */
+            insertion_order?: number;
+            /**
+             * Position
+             * @description 提示词注入锚点位置
+             * @default before_char
+             */
+            position?: string;
+            /**
+             * Score
+             * @description 相关度或命中置信分
+             */
+            score: number;
+            /**
+             * Source
+             * @description 命中来源 (constant / keyword / semantic)
+             * @enum {string}
+             */
+            source: "constant" | "keyword" | "semantic";
+            /**
+             * Title
+             * @description 词条名称 / 备注标题
+             * @default
+             */
+            title?: string;
+            /**
+             * Token Count
+             * @description 词条估算 Token 占用量
+             */
+            token_count: number;
+            /**
+             * World Book Id
+             * Format: uuid
+             * @description 所属世界书 ID
+             */
+            world_book_id: string;
+        };
+        /**
+         * WorldBookImportRequest
+         * @description 导入标准 SillyTavern WorldBook JSON 请求体 (兼容字典型与数组型 entries)。
+         */
+        WorldBookImportRequest: {
+            /**
+             * Character Id
+             * @description 可选绑定的本人角色卡 ID
+             */
+            character_id?: string | null;
+            /**
+             * Description
+             * @description 世界书说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Entries
+             * @description 词条集合 (兼容 ST 字典型 {'0': {...}} 与数组型 [{...}])
+             */
+            entries?: {
+                [key: string]: unknown;
+            }[] | {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+            /**
+             * Is Public
+             * @description 是否公开
+             * @default false
+             */
+            is_public?: boolean;
+            /**
+             * Max Recursion Depth
+             * @description 最大递归层数
+             */
+            max_recursion_depth?: number | null;
+            /**
+             * Name
+             * @description 世界书名称 (可覆盖原名)
+             */
+            name?: string | null;
+            /**
+             * Recursive Scan
+             * @description 是否开启递归扫描
+             */
+            recursive_scan?: boolean | null;
+            /**
+             * Recursive Scanning
+             * @description SillyTavern 兼容字段: 是否开启递归扫描
+             */
+            recursive_scanning?: boolean | null;
+            /**
+             * Scan Depth
+             * @description 关键词扫描深度
+             */
+            scan_depth?: number | null;
+            /**
+             * Token Budget
+             * @description Token 预算
+             */
+            token_budget?: number | null;
+        };
+        /**
+         * WorldBookRecallResult
+         * @description 世界书四步混合召回结果与降级观测元信息。
+         */
+        WorldBookRecallResult: {
+            /**
+             * Degrade Reason
+             * @description 语义降级原因代码 (未降级时为空串)
+             * @default
+             */
+            degrade_reason?: string;
+            /**
+             * Degraded Semantic
+             * @description 本次召回是否触发了 pgvector 语义通道平滑降级
+             * @default false
+             */
+            degraded_semantic?: boolean;
+            /**
+             * Hit Entry Ids
+             * @description 实际产出命中的词条 ID 字符串列表
+             */
+            hit_entry_ids?: string[];
+            /**
+             * Hit Worldbook Ids
+             * @description 实际产出命中的世界书 ID 字符串列表
+             */
+            hit_worldbook_ids?: string[];
+            /**
+             * Hits
+             * @description 按优先级与预算筛选后的命中列表
+             */
+            hits?: components["schemas"]["WorldBookHit"][];
+            /**
+             * Truncated Count
+             * @description 因超出 Token 预算被截断的候选数
+             * @default 0
+             */
+            truncated_count?: number;
+        };
+        /**
+         * WorldBookSummaryData
+         * @description 世界书列表摘要响应模型。
+         */
+        WorldBookSummaryData: {
+            /**
+             * Character Id
+             * @description 绑定的角色卡 ID
+             */
+            character_id?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Description
+             * @description 世界书用途与设定说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Entry Count
+             * @description 词条总数
+             * @default 0
+             */
+            entry_count?: number;
+            /**
+             * Id
+             * Format: uuid
+             * @description 世界书唯一 ID
+             */
+            id: string;
+            /**
+             * Is Public
+             * @description 是否公开给其他会话或角色复用
+             * @default false
+             */
+            is_public?: boolean;
+            /**
+             * Max Recursion Depth
+             * @description 最大递归扫描层数 (0-3)
+             * @default 2
+             */
+            max_recursion_depth?: number;
+            /**
+             * Name
+             * @description 世界书名称
+             */
+            name: string;
+            /**
+             * Owner User Id
+             * Format: uuid
+             * @description 所有者用户 ID
+             */
+            owner_user_id: string;
+            /**
+             * Recursive Scan
+             * @description 是否允许命中条目触发递归扫描
+             * @default false
+             */
+            recursive_scan?: boolean;
+            /**
+             * Scan Depth
+             * @description 关键词扫描回顾消息轮次数
+             * @default 6
+             */
+            scan_depth?: number;
+            /**
+             * Token Budget
+             * @description 单轮召回注入 Token 上限
+             * @default 2048
+             */
+            token_budget?: number;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * Version
+             * @description 单调递增版本号
+             * @default 1
+             */
+            version?: number;
+        };
+        /**
+         * WorldBookTestRecallRequest
+         * @description 世界书召回调试请求体。
+         */
+        WorldBookTestRecallRequest: {
+            /**
+             * Character Id
+             * @description 可选模拟对话角色 ID
+             */
+            character_id?: string | null;
+            /**
+             * Query Embedding
+             * @description 可选 1536 维语义查询向量 (缺失时优雅降级为常驻+关键词)
+             */
+            query_embedding?: number[] | null;
+            /**
+             * Query Text
+             * @description 可选单条调试文本 (若提供将追加至 recent_texts 末尾)
+             */
+            query_text?: string | null;
+            /**
+             * Recent Texts
+             * @description 按时间从早到晚排列的样例对话文本列表
+             */
+            recent_texts?: string[];
+            /**
+             * Token Budget
+             * @description 可选覆盖本次调试的 Token 预算上限
+             */
+            token_budget?: number | null;
+        };
+        /**
+         * WorldBookUpdateRequest
+         * @description 更新世界书元数据请求体。
+         */
+        WorldBookUpdateRequest: {
+            /**
+             * Character Id
+             * @description 绑定的本人角色卡 ID
+             */
+            character_id?: string | null;
+            /**
+             * Description
+             * @description 世界书说明
+             */
+            description?: string | null;
+            /**
+             * Is Public
+             * @description 是否公开
+             */
+            is_public?: boolean | null;
+            /**
+             * Max Recursion Depth
+             * @description 最大递归层数
+             */
+            max_recursion_depth?: number | null;
+            /**
+             * Name
+             * @description 世界书名称
+             */
+            name?: string | null;
+            /**
+             * Recursive Scan
+             * @description 是否开启递归扫描
+             */
+            recursive_scan?: boolean | null;
+            /**
+             * Scan Depth
+             * @description 关键词扫描深度
+             */
+            scan_depth?: number | null;
+            /**
+             * Token Budget
+             * @description Token 预算
+             */
+            token_budget?: number | null;
+        };
+        /**
+         * WorldEventItem
+         * @description Tab 6: 世界大事件与剧情里程碑条目。
+         */
+        WorldEventItem: {
+            /**
+             * Event Id
+             * @description 事件稳定标识
+             */
+            event_id: string;
+            /**
+             * Impact
+             * @description 持续影响摘要
+             * @default
+             */
+            impact?: string;
+            /**
+             * Summary
+             * @description 事件经过摘要
+             * @default
+             */
+            summary?: string;
+            /**
+             * Title
+             * @description 事件标题
+             */
+            title: string;
+            /**
+             * Turn Number
+             * @description 发生时的叙事回合数
+             * @default 0
+             */
+            turn_number?: number;
+        };
     };
     responses: never;
     parameters: never;
@@ -3244,6 +13060,298 @@ export interface operations {
             };
         };
     };
+    list_c_users_api_v1_admin_c_users_get: {
+        parameters: {
+            query?: {
+                keyword?: string | null;
+                status?: components["schemas"]["CUserStatus"] | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PaginatedData_AdminCUserItemOut__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_c_user_detail_api_v1_admin_c_users__user_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminCUserDetailOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_c_user_status_api_v1_admin_c_users__user_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                user_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCUserStatusUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminCUserStatusOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_characters_api_v1_admin_characters_get: {
+        parameters: {
+            query?: {
+                keyword?: string | null;
+                status?: components["schemas"]["CharacterStatus"] | null;
+                category?: string | null;
+                is_nsfw?: boolean | null;
+                creator_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PaginatedData_AdminCharacterItemOut__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_character_detail_api_v1_admin_characters__character_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminCharacterDetailOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    review_character_api_v1_admin_characters__character_id__review_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminCharacterReviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminCharacterReviewOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_chat_sessions_api_v1_admin_chats_sessions_get: {
+        parameters: {
+            query?: {
+                user_id?: string | null;
+                character_id?: string | null;
+                keyword?: string | null;
+                is_archived?: boolean | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PaginatedData_AdminChatSessionItemOut__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chat_session_transcript_api_v1_admin_chats_sessions__session_id__transcript_get: {
+        parameters: {
+            query?: {
+                branch_id?: string | null;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminChatTranscriptOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_dashboard_overview_api_v1_admin_dashboard_overview_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminDashboardOverviewOut_"];
+                };
+            };
+        };
+    };
     adjust_wallet_api_v1_admin_finance_adjust_post: {
         parameters: {
             query?: never;
@@ -3336,6 +13444,354 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_PaginatedData_AdminWalletTransactionOut__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_models_api_v1_admin_llm_models_get: {
+        parameters: {
+            query?: {
+                provider_id?: string | null;
+                tier?: components["schemas"]["ModelTier"] | null;
+                is_enabled?: boolean | null;
+                is_public?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_AdminLLMModelOut__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_model_api_v1_admin_llm_models_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminLLMModelCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminLLMModelOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_model_api_v1_admin_llm_models__model_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminLLMModelUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminLLMModelOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_model_api_v1_admin_llm_models__model_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                model_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminOpsActionAck_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_providers_api_v1_admin_llm_providers_get: {
+        parameters: {
+            query?: {
+                provider_type?: components["schemas"]["ProviderType"] | null;
+                is_active?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_AdminLLMProviderOut__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_provider_api_v1_admin_llm_providers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminLLMProviderCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminLLMProviderOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rotate_provider_keys_api_v1_admin_llm_providers_rotate_keys_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminLLMKeyRotationOut_"];
+                };
+            };
+        };
+    };
+    update_provider_api_v1_admin_llm_providers__provider_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminLLMProviderUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminLLMProviderOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_provider_api_v1_admin_llm_providers__provider_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminOpsActionAck_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    probe_provider_api_v1_admin_llm_providers__provider_id__probe_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminLLMProbeOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sandbox_chat_api_v1_admin_llm_sandbox_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminLLMSandboxChatRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminLLMSandboxChatOut_"];
                 };
             };
             /** @description Validation Error */
@@ -3745,6 +14201,239 @@ export interface operations {
             };
         };
     };
+    list_system_presets_api_v1_admin_tavern_presets_get: {
+        parameters: {
+            query?: {
+                is_active?: boolean | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_AdminTavernPresetOut__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_system_preset_api_v1_admin_tavern_presets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminTavernPresetCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminTavernPresetOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_system_preset_api_v1_admin_tavern_presets__preset_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                preset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminTavernPresetUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminTavernPresetOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_system_preset_api_v1_admin_tavern_presets__preset_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                preset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminOpsActionAck_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_regex_sandbox_api_v1_admin_tavern_regex_sandbox_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminRegexSandboxRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminRegexSandboxOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_worldbooks_api_v1_admin_tavern_worldbooks_get: {
+        parameters: {
+            query?: {
+                keyword?: string | null;
+                is_public?: boolean | null;
+                owner_user_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PaginatedData_AdminWorldBookItemOut__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_worldbook_visibility_api_v1_admin_tavern_worldbooks__worldbook_id__visibility_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worldbook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminWorldBookVisibilityRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminWorldBookVisibilityOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     change_password_api_v1_auth_change_password_post: {
         parameters: {
             query?: never;
@@ -3910,6 +14599,1175 @@ export interface operations {
             };
         };
     };
+    list_characters_api_v1_characters_get: {
+        parameters: {
+            query?: {
+                keyword?: string | null;
+                category?: string | null;
+                include_tags?: string[] | null;
+                exclude_tags?: string[] | null;
+                sort?: "hot" | "latest" | "rating" | "chats";
+                creator_id?: string | null;
+                only_following?: boolean;
+                mine?: boolean;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PaginatedData_CharacterListItem__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_character_api_v1_characters_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CharacterCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CharacterDetailData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    toggle_follow_creator_api_v1_characters_creators__creator_id__follow_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                creator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ToggleFollowData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_character_card_api_v1_characters_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_import_character_card_api_v1_characters_import_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CharacterImportData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    preview_prologue_html_api_v1_characters_prologue_preview_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProloguePreviewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ProloguePreviewData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_character_detail_api_v1_characters__character_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CharacterDetailData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_character_api_v1_characters__character_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CharacterUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CharacterDetailData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_character_api_v1_characters__character_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CharacterDeleteData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_character_comments_api_v1_characters__character_id__comments_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PaginatedData_CharacterCommentData__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_character_comment_api_v1_characters__character_id__comments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CharacterCommentCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CharacterCommentData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_character_comment_api_v1_characters__character_id__comments__comment_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                character_id: string;
+                comment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CharacterCommentDeleteData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_character_card_api_v1_characters__character_id__export_get: {
+        parameters: {
+            query?: {
+                format?: "png" | "json";
+                spec?: "v2" | "v3";
+            };
+            header?: never;
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description SillyTavern V2/V3 角色卡 PNG 或 JSON 下载流 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/octet-stream": unknown;
+                    "image/png": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    toggle_favorite_character_api_v1_characters__character_id__favorite_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ToggleFavoriteData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    toggle_like_character_api_v1_characters__character_id__like_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ToggleLikeData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    rate_character_api_v1_characters__character_id__rate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RateCharacterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RateCharacterData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_character_status_api_v1_characters__character_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CharacterStatusUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CharacterDetailData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    tip_character_api_v1_characters__character_id__tip_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CharacterTipRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CharacterTipData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_chat_sessions_api_v1_chat_sessions_get: {
+        parameters: {
+            query?: {
+                page?: number;
+                page_size?: number;
+                character_id?: string | null;
+                include_archived?: boolean;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PaginatedData_ChatSessionSummaryData__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_chat_session_api_v1_chat_sessions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ChatSessionDetailData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chat_session_api_v1_chat_sessions__session_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ChatSessionDetailData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_chat_session_api_v1_chat_sessions__session_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_DeleteResultData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_chat_session_api_v1_chat_sessions__session_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateSessionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ChatSessionSummaryData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    fork_chat_branch_api_v1_chat_sessions__session_id__branches_fork_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ForkBranchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_StoryBranchData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    patch_chat_branch_api_v1_chat_sessions__session_id__branches__branch_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                branch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateBranchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_StoryBranchData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    switch_chat_branch_api_v1_chat_sessions__session_id__branches__branch_id__switch_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                branch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_StoryBranchData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    truncate_chat_branch_api_v1_chat_sessions__session_id__branches__branch_id__truncate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                branch_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TruncateBranchRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TruncateBranchData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chat_control_panel_api_v1_chat_sessions__session_id__control_panel_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ControlPanelData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_chat_control_panel_api_v1_chat_sessions__session_id__control_panel_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ControlPanelUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ControlPanelData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_chat_messages_api_v1_chat_sessions__session_id__messages_get: {
+        parameters: {
+            query?: {
+                branch_id?: string | null;
+            };
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ChatMessageListData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_chat_message_api_v1_chat_sessions__session_id__messages__message_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_DeleteResultData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chat_narrative_state_api_v1_chat_sessions__session_id__narrative_state_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NarrativeStateData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_chat_narrative_state_api_v1_chat_sessions__session_id__narrative_state_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NarrativeStateUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NarrativeStateData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stream_chat_reply_api_v1_chat_sessions__session_id__stream_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatStreamRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chat_story_tree_api_v1_chat_sessions__session_id__tree_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                session_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_StoryDagData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    stop_chat_stream_api_v1_chat_streams__stream_id__stop_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                stream_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_StopStreamData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     liveness_probe_api_v1_health_get: {
         parameters: {
             query?: never;
@@ -3926,6 +15784,352 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_HealthData_"];
+                };
+            };
+        };
+    };
+    get_public_llm_models_api_v1_llm_models_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PublicLLMModelListData_"];
+                };
+            };
+        };
+    };
+    list_mods_api_v1_mods_get: {
+        parameters: {
+            query?: {
+                /** @description 按 Mod 分类筛选 */
+                category?: ("gameplay" | "writing" | "state_engine" | "world" | "ui") | null;
+                /** @description 名称或简介关键词 */
+                keyword?: string | null;
+                /** @description 仅查看本人创作的 Mod (需登录) */
+                mine?: boolean;
+                /** @description 页码 (从 1 开始) */
+                page?: number;
+                /** @description 单页条数 (1-100) */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PaginatedData_ModItemData__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_mod_api_v1_mods_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ModItemData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_active_mods_api_v1_mods_active_list_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ActiveModMatrixData_"];
+                };
+            };
+        };
+    };
+    reorder_active_mods_api_v1_mods_active_reorder_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModReorderRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ActiveModMatrixData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_mod_detail_api_v1_mods__mod_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mod_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ModItemData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_mod_api_v1_mods__mod_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mod_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ModItemData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_mod_api_v1_mods__mod_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mod_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ModDeleteData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    activate_mod_api_v1_mods__mod_id__activate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mod_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModActivateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserActiveModItemData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    purchase_mod_api_v1_mods__mod_id__purchase_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path: {
+                mod_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ModPurchaseData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_mod_status_api_v1_mods__mod_id__status_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mod_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModStatusUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ModItemData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -3955,6 +16159,309 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_ReadyData_"];
+                };
+            };
+        };
+    };
+    list_tavern_presets_api_v1_tavern_presets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TavernPresetListData_"];
+                };
+            };
+        };
+    };
+    create_tavern_preset_api_v1_tavern_presets_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TavernPresetCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TavernPresetData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tavern_preset_api_v1_tavern_presets__preset_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                preset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TavernPresetData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_tavern_preset_api_v1_tavern_presets__preset_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                preset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TavernPresetUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TavernPresetData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_tavern_preset_api_v1_tavern_presets__preset_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                preset_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TavernPresetDeleteData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_tavern_regex_api_v1_tavern_regex_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegexTestRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RegexTestResult_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    synthesize_tts_audio_api_v1_tts_synthesize_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TTSSynthesizeRequest"];
+            };
+        };
+        responses: {
+            /** @description MP3 语音二进制流 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "audio/mpeg": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_tts_voices_api_v1_tts_voices_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TTSVoiceListData_"];
+                };
+            };
+        };
+    };
+    serve_uploaded_file_api_v1_upload_files__folder___filename__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                folder: string;
+                filename: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description 图片二进制流 */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/jpeg": unknown;
+                    "image/png": unknown;
+                    "image/webp": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upload_image_api_v1_upload_image_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_image_api_v1_upload_image_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UploadImageData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -4143,6 +16650,378 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_PaginatedData_WalletTransactionData__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_worldbooks_api_v1_worldbooks_get: {
+        parameters: {
+            query?: {
+                /** @description 查询范围 (mine / public / character) */
+                scope?: "mine" | "public" | "character";
+                /** @description 按绑定角色 ID 筛选 */
+                character_id?: string | null;
+                /** @description 名称或描述关键词 */
+                keyword?: string | null;
+                /** @description 页码 (从 1 开始) */
+                page?: number;
+                /** @description 单页条数 (1-100) */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PaginatedData_WorldBookSummaryData__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_worldbook_api_v1_worldbooks_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorldBookCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorldBookDetailData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    import_worldbook_api_v1_worldbooks_import_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorldBookImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorldBookDetailData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_worldbook_detail_api_v1_worldbooks__worldbook_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worldbook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorldBookDetailData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_worldbook_api_v1_worldbooks__worldbook_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worldbook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorldBookUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorldBookDetailData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_worldbook_api_v1_worldbooks__worldbook_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worldbook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorldBookDeleteData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_worldbook_entry_api_v1_worldbooks__worldbook_id__entries_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worldbook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorldBookEntryCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorldBookEntryData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_worldbook_entry_api_v1_worldbooks__worldbook_id__entries__entry_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worldbook_id: string;
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorldBookEntryUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorldBookEntryData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_worldbook_entry_api_v1_worldbooks__worldbook_id__entries__entry_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worldbook_id: string;
+                entry_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorldBookDeleteData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    export_worldbook_api_v1_worldbooks__worldbook_id__export_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worldbook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorldBookExportData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    test_worldbook_recall_api_v1_worldbooks__worldbook_id__test_recall_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worldbook_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorldBookTestRecallRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WorldBookRecallResult_"];
                 };
             };
             /** @description Validation Error */

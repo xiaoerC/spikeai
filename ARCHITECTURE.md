@@ -40,7 +40,7 @@
 │ pgvector (:5432)       │   │ · 令牌黑名单 & 版本    │   │ · 角色卡 PNG / 头像  │
 │ · 双账号权限隔离       │   │ · 分级限流 & 幂等锁    │   │ · 背景图 / 音频资产  │
 │ · HNSW 向量索引        │   │ · SSE Abort 中断总线   │   │ · 禁止浏览器直连     │
-│ · 当前迁移基线: 0000   │   └────────────────────────┘   └──────────────────────┘
+│ · 当前迁移范围: 0001–0002│   └────────────────────────┘   └──────────────────────┘
 └────────────────────────┘
 ```
 
@@ -71,7 +71,7 @@
    * **Stage 3（短事务清算）**：在独立短事务中落盘消息节点与 DAG 父子指针、按真实 Token 用量扣费、原路退回冻结差额（或失败全额解冻）并写入只追加资金账本。
 2. **CSO 资金账本与双账号审计不变量（[ADR-0001](docs/adr/0001-单轨Alembic与双账号审计隔离.md) · [ADR-0003](docs/adr/0003-三段短事务SSE与CSO资金行锁账本.md)）**：
    * 余额永不为负；多账户行锁严格按 `user_id` 升序加锁防死锁；写请求强制 `Idempotency-Key`。
-   * 数据库严格执行双账号隔离：`POSTGRES_MIGRATION_USER` 执行 Alembic 单轨迁移（当前处于 Phase 0 干净基座 `0000`，待 Phase 1 生成首版迁移，详见 [data-dictionary.md](docs/architecture/data-dictionary.md)），运行时 `POSTGRES_APP_USER` 对 `audit_logs` 与资金账本表在引擎层仅拥有 `SELECT / INSERT` 权限。
+   * 数据库严格执行双账号隔离：`POSTGRES_MIGRATION_USER` 执行 Alembic 单轨迁移（当前迁移范围 `0001–0002`，共 29 张核心表，详见 [data-dictionary.md](docs/architecture/data-dictionary.md)），运行时 `POSTGRES_APP_USER` 对 `audit_logs` 与资金账本表在引擎层仅拥有 `SELECT / INSERT` 权限。
 3. **单轨世界书混合召回不变量（[ADR-0005](docs/adr/0005-单轨世界书pgvector与CSP安全沙箱.md)）**：
    * 角色内嵌世界书与独立挂载世界书统一收敛为单轨 `world_books` / `world_book_entries` 模型；先以 `pyahocorasick` 完成 O(N) 确定性关键词扫描，再结合 `pgvector` HNSW 余弦召回并按 Token 预算截断；Embedding 服务不可用时平滑降级为纯关键词 + 常驻条目召回，绝不阻塞主对话。
 4. **SillyTavern V2/V3 无损编解码与对象存储流式代理**：
