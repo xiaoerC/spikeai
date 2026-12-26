@@ -1,14 +1,110 @@
-"""Pydantic v2 强类型数据契约包导出。"""
+"""Pydantic v2 请求与响应契约包聚合导出。"""
 
 from __future__ import annotations
 
+from app.schemas.admin_audit import AuditLogOut
+from app.schemas.admin_auth import (
+    AdminChangePasswordRequest,
+    AdminDepartmentBrief,
+    AdminLoginRequest,
+    AdminLoginResponse,
+    AdminLogoutRequest,
+    AdminMenuNode,
+    AdminMeResponse,
+    AdminProfileOut,
+    AdminRefreshRequest,
+    AdminRoleBrief,
+    AdminTokenPair,
+)
+from app.schemas.admin_finance import (
+    AdminFinanceAdjustRequest,
+    AdminFinanceMutationOut,
+    AdminFinanceRefundRequest,
+    AdminWalletTransactionOut,
+)
+from app.schemas.admin_rbac import (
+    AdminActionAck,
+    AdminResetPasswordRequest,
+    AdminUserCreateRequest,
+    AdminUserOut,
+    AdminUserUpdateRequest,
+    DepartmentCreateRequest,
+    DepartmentNode,
+    DepartmentUpdateRequest,
+    PermissionNode,
+    RoleCreateRequest,
+    RoleOut,
+    RoleUpdateRequest,
+)
+from app.schemas.auth import (
+    AuthTokenData,
+    ChangePasswordRequest,
+    LoginRequest,
+    LogoutData,
+    LogoutRequest,
+    RefreshTokenRequest,
+    RegisterRequest,
+)
 from app.schemas.common import ApiResponse, PaginatedData
 from app.schemas.health import HealthData, ReadyData, ReadyDependency
+from app.schemas.user import InviteSummaryData, UpdateProfileRequest, UserProfileData
+from app.schemas.wallet import (
+    CurrencyType,
+    DailyCheckinData,
+    TransferTipData,
+    TransferTipRequest,
+    WalletBalanceData,
+    WalletTransactionData,
+)
 
 __all__ = [
+    "AdminActionAck",
+    "AdminChangePasswordRequest",
+    "AdminDepartmentBrief",
+    "AdminFinanceAdjustRequest",
+    "AdminFinanceMutationOut",
+    "AdminFinanceRefundRequest",
+    "AdminLoginRequest",
+    "AdminLoginResponse",
+    "AdminLogoutRequest",
+    "AdminMeResponse",
+    "AdminMenuNode",
+    "AdminProfileOut",
+    "AdminRefreshRequest",
+    "AdminResetPasswordRequest",
+    "AdminRoleBrief",
+    "AdminTokenPair",
+    "AdminUserCreateRequest",
+    "AdminUserOut",
+    "AdminUserUpdateRequest",
+    "AdminWalletTransactionOut",
     "ApiResponse",
+    "AuditLogOut",
+    "AuthTokenData",
+    "ChangePasswordRequest",
+    "CurrencyType",
+    "DailyCheckinData",
+    "DepartmentCreateRequest",
+    "DepartmentNode",
+    "DepartmentUpdateRequest",
     "HealthData",
+    "InviteSummaryData",
+    "LoginRequest",
+    "LogoutData",
+    "LogoutRequest",
     "PaginatedData",
+    "PermissionNode",
     "ReadyData",
     "ReadyDependency",
+    "RefreshTokenRequest",
+    "RegisterRequest",
+    "RoleCreateRequest",
+    "RoleOut",
+    "RoleUpdateRequest",
+    "TransferTipData",
+    "TransferTipRequest",
+    "UpdateProfileRequest",
+    "UserProfileData",
+    "WalletBalanceData",
+    "WalletTransactionData",
 ]

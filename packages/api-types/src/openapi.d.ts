@@ -7,6 +7,466 @@
  */
 
 export interface paths {
+    "/api/v1/admin/audit/logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 只读分页查询全站不可篡改审计日志
+         * @description 按主体、动作、资源类型、状态与链路 ID 分页检索审计日志。
+         */
+        get: operations["list_audit_logs_api_v1_admin_audit_logs_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 管理员自主修改密码
+         * @description 校验旧密并更新强密码, 同步递增 token_version、吊销全量会话并记录审计。
+         */
+        post: operations["admin_change_password_api_v1_admin_auth_change_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 管理员登录 (支持用户名或邮箱)
+         * @description 校验后台管理员凭证并签发隔离双令牌、权限集合与动态菜单树。
+         */
+        post: operations["admin_login_api_v1_admin_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 管理员退出登录
+         * @description 吊销当前后台 Access Token 与可选 Refresh Token 并写入审计日志。
+         */
+        post: operations["admin_logout_api_v1_admin_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取当前管理员资料、权限码与动态菜单树
+         * @description 返回当前管理员资料、角色列表、激活权限码及动态嵌套菜单树。
+         */
+        get: operations["admin_me_api_v1_admin_auth_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 后台 Refresh Token 安全轮换
+         * @description 执行后台刷新令牌轮换, 命中重放时自动吊销整条令牌家族。
+         */
+        post: operations["admin_refresh_api_v1_admin_auth_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/adjust": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 人工资金调账 (必须携带 Idempotency-Key)
+         * @description 对目标用户钱包加悲观行锁调账并同事务记录不可变流水与审计日志。
+         */
+        post: operations["adjust_wallet_api_v1_admin_finance_adjust_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 单据反向冲正 (必须携带 Idempotency-Key, 防重复冲正)
+         * @description 对指定资金流水执行一次性反向冲正并记录不可篡改审计日志。
+         */
+        post: operations["refund_transaction_api_v1_admin_finance_refund_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/finance/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 分页查询全站资金流水账本
+         * @description 按用户、类型与币种多维分页检索全站资金流水。
+         */
+        get: operations["list_finance_transactions_api_v1_admin_finance_transactions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rbac/departments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查询组织部门嵌套树
+         * @description 返回完整排序后的组织部门嵌套树结构。
+         */
+        get: operations["list_departments_api_v1_admin_rbac_departments_get"];
+        put?: never;
+        /**
+         * 创建组织部门
+         * @description 创建新部门并写入同事务审计日志。
+         */
+        post: operations["create_department_api_v1_admin_rbac_departments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rbac/departments/{department_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * 删除组织部门
+         * @description 删除无子部门且无挂载管理员的部门。
+         */
+        delete: operations["delete_department_api_v1_admin_rbac_departments__department_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * 更新组织部门
+         * @description 更新部门名称、上级或排序状态。
+         */
+        patch: operations["update_department_api_v1_admin_rbac_departments__department_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/rbac/permissions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查询后台权限目录树
+         * @description 返回完整嵌套的菜单/按钮/API 权限目录树。
+         */
+        get: operations["list_permissions_api_v1_admin_rbac_permissions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rbac/roles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查询动态 RBAC 角色列表
+         * @description 返回全部角色及其绑定的权限列表。
+         */
+        get: operations["list_roles_api_v1_admin_rbac_roles_get"];
+        put?: never;
+        /**
+         * 创建动态 RBAC 角色
+         * @description 创建角色 (强制防权限膨胀校验)。
+         */
+        post: operations["create_role_api_v1_admin_rbac_roles_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rbac/roles/{role_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * 删除非内置 RBAC 角色
+         * @description 删除自定义角色 (禁止删除系统内置角色)。
+         */
+        delete: operations["delete_role_api_v1_admin_rbac_roles__role_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * 更新动态 RBAC 角色
+         * @description 更新角色元信息或权限集合 (强制防权限膨胀校验)。
+         */
+        patch: operations["update_role_api_v1_admin_rbac_roles__role_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/rbac/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 分页查询后台管理员列表
+         * @description 按关键字、状态与部门分页检索管理员列表。
+         */
+        get: operations["list_admin_users_api_v1_admin_rbac_users_get"];
+        put?: never;
+        /**
+         * 创建后台管理员账号
+         * @description 创建管理员账号 (严格禁止非超管创建超管或分配越级角色)。
+         */
+        post: operations["create_admin_user_api_v1_admin_rbac_users_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/rbac/users/{admin_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 更新后台管理员信息与角色
+         * @description 更新管理员资料、状态或角色 (禁用或缩权时立即吊销旧会话)。
+         */
+        patch: operations["update_admin_user_api_v1_admin_rbac_users__admin_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/admin/rbac/users/{admin_id}/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 重置指定管理员密码
+         * @description 重置管理员密码并强制递增 token_version 与吊销全部未过期会话。
+         */
+        post: operations["reset_admin_password_api_v1_admin_rbac_users__admin_id__reset_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/change-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 修改当前用户密码
+         * @description 校验旧密码后更新哈希、递增 token_version 并吊销全端旧令牌。
+         */
+        post: operations["change_password_api_v1_auth_change_password_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/login": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * C 端邮箱密码登录
+         * @description 校验邮箱密码并签发 C 端 Access + Refresh 双令牌。
+         */
+        post: operations["login_api_v1_auth_login_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/logout": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * C 端安全登出
+         * @description 吊销当前 Access Token jti 与可选传入的 Refresh Token。
+         */
+        post: operations["logout_api_v1_auth_logout_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 刷新 C 端双令牌
+         * @description 轮换 Refresh Token 并签发新 Access Token, 命中重放立即吊销整族会话。
+         */
+        post: operations["refresh_token_api_v1_auth_refresh_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/auth/register": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * C 端邮箱注册
+         * @description 注册 C 端账号、初始化双币钱包并发放注册与邀请星元奖励。
+         */
+        post: operations["register_api_v1_auth_register_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -47,10 +507,1037 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取当前用户资料与余额快照
+         * @description 返回当前登录用户的资料、成长等级与双币余额快照。
+         */
+        get: operations["get_my_profile_api_v1_users_me_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * 更新当前用户公开资料
+         * @description 更新昵称、头像或个人简介并返回最新用户快照。
+         */
+        patch: operations["update_my_profile_api_v1_users_me_patch"];
+        trace?: never;
+    };
+    "/api/v1/users/me/invites": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取当前用户邀请裂变统计
+         * @description 返回当前用户的专属邀请码、已邀请人数及累计星元奖励。
+         */
+        get: operations["get_my_invites_api_v1_users_me_invites_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 查询当前用户双币余额与签到状态
+         * @description 返回当前用户星元/月华余额以及当日 UTC 签到状态。
+         */
+        get: operations["get_wallet_balance_api_v1_wallet_balance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/checkin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 每日签到领取星元奖励
+         * @description 执行每日签到 (连续满 7 天额外 +50 星元), 强制 Idempotency-Key 幂等保护。
+         */
+        post: operations["daily_checkin_api_v1_wallet_checkin_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/tip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 向创作者/用户发起双币打赏
+         * @description 最低 10 币起赏, 升序双锁防死锁, 90% 归受赏方、10% 平台分成并记录双边流水。
+         */
+        post: operations["transfer_tip_api_v1_wallet_tip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/wallet/transactions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 分页查询不可变资金流水账本
+         * @description 分页返回当前用户的只追加不可变资金流水记录。
+         */
+        get: operations["list_wallet_transactions_api_v1_wallet_transactions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AdminActionAck
+         * @description 后台管理操作确认响应。
+         */
+        AdminActionAck: {
+            /**
+             * Affected Id
+             * Format: uuid
+             * @description 受影响资源 ID
+             */
+            affected_id: string;
+            /**
+             * Detail
+             * @description 操作结果摘要
+             */
+            detail: string;
+        };
+        /**
+         * AdminChangePasswordRequest
+         * @description 管理员自主修改密码请求。
+         */
+        AdminChangePasswordRequest: {
+            /**
+             * New Password
+             * @description 新密码 (至少 8 位且包含字母与数字)
+             */
+            new_password: string;
+            /**
+             * Old Password
+             * @description 当前旧密码
+             */
+            old_password: string;
+        };
+        /**
+         * AdminDepartmentBrief
+         * @description 管理员所属部门简要信息。
+         */
+        AdminDepartmentBrief: {
+            /**
+             * Code
+             * @description 部门唯一编码
+             */
+            code: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 部门 ID
+             */
+            id: string;
+            /**
+             * Name
+             * @description 部门名称
+             */
+            name: string;
+        };
+        /**
+         * AdminFinanceAdjustRequest
+         * @description 后台人工调账请求 (需配合 Idempotency-Key 请求头)。
+         */
+        AdminFinanceAdjustRequest: {
+            /**
+             * Amount
+             * @description 调账金额 (非零整数, 正数加款, 负数扣款)
+             */
+            amount: number;
+            /**
+             * Currency
+             * @description 调账币种 (star / moon)
+             * @enum {string}
+             */
+            currency: "star" | "moon";
+            /**
+             * Reason
+             * @description 人工调账审批事由
+             */
+            reason: string;
+            /**
+             * User Id
+             * Format: uuid
+             * @description 目标 C 端用户 ID
+             */
+            user_id: string;
+        };
+        /**
+         * AdminFinanceMutationOut
+         * @description 后台调账或冲正执行结果响应。
+         */
+        AdminFinanceMutationOut: {
+            /**
+             * Idempotent Replay
+             * @description 是否命中同幂等键重放并返回既有结果
+             * @default false
+             */
+            idempotent_replay?: boolean;
+            /**
+             * Moon Gems
+             * @description 操作后月华余额
+             */
+            moon_gems: number;
+            /**
+             * Star Coins
+             * @description 操作后星元余额
+             */
+            star_coins: number;
+            /** @description 生成的不可变资金流水 */
+            transaction: components["schemas"]["AdminWalletTransactionOut"];
+            /**
+             * Wallet Version
+             * @description 操作后钱包版本号
+             */
+            wallet_version: number;
+        };
+        /**
+         * AdminFinanceRefundRequest
+         * @description 后台单据反向冲正请求 (需配合 Idempotency-Key 请求头)。
+         */
+        AdminFinanceRefundRequest: {
+            /**
+             * Reason
+             * @description 退款冲正事由
+             */
+            reason: string;
+            /**
+             * Target Tx Id
+             * Format: uuid
+             * @description 待反向冲正的原资金流水 ID
+             */
+            target_tx_id: string;
+        };
+        /**
+         * AdminLoginRequest
+         * @description 后台管理员登录请求 (支持用户名或邮箱)。
+         */
+        AdminLoginRequest: {
+            /**
+             * Account
+             * @description 管理员用户名或邮箱
+             */
+            account: string;
+            /**
+             * Password
+             * @description 管理员登录密码
+             */
+            password: string;
+        };
+        /**
+         * AdminLoginResponse
+         * @description 后台登录成功响应 (含令牌对、管理员资料、权限集合与动态菜单树)。
+         */
+        AdminLoginResponse: {
+            /**
+             * Access Token
+             * @description 后台 Access Token (aud=spikeai:admin)
+             */
+            access_token: string;
+            /**
+             * Access Token Expires At
+             * Format: date-time
+             * @description Access Token 过期时间 (UTC)
+             */
+            access_token_expires_at: string;
+            /** @description 管理员资料 */
+            admin: components["schemas"]["AdminProfileOut"];
+            /**
+             * Expires In
+             * @description Access Token 有效秒数
+             */
+            expires_in: number;
+            /**
+             * Menus
+             * @description 动态嵌套菜单树
+             */
+            menus?: components["schemas"]["AdminMenuNode"][];
+            /**
+             * Permissions
+             * @description 激活权限码集合
+             */
+            permissions?: string[];
+            /**
+             * Refresh Token
+             * @description 后台 Refresh Token 原文
+             */
+            refresh_token: string;
+            /**
+             * Refresh Token Expires At
+             * Format: date-time
+             * @description Refresh Token 过期时间 (UTC)
+             */
+            refresh_token_expires_at: string;
+            /**
+             * Token Type
+             * @description 令牌类型
+             * @default bearer
+             * @constant
+             */
+            token_type?: "bearer";
+        };
+        /**
+         * AdminLogoutRequest
+         * @description 后台登出请求 (可选附带 Refresh Token 一并吊销)。
+         */
+        AdminLogoutRequest: {
+            /**
+             * Refresh Token
+             * @description 可选的后台 Refresh Token
+             */
+            refresh_token?: string | null;
+        };
+        /**
+         * AdminMeResponse
+         * @description 当前管理员会话详情 (资料、角色、权限码与动态菜单树)。
+         */
+        AdminMeResponse: {
+            /**
+             * Menus
+             * @description 动态构建的嵌套菜单树
+             */
+            menus?: components["schemas"]["AdminMenuNode"][];
+            /**
+             * Permissions
+             * @description 激活权限码列表
+             */
+            permissions?: string[];
+            /** @description 管理员资料 */
+            profile: components["schemas"]["AdminProfileOut"];
+            /**
+             * Roles
+             * @description 绑定角色列表
+             */
+            roles?: components["schemas"]["AdminRoleBrief"][];
+        };
+        /**
+         * AdminMenuNode
+         * @description 后台动态嵌套菜单树节点。
+         */
+        AdminMenuNode: {
+            /**
+             * Children
+             * @description 子菜单列表
+             */
+            children?: components["schemas"]["AdminMenuNode"][];
+            /**
+             * Code
+             * @description 菜单权限编码
+             */
+            code: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 菜单权限 ID
+             */
+            id: string;
+            /**
+             * Name
+             * @description 菜单展示名称
+             */
+            name: string;
+            /**
+             * Route Path
+             * @description 前端路由路径
+             * @default
+             */
+            route_path?: string;
+            /**
+             * Sort Order
+             * @description 同级排序权重
+             * @default 0
+             */
+            sort_order?: number;
+        };
+        /**
+         * AdminProfileOut
+         * @description 管理员当前资料载荷。
+         */
+        AdminProfileOut: {
+            /**
+             * Avatar Url
+             * @description 头像路径
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /** @description 所属部门简要信息 */
+            department?: components["schemas"]["AdminDepartmentBrief"] | null;
+            /**
+             * Department Id
+             * @description 所属部门 ID
+             */
+            department_id?: string | null;
+            /**
+             * Display Name
+             * @description 管理员姓名
+             */
+            display_name: string;
+            /**
+             * Email
+             * @description 管理员邮箱
+             */
+            email: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 管理员 ID
+             */
+            id: string;
+            /**
+             * Is Super Admin
+             * @description 是否为超级管理员
+             */
+            is_super_admin: boolean;
+            /**
+             * Last Login At
+             * @description 最近登录时间 (UTC)
+             */
+            last_login_at?: string | null;
+            /**
+             * Roles
+             * @description 已绑定角色列表
+             */
+            roles?: components["schemas"]["AdminRoleBrief"][];
+            /**
+             * Status
+             * @description 账号状态
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /**
+             * Username
+             * @description 管理员登录名
+             */
+            username: string;
+        };
+        /**
+         * AdminRefreshRequest
+         * @description 后台 Refresh Token 轮换请求。
+         */
+        AdminRefreshRequest: {
+            /**
+             * Refresh Token
+             * @description 当前持有的后台 Refresh Token
+             */
+            refresh_token: string;
+        };
+        /**
+         * AdminResetPasswordRequest
+         * @description 重置指定管理员密码请求。
+         */
+        AdminResetPasswordRequest: {
+            /**
+             * New Password
+             * @description 新密码 (至少 8 位含字母与数字)
+             */
+            new_password: string;
+        };
+        /**
+         * AdminRoleBrief
+         * @description 管理员关联角色简要信息。
+         */
+        AdminRoleBrief: {
+            /**
+             * Code
+             * @description 角色唯一编码
+             */
+            code: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 角色 ID
+             */
+            id: string;
+            /**
+             * Is System
+             * @description 是否为系统内置角色
+             */
+            is_system: boolean;
+            /**
+             * Name
+             * @description 角色名称
+             */
+            name: string;
+            /**
+             * Status
+             * @description 角色状态
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+        };
+        /**
+         * AdminTokenPair
+         * @description 后台双令牌签发响应。
+         */
+        AdminTokenPair: {
+            /**
+             * Access Token
+             * @description 后台 Access Token (aud=spikeai:admin)
+             */
+            access_token: string;
+            /**
+             * Access Token Expires At
+             * Format: date-time
+             * @description Access Token 过期时间 (UTC)
+             */
+            access_token_expires_at: string;
+            /**
+             * Expires In
+             * @description Access Token 有效秒数
+             */
+            expires_in: number;
+            /**
+             * Refresh Token
+             * @description 后台 Refresh Token 原文
+             */
+            refresh_token: string;
+            /**
+             * Refresh Token Expires At
+             * Format: date-time
+             * @description Refresh Token 过期时间 (UTC)
+             */
+            refresh_token_expires_at: string;
+            /**
+             * Token Type
+             * @description 令牌类型
+             * @default bearer
+             * @constant
+             */
+            token_type?: "bearer";
+        };
+        /**
+         * AdminUserCreateRequest
+         * @description 创建后台管理员请求。
+         */
+        AdminUserCreateRequest: {
+            /**
+             * Avatar Url
+             * @description 头像路径
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Department Id
+             * @description 所属部门 ID
+             */
+            department_id?: string | null;
+            /**
+             * Display Name
+             * @description 管理员展示名
+             */
+            display_name: string;
+            /**
+             * Email
+             * Format: email
+             * @description 管理员邮箱
+             */
+            email: string;
+            /**
+             * Is Super Admin
+             * @description 是否超级管理员 (仅超管可授予)
+             * @default false
+             */
+            is_super_admin?: boolean;
+            /**
+             * Password
+             * @description 初始密码 (至少 8 位含字母与数字)
+             */
+            password: string;
+            /**
+             * Role Ids
+             * @description 初始绑定角色 ID 列表
+             */
+            role_ids?: string[];
+            /**
+             * Status
+             * @description 初始状态
+             * @default active
+             * @enum {string}
+             */
+            status?: "active" | "disabled";
+            /**
+             * Username
+             * @description 管理员登录名
+             */
+            username: string;
+        };
+        /**
+         * AdminUserOut
+         * @description 后台管理员列表与详情输出。
+         */
+        AdminUserOut: {
+            /**
+             * Avatar Url
+             * @description 头像路径
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Department Id
+             * @description 所属部门 ID
+             */
+            department_id?: string | null;
+            /**
+             * Department Name
+             * @description 所属部门名称
+             */
+            department_name?: string | null;
+            /**
+             * Display Name
+             * @description 管理员姓名
+             */
+            display_name: string;
+            /**
+             * Email
+             * @description 管理员邮箱
+             */
+            email: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 管理员 ID
+             */
+            id: string;
+            /**
+             * Is Super Admin
+             * @description 是否为超级管理员
+             */
+            is_super_admin: boolean;
+            /**
+             * Last Login At
+             * @description 最近登录时间 (UTC)
+             */
+            last_login_at?: string | null;
+            /**
+             * Roles
+             * @description 已分配角色列表
+             */
+            roles?: components["schemas"]["AdminRoleBrief"][];
+            /**
+             * Status
+             * @description 账号状态
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /**
+             * Token Version
+             * @description 当前令牌版本号
+             */
+            token_version: number;
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+            /**
+             * Username
+             * @description 管理员登录名
+             */
+            username: string;
+        };
+        /**
+         * AdminUserUpdateRequest
+         * @description 更新后台管理员请求。
+         */
+        AdminUserUpdateRequest: {
+            /**
+             * Avatar Url
+             * @description 头像路径
+             */
+            avatar_url?: string | null;
+            /**
+             * Department Id
+             * @description 所属部门 ID
+             */
+            department_id?: string | null;
+            /**
+             * Display Name
+             * @description 管理员展示名
+             */
+            display_name?: string | null;
+            /**
+             * Email
+             * @description 管理员邮箱
+             */
+            email?: string | null;
+            /**
+             * Is Super Admin
+             * @description 超级管理员标记 (仅超管可变更)
+             */
+            is_super_admin?: boolean | null;
+            /**
+             * Role Ids
+             * @description 覆写后的角色 ID 列表 (传 None 表示不变更角色)
+             */
+            role_ids?: string[] | null;
+            /**
+             * Status
+             * @description 账号状态
+             */
+            status?: ("active" | "disabled") | null;
+        };
+        /**
+         * AdminWalletTransactionOut
+         * @description 后台资金流水账本条目输出。
+         */
+        AdminWalletTransactionOut: {
+            /**
+             * Amount
+             * @description 变动金额 (正数入账, 负数出账)
+             */
+            amount: number;
+            /**
+             * Balance After
+             * @description 变动后余额快照
+             */
+            balance_after: number;
+            /**
+             * Counterparty User Id
+             * @description 对手方用户 ID
+             */
+            counterparty_user_id?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 流水入账时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Currency
+             * @description 币种 (star / moon)
+             * @enum {string}
+             */
+            currency: "star" | "moon";
+            /**
+             * Description
+             * @description 流水可读说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 流水 ID
+             */
+            id: string;
+            /**
+             * Idempotency Key
+             * @description 全站唯一幂等键
+             */
+            idempotency_key: string;
+            /**
+             * Metadata Json
+             * @description 扩展结构化元数据
+             */
+            metadata_json?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Reference Id
+             * @description 业务关联对象 ID
+             * @default
+             */
+            reference_id?: string;
+            /**
+             * Reference Type
+             * @description 业务关联对象类型
+             * @default
+             */
+            reference_type?: string;
+            /**
+             * Related Tx Id
+             * @description 关联原流水 ID
+             */
+            related_tx_id?: string | null;
+            /**
+             * Tx Type
+             * @description 流水类型
+             */
+            tx_type: string;
+            /**
+             * User Email
+             * @description 用户邮箱
+             */
+            user_email?: string | null;
+            /**
+             * User Id
+             * Format: uuid
+             * @description 用户 ID
+             */
+            user_id: string;
+            /**
+             * Username
+             * @description 用户展示昵称
+             */
+            username?: string | null;
+        };
+        /** ApiResponse[AdminActionAck] */
+        ApiResponse_AdminActionAck_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminActionAck"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminFinanceMutationOut] */
+        ApiResponse_AdminFinanceMutationOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminFinanceMutationOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminLoginResponse] */
+        ApiResponse_AdminLoginResponse_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminLoginResponse"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminMeResponse] */
+        ApiResponse_AdminMeResponse_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminMeResponse"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminTokenPair] */
+        ApiResponse_AdminTokenPair_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminTokenPair"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AdminUserOut] */
+        ApiResponse_AdminUserOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AdminUserOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[AuthTokenData] */
+        ApiResponse_AuthTokenData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["AuthTokenData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[DailyCheckinData] */
+        ApiResponse_DailyCheckinData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["DailyCheckinData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[DepartmentNode] */
+        ApiResponse_DepartmentNode_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["DepartmentNode"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
         /** ApiResponse[HealthData] */
         ApiResponse_HealthData_: {
             /**
@@ -61,6 +1548,163 @@ export interface components {
             code?: number;
             /** @description 业务响应数据载荷 */
             data?: components["schemas"]["HealthData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[InviteSummaryData] */
+        ApiResponse_InviteSummaryData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["InviteSummaryData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[LogoutData] */
+        ApiResponse_LogoutData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["LogoutData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[NoneType] */
+        ApiResponse_NoneType_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /**
+             * Data
+             * @description 业务响应数据载荷
+             */
+            data?: null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[PaginatedData[AdminUserOut]] */
+        ApiResponse_PaginatedData_AdminUserOut__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PaginatedData_AdminUserOut_"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[PaginatedData[AdminWalletTransactionOut]] */
+        ApiResponse_PaginatedData_AdminWalletTransactionOut__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PaginatedData_AdminWalletTransactionOut_"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[PaginatedData[AuditLogOut]] */
+        ApiResponse_PaginatedData_AuditLogOut__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PaginatedData_AuditLogOut_"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[PaginatedData[WalletTransactionData]] */
+        ApiResponse_PaginatedData_WalletTransactionData__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PaginatedData_WalletTransactionData_"] | null;
             /**
              * Message
              * @description 响应消息描述
@@ -95,6 +1739,464 @@ export interface components {
              */
             request_id?: string | null;
         };
+        /** ApiResponse[RoleOut] */
+        ApiResponse_RoleOut_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["RoleOut"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[TransferTipData] */
+        ApiResponse_TransferTipData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["TransferTipData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[UserProfileData] */
+        ApiResponse_UserProfileData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["UserProfileData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[WalletBalanceData] */
+        ApiResponse_WalletBalanceData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["WalletBalanceData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[list[DepartmentNode]] */
+        ApiResponse_list_DepartmentNode__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /**
+             * Data
+             * @description 业务响应数据载荷
+             */
+            data?: components["schemas"]["DepartmentNode"][] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[list[PermissionNode]] */
+        ApiResponse_list_PermissionNode__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /**
+             * Data
+             * @description 业务响应数据载荷
+             */
+            data?: components["schemas"]["PermissionNode"][] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[list[RoleOut]] */
+        ApiResponse_list_RoleOut__: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /**
+             * Data
+             * @description 业务响应数据载荷
+             */
+            data?: components["schemas"]["RoleOut"][] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /**
+         * AuditLogOut
+         * @description 单条审计日志只读响应载荷。
+         */
+        AuditLogOut: {
+            /**
+             * Action
+             * @description 审计动作编码
+             */
+            action: string;
+            /**
+             * Actor Id
+             * @description 操作主体 UUID
+             */
+            actor_id?: string | null;
+            /**
+             * Actor Name
+             * @description 操作主体名称快照
+             * @default
+             */
+            actor_name?: string;
+            /**
+             * Actor Type
+             * @description 操作主体类型
+             * @enum {string}
+             */
+            actor_type: "client" | "admin" | "system";
+            /**
+             * Created At
+             * Format: date-time
+             * @description 事件记录时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Detail Json
+             * @description 脱敏后的结构化详情
+             */
+            detail_json?: {
+                [key: string]: unknown;
+            };
+            /**
+             * Id
+             * Format: uuid
+             * @description 审计日志 ID
+             */
+            id: string;
+            /**
+             * Ip Address
+             * @description 来源 IP 地址
+             * @default
+             */
+            ip_address?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             * @default
+             */
+            request_id?: string;
+            /**
+             * Resource Id
+             * @description 目标资源标识
+             * @default
+             */
+            resource_id?: string;
+            /**
+             * Resource Type
+             * @description 目标资源类型
+             * @default
+             */
+            resource_type?: string;
+            /**
+             * Status
+             * @description 执行结果状态
+             * @enum {string}
+             */
+            status: "success" | "denied" | "failed";
+            /**
+             * User Agent
+             * @description 客户端 User-Agent
+             * @default
+             */
+            user_agent?: string;
+        };
+        /**
+         * AuthTokenData
+         * @description C 端认证成功返回的双令牌与用户快照载荷。
+         */
+        AuthTokenData: {
+            /**
+             * Access Token
+             * @description 短期有效的 C 端 JWT Access Token
+             */
+            access_token: string;
+            /**
+             * Expires In
+             * @description Access Token 有效时长 (秒)
+             */
+            expires_in: number;
+            /**
+             * Refresh Token
+             * @description 用于轮换续期的 Refresh Token
+             */
+            refresh_token: string;
+            /**
+             * Token Type
+             * @description HTTP 认证令牌类型
+             * @default bearer
+             * @constant
+             */
+            token_type?: "bearer";
+            /** @description 当前认证用户资料与余额快照 */
+            user: components["schemas"]["UserProfileData"];
+        };
+        /**
+         * ChangePasswordRequest
+         * @description 已登录用户修改密码请求体。
+         */
+        ChangePasswordRequest: {
+            /**
+             * Current Password
+             * @description 当前密码
+             */
+            current_password: string;
+            /**
+             * New Password
+             * @description 新密码 (至少 8 位且包含字母与数字)
+             */
+            new_password: string;
+        };
+        /**
+         * DailyCheckinData
+         * @description 每日签到领奖响应载荷。
+         */
+        DailyCheckinData: {
+            /**
+             * Checkin Date
+             * Format: date
+             * @description 签到业务日期 (UTC)
+             */
+            checkin_date: string;
+            /**
+             * Consecutive Days
+             * @description 截至当日的连续签到天数
+             */
+            consecutive_days: number;
+            /**
+             * Is Streak Bonus
+             * @description 本次是否命中连续 7 天额外奖励
+             * @default false
+             */
+            is_streak_bonus?: boolean;
+            /**
+             * Player Xp Gained
+             * @description 本次签到获得的玩家经验值
+             * @default 0
+             */
+            player_xp_gained?: number;
+            /**
+             * Reward Star Coins
+             * @description 本次发放星元奖励
+             */
+            reward_star_coins: number;
+            /**
+             * Star Coins Balance
+             * @description 签到后的星元余额
+             */
+            star_coins_balance: number;
+            /**
+             * Transaction Id
+             * Format: uuid
+             * @description 对应不可变入账流水 ID
+             */
+            transaction_id: string;
+        };
+        /**
+         * DepartmentCreateRequest
+         * @description 创建后台组织部门请求。
+         */
+        DepartmentCreateRequest: {
+            /**
+             * Code
+             * @description 部门唯一编码
+             */
+            code: string;
+            /**
+             * Name
+             * @description 部门名称
+             */
+            name: string;
+            /**
+             * Parent Id
+             * @description 上级部门 ID
+             */
+            parent_id?: string | null;
+            /**
+             * Sort Order
+             * @description 排序权重
+             * @default 0
+             */
+            sort_order?: number;
+            /**
+             * Status
+             * @description 部门状态
+             * @default active
+             * @enum {string}
+             */
+            status?: "active" | "disabled";
+        };
+        /**
+         * DepartmentNode
+         * @description 组织部门嵌套树节点。
+         */
+        DepartmentNode: {
+            /**
+             * Children
+             * @description 下级子部门列表
+             */
+            children?: components["schemas"]["DepartmentNode"][];
+            /**
+             * Code
+             * @description 部门唯一编码
+             */
+            code: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 部门 ID
+             */
+            id: string;
+            /**
+             * Name
+             * @description 部门名称
+             */
+            name: string;
+            /**
+             * Parent Id
+             * @description 上级部门 ID
+             */
+            parent_id?: string | null;
+            /**
+             * Sort Order
+             * @description 同级排序权重
+             * @default 0
+             */
+            sort_order?: number;
+            /**
+             * Status
+             * @description 部门状态
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+        };
+        /**
+         * DepartmentUpdateRequest
+         * @description 更新后台组织部门请求。
+         */
+        DepartmentUpdateRequest: {
+            /**
+             * Name
+             * @description 部门名称
+             */
+            name?: string | null;
+            /**
+             * Parent Id
+             * @description 上级部门 ID
+             */
+            parent_id?: string | null;
+            /**
+             * Sort Order
+             * @description 排序权重
+             */
+            sort_order?: number | null;
+            /**
+             * Status
+             * @description 部门状态
+             */
+            status?: ("active" | "disabled") | null;
+        };
+        /** HTTPValidationError */
+        HTTPValidationError: {
+            /** Detail */
+            detail?: components["schemas"]["ValidationError"][];
+        };
         /**
          * HealthData
          * @description 进程存活探针 (`/api/v1/health`) 响应载荷。
@@ -128,6 +2230,262 @@ export interface components {
              * @description 服务版本号
              */
             version: string;
+        };
+        /**
+         * InviteSummaryData
+         * @description 用户邀请裂变统计数据。
+         */
+        InviteSummaryData: {
+            /**
+             * Invite Code
+             * @description 当前用户专属邀请码
+             */
+            invite_code: string;
+            /**
+             * Invited By Code
+             * @description 当前用户注册时绑定的邀请人邀请码
+             */
+            invited_by_code?: string | null;
+            /**
+             * Invited Count
+             * @description 已成功邀请注册的好友人数
+             */
+            invited_count: number;
+            /**
+             * Reward Per Invite
+             * @description 单次有效邀请奖励星元数
+             * @default 100
+             */
+            reward_per_invite?: number;
+            /**
+             * Total Reward Star Coins
+             * @description 通过邀请累计获得的星元奖励
+             */
+            total_reward_star_coins: number;
+        };
+        /**
+         * LoginRequest
+         * @description C 端邮箱密码登录请求体。
+         */
+        LoginRequest: {
+            /**
+             * Email
+             * Format: email
+             * @description 注册邮箱
+             */
+            email: string;
+            /**
+             * Password
+             * @description 登录密码
+             */
+            password: string;
+        };
+        /**
+         * LogoutData
+         * @description 登出执行结果载荷。
+         */
+        LogoutData: {
+            /**
+             * Revoked
+             * @description 当前令牌会话是否已吊销
+             * @default true
+             */
+            revoked?: boolean;
+        };
+        /**
+         * LogoutRequest
+         * @description C 端登出请求体。
+         */
+        LogoutRequest: {
+            /**
+             * Refresh Token
+             * @description 待同步吊销的 Refresh Token (可选)
+             */
+            refresh_token?: string | null;
+        };
+        /** PaginatedData[AdminUserOut] */
+        PaginatedData_AdminUserOut_: {
+            /**
+             * Has More
+             * @description 是否存在下一页数据
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Items
+             * @description 当前页数据列表
+             */
+            items?: components["schemas"]["AdminUserOut"][];
+            /**
+             * Page
+             * @description 当前页码 (从 1 开始)
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Page Size
+             * @description 单页记录条数
+             * @default 20
+             */
+            page_size?: number;
+            /**
+             * Total
+             * @description 符合条件的总记录数
+             * @default 0
+             */
+            total?: number;
+        };
+        /** PaginatedData[AdminWalletTransactionOut] */
+        PaginatedData_AdminWalletTransactionOut_: {
+            /**
+             * Has More
+             * @description 是否存在下一页数据
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Items
+             * @description 当前页数据列表
+             */
+            items?: components["schemas"]["AdminWalletTransactionOut"][];
+            /**
+             * Page
+             * @description 当前页码 (从 1 开始)
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Page Size
+             * @description 单页记录条数
+             * @default 20
+             */
+            page_size?: number;
+            /**
+             * Total
+             * @description 符合条件的总记录数
+             * @default 0
+             */
+            total?: number;
+        };
+        /** PaginatedData[AuditLogOut] */
+        PaginatedData_AuditLogOut_: {
+            /**
+             * Has More
+             * @description 是否存在下一页数据
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Items
+             * @description 当前页数据列表
+             */
+            items?: components["schemas"]["AuditLogOut"][];
+            /**
+             * Page
+             * @description 当前页码 (从 1 开始)
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Page Size
+             * @description 单页记录条数
+             * @default 20
+             */
+            page_size?: number;
+            /**
+             * Total
+             * @description 符合条件的总记录数
+             * @default 0
+             */
+            total?: number;
+        };
+        /** PaginatedData[WalletTransactionData] */
+        PaginatedData_WalletTransactionData_: {
+            /**
+             * Has More
+             * @description 是否存在下一页数据
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Items
+             * @description 当前页数据列表
+             */
+            items?: components["schemas"]["WalletTransactionData"][];
+            /**
+             * Page
+             * @description 当前页码 (从 1 开始)
+             * @default 1
+             */
+            page?: number;
+            /**
+             * Page Size
+             * @description 单页记录条数
+             * @default 20
+             */
+            page_size?: number;
+            /**
+             * Total
+             * @description 符合条件的总记录数
+             * @default 0
+             */
+            total?: number;
+        };
+        /**
+         * PermissionNode
+         * @description 细粒度菜单/按钮/API 权限嵌套树节点。
+         */
+        PermissionNode: {
+            /**
+             * Children
+             * @description 子权限列表
+             */
+            children?: components["schemas"]["PermissionNode"][];
+            /**
+             * Code
+             * @description 权限唯一编码
+             */
+            code: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 权限 ID
+             */
+            id: string;
+            /**
+             * Name
+             * @description 权限展示名称
+             */
+            name: string;
+            /**
+             * Parent Id
+             * @description 父级权限 ID
+             */
+            parent_id?: string | null;
+            /**
+             * Resource Type
+             * @description 权限类型
+             * @enum {string}
+             */
+            resource_type: "menu" | "button" | "api";
+            /**
+             * Route Path
+             * @description 菜单路由路径
+             * @default
+             */
+            route_path?: string;
+            /**
+             * Sort Order
+             * @description 排序权重
+             * @default 0
+             */
+            sort_order?: number;
+            /**
+             * Status
+             * @description 权限状态
+             * @enum {string}
+             */
+            status: "active" | "disabled";
         };
         /**
          * ReadyData
@@ -183,6 +2541,510 @@ export interface components {
              */
             status: "ok" | "error";
         };
+        /**
+         * RefreshTokenRequest
+         * @description Refresh Token 轮换换取新双令牌请求体。
+         */
+        RefreshTokenRequest: {
+            /**
+             * Refresh Token
+             * @description 当前有效的 Refresh Token
+             */
+            refresh_token: string;
+        };
+        /**
+         * RegisterRequest
+         * @description C 端邮箱注册请求体。
+         */
+        RegisterRequest: {
+            /**
+             * Email
+             * Format: email
+             * @description 注册邮箱 (不区分大小写)
+             */
+            email: string;
+            /**
+             * Invite Code
+             * @description 可选邀请人邀请码
+             */
+            invite_code?: string | null;
+            /**
+             * Password
+             * @description 登录密码 (至少 8 位且包含字母与数字)
+             */
+            password: string;
+            /**
+             * Username
+             * @description 可选自定义展示昵称
+             */
+            username?: string | null;
+        };
+        /**
+         * RoleCreateRequest
+         * @description 创建动态 RBAC 角色请求。
+         */
+        RoleCreateRequest: {
+            /**
+             * Code
+             * @description 角色唯一编码
+             */
+            code: string;
+            /**
+             * Description
+             * @description 角色职责说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Name
+             * @description 角色名称
+             */
+            name: string;
+            /**
+             * Permission Ids
+             * @description 绑定权限 ID 列表
+             */
+            permission_ids?: string[];
+            /**
+             * Status
+             * @description 角色状态
+             * @default active
+             * @enum {string}
+             */
+            status?: "active" | "disabled";
+        };
+        /**
+         * RoleOut
+         * @description 动态 RBAC 角色详情输出。
+         */
+        RoleOut: {
+            /**
+             * Code
+             * @description 角色唯一编码
+             */
+            code: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 创建时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Description
+             * @description 角色职责说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 角色 ID
+             */
+            id: string;
+            /**
+             * Is System
+             * @description 是否为系统内置不可删除角色
+             */
+            is_system: boolean;
+            /**
+             * Name
+             * @description 角色名称
+             */
+            name: string;
+            /**
+             * Permission Codes
+             * @description 绑定权限编码列表
+             */
+            permission_codes?: string[];
+            /**
+             * Permission Ids
+             * @description 绑定权限 ID 列表
+             */
+            permission_ids?: string[];
+            /**
+             * Status
+             * @description 角色状态
+             * @enum {string}
+             */
+            status: "active" | "disabled";
+            /**
+             * Updated At
+             * Format: date-time
+             * @description 更新时间 (UTC)
+             */
+            updated_at: string;
+        };
+        /**
+         * RoleUpdateRequest
+         * @description 更新动态 RBAC 角色请求。
+         */
+        RoleUpdateRequest: {
+            /**
+             * Description
+             * @description 角色职责说明
+             */
+            description?: string | null;
+            /**
+             * Name
+             * @description 角色名称
+             */
+            name?: string | null;
+            /**
+             * Permission Ids
+             * @description 覆写后的权限 ID 列表 (传 None 表示不修改权限集合)
+             */
+            permission_ids?: string[] | null;
+            /**
+             * Status
+             * @description 角色状态
+             */
+            status?: ("active" | "disabled") | null;
+        };
+        /**
+         * TransferTipData
+         * @description 打赏转账结算结果载荷 (90% 归创作者, 10% 平台分成)。
+         */
+        TransferTipData: {
+            /**
+             * Creator Net Amount
+             * @description 受赏创作者实得金额 (90%)
+             */
+            creator_net_amount: number;
+            /**
+             * Creator Xp Gained
+             * @description 受赏方获得的创作者经验值
+             * @default 0
+             */
+            creator_xp_gained?: number;
+            /**
+             * Currency
+             * @description 打赏币种
+             * @enum {string}
+             */
+            currency: "star" | "moon";
+            /**
+             * Gross Amount
+             * @description 打赏总金额
+             */
+            gross_amount: number;
+            /**
+             * Platform Fee
+             * @description 平台服务分成 (10%)
+             */
+            platform_fee: number;
+            /**
+             * Player Xp Gained
+             * @description 付款方获得的玩家经验值
+             * @default 0
+             */
+            player_xp_gained?: number;
+            /**
+             * Recipient Tx Id
+             * Format: uuid
+             * @description 受赏方入账流水 ID
+             */
+            recipient_tx_id: string;
+            /**
+             * Recipient User Id
+             * Format: uuid
+             * @description 受赏用户 ID
+             */
+            recipient_user_id: string;
+            /**
+             * Sender Balance After
+             * @description 打赏后付款方剩余余额
+             */
+            sender_balance_after: number;
+            /**
+             * Sender Tx Id
+             * Format: uuid
+             * @description 付款方出账流水 ID
+             */
+            sender_tx_id: string;
+        };
+        /**
+         * TransferTipRequest
+         * @description 创作者/用户打赏请求体 (强制最低 10 币起赏, 杜绝低额零损刷经验)。
+         */
+        TransferTipRequest: {
+            /**
+             * Amount
+             * @description 打赏总额 (整数, 最低 10 币, 最高 1000000 币)
+             */
+            amount: number;
+            /**
+             * Currency
+             * @description 打赏币种 (star / moon)
+             * @default star
+             * @enum {string}
+             */
+            currency?: "star" | "moon";
+            /**
+             * Note
+             * @description 打赏留言备注
+             * @default
+             */
+            note?: string;
+            /**
+             * Recipient User Id
+             * Format: uuid
+             * @description 受赏用户 ID
+             */
+            recipient_user_id: string;
+            /**
+             * Reference Id
+             * @description 关联业务对象 ID
+             * @default
+             */
+            reference_id?: string;
+            /**
+             * Reference Type
+             * @description 关联业务对象类型 (如 creator / character / mod)
+             * @default creator
+             */
+            reference_type?: string;
+        };
+        /**
+         * UpdateProfileRequest
+         * @description 更新 C 端用户公开资料请求体。
+         */
+        UpdateProfileRequest: {
+            /**
+             * Avatar Url
+             * @description 头像受控路径或 HTTP(S) URL
+             */
+            avatar_url?: string | null;
+            /**
+             * Bio
+             * @description 个人简介 (最多 500 字符)
+             */
+            bio?: string | null;
+            /**
+             * Username
+             * @description 新展示昵称 (2-64 字符)
+             */
+            username?: string | null;
+        };
+        /**
+         * UserProfileData
+         * @description C 端用户完整资料与双币余额快照。
+         */
+        UserProfileData: {
+            /**
+             * Avatar Url
+             * @description 头像受控代理路径或 URL
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Badges
+             * @description 已解锁勋章代码列表
+             */
+            badges?: string[];
+            /**
+             * Bio
+             * @description 个人简介
+             * @default
+             */
+            bio?: string;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 账号注册时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Creator Level
+             * @description 创作者等级
+             */
+            creator_level: number;
+            /**
+             * Creator Xp
+             * @description 创作者经验值
+             */
+            creator_xp: number;
+            /**
+             * Email
+             * @description 用户注册邮箱
+             */
+            email: string;
+            /**
+             * Invite Code
+             * @description 用户专属邀请码
+             */
+            invite_code: string;
+            /**
+             * Is Custom Username
+             * @description 是否已自定义昵称
+             */
+            is_custom_username: boolean;
+            /**
+             * Moon Gems
+             * @description 月华余额
+             */
+            moon_gems: number;
+            /**
+             * Player Level
+             * @description 玩家等级
+             */
+            player_level: number;
+            /**
+             * Player Xp
+             * @description 玩家经验值
+             */
+            player_xp: number;
+            /**
+             * Star Coins
+             * @description 星元余额
+             */
+            star_coins: number;
+            /**
+             * User Id
+             * Format: uuid
+             * @description 用户唯一标识
+             */
+            user_id: string;
+            /**
+             * Username
+             * @description 用户展示昵称
+             */
+            username: string;
+            /**
+             * Vip Level
+             * @description 会员等级
+             */
+            vip_level: number;
+        };
+        /** ValidationError */
+        ValidationError: {
+            /** Context */
+            ctx?: Record<string, never>;
+            /** Input */
+            input?: unknown;
+            /** Location */
+            loc: (string | number)[];
+            /** Message */
+            msg: string;
+            /** Error Type */
+            type: string;
+        };
+        /**
+         * WalletBalanceData
+         * @description 用户双币钱包实时余额与今日签到状态。
+         */
+        WalletBalanceData: {
+            /**
+             * Checked In Today
+             * @description 今日 (UTC) 是否已签到
+             * @default false
+             */
+            checked_in_today?: boolean;
+            /**
+             * Consecutive Checkin Days
+             * @description 当前有效连续签到天数
+             * @default 0
+             */
+            consecutive_checkin_days?: number;
+            /**
+             * Moon Gems
+             * @description 月华余额
+             */
+            moon_gems: number;
+            /**
+             * Star Coins
+             * @description 星元余额
+             */
+            star_coins: number;
+            /**
+             * User Id
+             * Format: uuid
+             * @description 用户 ID
+             */
+            user_id: string;
+            /**
+             * Version
+             * @description 钱包余额变更版本号
+             */
+            version: number;
+        };
+        /**
+         * WalletTransactionData
+         * @description 不可变只追加资金流水单条记录。
+         */
+        WalletTransactionData: {
+            /**
+             * Amount
+             * @description 变动金额 (正数入账, 负数出账)
+             */
+            amount: number;
+            /**
+             * Balance After
+             * @description 变动后账户余额快照
+             */
+            balance_after: number;
+            /**
+             * Counterparty User Id
+             * @description 对手方用户 ID
+             */
+            counterparty_user_id?: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             * @description 流水入账时间 (UTC)
+             */
+            created_at: string;
+            /**
+             * Currency
+             * @description 变动币种 (star / moon)
+             * @enum {string}
+             */
+            currency: "star" | "moon";
+            /**
+             * Description
+             * @description 可读流水说明
+             * @default
+             */
+            description?: string;
+            /**
+             * Id
+             * Format: uuid
+             * @description 流水唯一 ID
+             */
+            id: string;
+            /**
+             * Idempotency Key
+             * @description 全局唯一幂等键
+             */
+            idempotency_key: string;
+            /**
+             * Reference Id
+             * @description 关联业务对象 ID
+             * @default
+             */
+            reference_id?: string;
+            /**
+             * Reference Type
+             * @description 关联业务对象类型
+             * @default
+             */
+            reference_type?: string;
+            /**
+             * Related Tx Id
+             * @description 关联原流水 ID
+             */
+            related_tx_id?: string | null;
+            /**
+             * Tx Type
+             * @description 业务流水类型
+             */
+            tx_type: string;
+            /**
+             * User Id
+             * Format: uuid
+             * @description 流水归属用户 ID
+             */
+            user_id: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -192,6 +3054,862 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    list_audit_logs_api_v1_admin_audit_logs_get: {
+        parameters: {
+            query?: {
+                actor_type?: ("client" | "admin" | "system") | null;
+                actor_id?: string | null;
+                action?: string | null;
+                resource_type?: string | null;
+                status?: ("success" | "denied" | "failed") | null;
+                request_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PaginatedData_AuditLogOut__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_change_password_api_v1_admin_auth_change_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_login_api_v1_admin_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminLoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminLoginResponse_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_logout_api_v1_admin_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["AdminLogoutRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_NoneType_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_me_api_v1_admin_auth_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminMeResponse_"];
+                };
+            };
+        };
+    };
+    admin_refresh_api_v1_admin_auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminRefreshRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminTokenPair_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    adjust_wallet_api_v1_admin_finance_adjust_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminFinanceAdjustRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminFinanceMutationOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refund_transaction_api_v1_admin_finance_refund_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminFinanceRefundRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminFinanceMutationOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_finance_transactions_api_v1_admin_finance_transactions_get: {
+        parameters: {
+            query?: {
+                user_id?: string | null;
+                tx_type?: string | null;
+                currency?: ("star" | "moon") | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PaginatedData_AdminWalletTransactionOut__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_departments_api_v1_admin_rbac_departments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_DepartmentNode__"];
+                };
+            };
+        };
+    };
+    create_department_api_v1_admin_rbac_departments_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_DepartmentNode_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_department_api_v1_admin_rbac_departments__department_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                department_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminActionAck_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_department_api_v1_admin_rbac_departments__department_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                department_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DepartmentUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_DepartmentNode_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_permissions_api_v1_admin_rbac_permissions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_PermissionNode__"];
+                };
+            };
+        };
+    };
+    list_roles_api_v1_admin_rbac_roles_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_list_RoleOut__"];
+                };
+            };
+        };
+    };
+    create_role_api_v1_admin_rbac_roles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RoleOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_role_api_v1_admin_rbac_roles__role_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminActionAck_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_role_api_v1_admin_rbac_roles__role_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_RoleOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_admin_users_api_v1_admin_rbac_users_get: {
+        parameters: {
+            query?: {
+                keyword?: string | null;
+                status?: ("active" | "disabled") | null;
+                department_id?: string | null;
+                page?: number;
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PaginatedData_AdminUserOut__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_admin_user_api_v1_admin_rbac_users_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminUserCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminUserOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_admin_user_api_v1_admin_rbac_users__admin_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                admin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminUserUpdateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminUserOut_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reset_admin_password_api_v1_admin_rbac_users__admin_id__reset_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                admin_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminResetPasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AdminActionAck_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    change_password_api_v1_auth_change_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePasswordRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_LogoutData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    login_api_v1_auth_login_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LoginRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AuthTokenData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    logout_api_v1_auth_logout_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LogoutRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_LogoutData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    refresh_token_api_v1_auth_refresh_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RefreshTokenRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AuthTokenData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    register_api_v1_auth_register_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_AuthTokenData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     liveness_probe_api_v1_health_get: {
         parameters: {
             query?: never;
@@ -237,6 +3955,203 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ApiResponse_ReadyData_"];
+                };
+            };
+        };
+    };
+    get_my_profile_api_v1_users_me_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserProfileData_"];
+                };
+            };
+        };
+    };
+    update_my_profile_api_v1_users_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateProfileRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_UserProfileData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_my_invites_api_v1_users_me_invites_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_InviteSummaryData_"];
+                };
+            };
+        };
+    };
+    get_wallet_balance_api_v1_wallet_balance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_WalletBalanceData_"];
+                };
+            };
+        };
+    };
+    daily_checkin_api_v1_wallet_checkin_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_DailyCheckinData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transfer_tip_api_v1_wallet_tip_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransferTipRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_TransferTipData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_wallet_transactions_api_v1_wallet_transactions_get: {
+        parameters: {
+            query?: {
+                /** @description 页码 (从 1 开始) */
+                page?: number;
+                /** @description 单页条数 (1-100) */
+                page_size?: number;
+                /** @description 按币种筛选 (star/moon) */
+                currency?: ("star" | "moon") | null;
+                /** @description 按流水类型筛选 */
+                tx_type?: string | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PaginatedData_WalletTransactionData__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

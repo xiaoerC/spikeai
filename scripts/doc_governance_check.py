@@ -244,7 +244,7 @@ def _check_d1_database_truth(repo_root: Path) -> list[DocViolation]:
             if tbl_name not in table_cols:
                 continue
             orm_col_set = table_cols[tbl_name]
-            valid_dict_cols = orm_col_set | {"created_at", "updated_at"}
+            valid_dict_cols = orm_col_set | {"id", "created_at", "updated_at"}
             for col in sorted(orm_col_set):
                 if not re.search(
                     rf"(?<![A-Za-z0-9_]){re.escape(col)}(?![A-Za-z0-9_])", col_cell
