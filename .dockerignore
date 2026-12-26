@@ -1,0 +1,25 @@
+# Git 与本地敏感配置（保留环境变量模板）
+.git
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# 虚拟环境、依赖目录与字节码缓存
+**/.venv
+**/node_modules
+**/__pycache__
+*.pyc
+*.pyo
+
+# 运行时产物、知识图谱、工具缓存、文档与日志
+runtime/
+.codegraph/
+.*_cache/
+coverage/
+playwright-report/
+test-results/
+docs/
+*.log
+*.tmp

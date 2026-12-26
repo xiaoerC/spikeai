@@ -1,0 +1,161 @@
+# SpikeAI (叙梦 Naro) v2 全栈生产编排（PostgreSQL + Redis + MinIO + Backend + Frontend + Admin）
+#
+# 安全默认策略：
+#   1. 全部口令、JWT 双密钥与 Fernet 加密密钥均强制 `${VAR:?...}` 必填；
+#   2. postgres / redis / minio / backend 仅运行在内部隔离网络，不暴露宿主机端口；
+#   3. 仅 frontend 与 admin 网关对外发布 HTTP 服务，管理后台默认绑定 127.0.0.1（可通过 ADMIN_BIND_HOST 覆写）。
+#
+# 用法：
+#   docker compose --env-file .env -f docker/docker-compose.prod.yml up -d --build
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: spikeai-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_MIGRATION_USER:-spikeai_migrator}
+      POSTGRES_PASSWORD: ${POSTGRES_MIGRATION_PASSWORD:?必须在 .env 配置 POSTGRES_MIGRATION_PASSWORD}
+      POSTGRES_APP_USER: ${POSTGRES_APP_USER:-spikeai_app}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?必须在 .env 配置 POSTGRES_APP_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-spikeai_v2}
+    volumes:
+      - spikeai_postgres_data:/var/lib/postgresql/data
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    networks:
+      - spikeai_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_MIGRATION_USER:-spikeai_migrator} -d ${POSTGRES_DB:-spikeai_v2}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: spikeai-redis
+    restart: unless-stopped
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?必须在 .env 配置 REDIS_PASSWORD}
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?必须在 .env 配置 REDIS_PASSWORD}
+    volumes:
+      - spikeai_redis_data:/data
+    networks:
+      - spikeai_internal
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:RELEASE.2024-05-10T01-41-38Z
+    container_name: spikeai-minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ACCESS_KEY:?必须在 .env 配置 MINIO_ACCESS_KEY}
+      MINIO_ROOT_PASSWORD: ${MINIO_SECRET_KEY:?必须在 .env 配置 MINIO_SECRET_KEY}
+    volumes:
+      - spikeai_minio_data:/data
+    networks:
+      - spikeai_internal
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  backend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.backend
+    container_name: spikeai-backend
+    restart: unless-stopped
+    environment:
+      APP_ENV: ${APP_ENV:-production}
+      DEBUG: ${DEBUG:-false}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      BACKEND_HOST: 0.0.0.0
+      BACKEND_PORT: 8080
+      BACKEND_WORKERS: ${BACKEND_WORKERS:-2}
+      SPIKEAI_RUN_MIGRATIONS: ${SPIKEAI_RUN_MIGRATIONS:-0}
+      POSTGRES_MIGRATION_USER: ${POSTGRES_MIGRATION_USER:-spikeai_migrator}
+      POSTGRES_MIGRATION_PASSWORD: ${POSTGRES_MIGRATION_PASSWORD:?必须在 .env 配置 POSTGRES_MIGRATION_PASSWORD}
+      POSTGRES_APP_USER: ${POSTGRES_APP_USER:-spikeai_app}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?必须在 .env 配置 POSTGRES_APP_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-spikeai_v2}
+      MIGRATION_DATABASE_URL: postgresql+asyncpg://${POSTGRES_MIGRATION_USER:-spikeai_migrator}:${POSTGRES_MIGRATION_PASSWORD}@postgres:5432/${POSTGRES_DB:-spikeai_v2}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_APP_USER:-spikeai_app}:${POSTGRES_APP_PASSWORD}@postgres:5432/${POSTGRES_DB:-spikeai_v2}
+      DB_POOL_SIZE: ${DB_POOL_SIZE:-20}
+      DB_MAX_OVERFLOW: ${DB_MAX_OVERFLOW:-10}
+      DB_POOL_TIMEOUT: ${DB_POOL_TIMEOUT:-30}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?必须在 .env 配置 REDIS_PASSWORD}@redis:6379/${REDIS_DB:-0}
+      STORAGE_BACKEND: ${STORAGE_BACKEND:-minio}
+      MINIO_ENDPOINT: minio:9000
+      MINIO_ACCESS_KEY: ${MINIO_ACCESS_KEY:?必须在 .env 配置 MINIO_ACCESS_KEY}
+      MINIO_SECRET_KEY: ${MINIO_SECRET_KEY:?必须在 .env 配置 MINIO_SECRET_KEY}
+      MINIO_BUCKET_NAME: ${MINIO_BUCKET_NAME:-spikeai-assets}
+      MINIO_SECURE: ${MINIO_SECURE:-false}
+      JWT_CLIENT_SECRET: ${JWT_CLIENT_SECRET:?必须在 .env 配置 JWT_CLIENT_SECRET}
+      JWT_ADMIN_SECRET: ${JWT_ADMIN_SECRET:?必须在 .env 配置 JWT_ADMIN_SECRET}
+      JWT_ALGORITHM: ${JWT_ALGORITHM:-HS256}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-14}
+      SPIKEAI_FERNET_KEYS: ${SPIKEAI_FERNET_KEYS:?必须在 .env 配置 SPIKEAI_FERNET_KEYS}
+      CORS_ORIGINS: ${CORS_ORIGINS:?必须在 .env 配置生产 CORS_ORIGINS}
+    networks:
+      - spikeai_internal
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8080/api/v1/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 5
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.frontend
+    container_name: spikeai-frontend
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_BIND_HOST:-0.0.0.0}:${FRONTEND_PORT:-5173}:5173"
+    networks:
+      - spikeai_internal
+    depends_on:
+      backend:
+        condition: service_healthy
+
+  admin:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.admin
+    container_name: spikeai-admin
+    restart: unless-stopped
+    ports:
+      - "${ADMIN_BIND_HOST:-127.0.0.1}:${ADMIN_PORT:-3000}:3000"
+    networks:
+      - spikeai_internal
+    depends_on:
+      backend:
+        condition: service_healthy
+
+networks:
+  spikeai_internal:
+    name: spikeai_internal
+    driver: bridge
+
+volumes:
+  spikeai_postgres_data:
+    name: spikeai_postgres_data
+  spikeai_redis_data:
+    name: spikeai_redis_data
+  spikeai_minio_data:
+    name: spikeai_minio_data

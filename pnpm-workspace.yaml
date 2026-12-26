@@ -1,0 +1,7 @@
+packages:
+  - 'frontend'
+  - 'admin'
+  - 'packages/*'
+
+allowBuilds:
+  esbuild: true

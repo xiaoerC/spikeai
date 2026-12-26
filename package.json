@@ -1,0 +1,15 @@
+{
+  "name": "spikeai-workspace",
+  "private": true,
+  "packageManager": "pnpm@11.5.1",
+  "scripts": {
+    "dev:frontend": "pnpm --filter @spikeai/frontend dev",
+    "dev:admin": "pnpm --filter @spikeai/admin dev",
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test:unit": "pnpm -r test:unit",
+    "check:biome": "pnpm -r check:biome",
+    "gen:api-types": "uv run --project backend python scripts/export_openapi.py --emit-ts packages/api-types/src/openapi.d.ts",
+    "check:api-types": "uv run --project backend python scripts/export_openapi.py --check"
+  }
+}

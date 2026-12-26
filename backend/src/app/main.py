@@ -1,191 +1,256 @@
-"""FastAPI 异步主应用入口。
+"""SpikeAI v2 FastAPI 异步应用入口与工厂装配。
 
-配置生命周期管理 (Lifespan)、跨域 (CORS) 中间件、全局异常处理器及 API 路由。
+负责装配 ``lifespan`` 资源释放、纯 ASGI ``RequestIDMiddleware``、CORS 策略、
+v1 聚合路由以及统一输出 ``ApiResponse`` 的全局异常处理器。
 
 Usage:
-    启动服务:
-    $ uvicorn app.main:app --host 0.0.0.0 --port 8080 --reload
+    # 本地开发启动:
+    # cd backend && uv run uvicorn app.main:app --reload --port 8080
+    from app.main import app, create_application
 """
 
-import asyncio
-import logging
-from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
+from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException, Request, status
+import logging
+import uuid
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+from typing import Final
+
+from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.datastructures import MutableHeaders
+from starlette.exceptions import HTTPException as StarletteHTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.api.v1.router import api_v1_router
 from app.config import get_settings
-from app.core.database import async_engine
-from app.core.exceptions import AppException
-from app.core.redis import close_redis_connection
+from app.core.database import dispose_engine
+from app.core.errors import AppException, ErrorCode
+from app.core.redis import close_redis_client
+from app.core.response import ApiResponse, fail
 
-# 配置日志记录器
-logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
-)
-logger = logging.getLogger("spikeai.main")
-settings = get_settings()
+logger = logging.getLogger(__name__)
+
+_REQUEST_ID_HEADER: Final[str] = "X-Request-ID"
+_REQUEST_ID_HEADER_BYTES: Final[bytes] = b"x-request-id"
+_MAX_REQUEST_ID_LENGTH: Final[int] = 128
+
+_HTTP_STATUS_TO_ERROR_CODE: Final[dict[int, ErrorCode]] = {
+    status.HTTP_400_BAD_REQUEST: ErrorCode.BAD_REQUEST,
+    status.HTTP_401_UNAUTHORIZED: ErrorCode.UNAUTHORIZED,
+    status.HTTP_403_FORBIDDEN: ErrorCode.FORBIDDEN,
+    status.HTTP_404_NOT_FOUND: ErrorCode.NOT_FOUND,
+    status.HTTP_409_CONFLICT: ErrorCode.CONFLICT,
+    status.HTTP_422_UNPROCESSABLE_CONTENT: ErrorCode.VALIDATION_ERROR,
+    status.HTTP_429_TOO_MANY_REQUESTS: ErrorCode.RATE_LIMITED,
+    status.HTTP_502_BAD_GATEWAY: ErrorCode.UPSTREAM_UNAVAILABLE,
+    status.HTTP_503_SERVICE_UNAVAILABLE: ErrorCode.SERVICE_UNAVAILABLE,
+}
+
+
+def _sanitize_request_id(raw: str | None) -> str:
+    """校验传入的 ``X-Request-ID``, 不合法或为空时生成新的 UUID 十六进制标识。"""
+    if raw is not None:
+        candidate = raw.strip()
+        if (
+            0 < len(candidate) <= _MAX_REQUEST_ID_LENGTH
+            and candidate.isascii()
+            and candidate.isprintable()
+        ):
+            return candidate
+    return uuid.uuid4().hex
+
+
+def _extract_request_id(request: Request) -> str | None:
+    """优先从 ``request.state`` 提取链路追踪 ID, 退化读取请求头。"""
+    state_value = getattr(request.state, "request_id", None)
+    if isinstance(state_value, str) and state_value:
+        return state_value
+    header_value = request.headers.get(_REQUEST_ID_HEADER)
+    return _sanitize_request_id(header_value) if header_value else None
+
+
+def _request_id_headers(request_id: str | None) -> dict[str, str]:
+    """构造附加 ``X-Request-ID`` 的响应头字典。"""
+    return {_REQUEST_ID_HEADER: request_id} if request_id else {}
+
+
+class RequestIDMiddleware:
+    """纯 ASGI 链路追踪中间件 (零流式缓冲开销, 兼容 SSE)。
+
+    读取或生成 ``X-Request-ID``, 注入 ``request.state.request_id`` 并透传至响应头。
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        incoming: str | None = None
+        for header_name, header_value in scope.get("headers", ()):
+            if header_name.lower() == _REQUEST_ID_HEADER_BYTES:
+                incoming = header_value.decode("latin-1")
+                break
+
+        request_id = _sanitize_request_id(incoming)
+        state = scope.setdefault("state", {})
+        if isinstance(state, dict):
+            state["request_id"] = request_id
+
+        async def send_with_request_id(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                headers = MutableHeaders(scope=message)
+                headers[_REQUEST_ID_HEADER] = request_id
+            await send(message)
+
+        await self.app(scope, receive, send_with_request_id)
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    """应用程序生命周期上下文管理器。
-
-    在服务启动时验证连接与种子数据预热，在服务停机时优雅释放数据库与 Redis 连接池。
-    """
-    logger.info("SpikeAI 异步后端服务正在启动 (Env: %s)...", settings.APP_ENV)
+async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
+    """应用生命周期钩子: 输出启动信息并在停机时优雅释放 DB 与 Redis 连接池。"""
+    settings = get_settings()
+    logger.info(
+        "SpikeAI 后端服务启动完成: service=%s version=%s env=%s",
+        settings.APP_NAME,
+        settings.APP_VERSION,
+        settings.APP_ENV,
+    )
     try:
-        from app.core.database import AsyncSessionLocal, Base
-        from app.services.character_service import CharacterService
-        import app.models  # 加载所有 ORM 模型
-
-        async with async_engine.begin() as conn:
-            await conn.run_sync(Base.metadata.create_all)
-        logger.info("数据库表结构自愈检查完成 (world_books 等已就绪)")
-
-        async with AsyncSessionLocal() as db:
-            try:
-                await asyncio.wait_for(CharacterService.ensure_seed_characters(db), timeout=5.0)
-            except Exception as e:
-                logger.warning("种子角色检查跳过或超时: %s", e)
-            try:
-                if hasattr(CharacterService, "prewarm_market_cache"):
-                    await asyncio.wait_for(getattr(CharacterService, "prewarm_market_cache")(db), timeout=2.0)
-            except Exception as e:
-                logger.warning("市场列表缓存预热跳过或超时: %s", e)
-    except Exception as e:
-        logger.warning("服务启动时初始化检查异常: %s", e)
-    yield
-    logger.info("SpikeAI 异步后端服务正在停止，正在释放连接池资源...")
-    await close_redis_connection()
-    await async_engine.dispose()
-    logger.info("资源已安全释放，进程安全退出。")
+        yield
+    finally:
+        await dispose_engine()
+        await close_redis_client()
+        logger.info("SpikeAI 后端服务已优雅关闭并释放外部连接池")
 
 
-def create_application() -> FastAPI:
-    """初始化并配置 FastAPI 实例。
+def _register_exception_handlers(application: FastAPI) -> None:
+    """注册统一输出 ``ApiResponse`` 信封的全局异常处理器。"""
 
-    Returns:
-        FastAPI: 配置完毕的应用实例。
-    """
-    app = FastAPI(
-        title=settings.APP_NAME,
-        version=settings.APP_VERSION,
-        description="SpikeAI / Narratium 叙梦 Naro 1:1 复刻全栈系统异步接口网关",
-        lifespan=lifespan,
-        docs_url="/docs" if settings.DEBUG else None,
-        redoc_url="/redoc" if settings.DEBUG else None,
-    )
-
-    # 配置 CORS 跨域支持 (支持前端 Vue 3 本地开发与生产域名)
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["*"],
-        allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-
-    from fastapi.exceptions import RequestValidationError
-    from starlette.exceptions import HTTPException as StarletteHTTPException
-
-    # 1. 拦截所有 HTTP 异常 (401, 403, 404, 400 等)，统一输出标准业务 JSON
-    @app.exception_handler(StarletteHTTPException)
-    @app.exception_handler(HTTPException)
-    async def http_exception_handler(request: Request, exc: HTTPException) -> JSONResponse:
-        logger.warning(
-            "HTTP 请求异常 [URI: %s] [Status: %s]: %s",
-            request.url.path,
-            exc.status_code,
-            exc.detail,
-        )
-        code = exc.status_code * 100 if exc.status_code >= 400 else exc.status_code
-        return JSONResponse(
-            status_code=exc.status_code,
-            content={
-                "code": code,
-                "message": str(exc.detail),
-                "show_message": True,
-                "data": None,
-            },
-            headers=getattr(exc, "headers", None),
-        )
-
-    # 2. 拦截 Pydantic DTO 参数校验异常 (422)
-    @app.exception_handler(RequestValidationError)
-    async def validation_exception_handler(
-        request: Request, exc: RequestValidationError
-    ) -> JSONResponse:
-        logger.warning("请求参数校验失败 [URI: %s]: %s", request.url.path, exc.errors())
-        first_err = exc.errors()[0] if exc.errors() else {}
-        err_msg = first_err.get("msg", "请求参数格式不正确")
-        field = ".".join(str(loc) for loc in first_err.get("loc", []))
-        return JSONResponse(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            content={
-                "code": 42201,
-                "message": f"参数格式错误 ({field}): {err_msg}" if field else f"参数错误: {err_msg}",
-                "show_message": True,
-                "data": None,
-            },
-        )
-
-    # 3. 注册系统自定义业务异常处理器
-    @app.exception_handler(AppException)
-    async def app_exception_handler(request: Request, exc: AppException) -> JSONResponse:
-        logger.warning(
-            "业务逻辑异常 [URI: %s] [%s]: %s (Details: %s)",
-            request.url.path,
+    @application.exception_handler(AppException)
+    async def handle_app_exception(request: Request, exc: Exception) -> JSONResponse:
+        if not isinstance(exc, AppException):
+            raise exc
+        request_id = _extract_request_id(request)
+        payload = fail(
             exc.error_code,
             exc.message,
-            exc.details,
+            data=exc.details,
+            request_id=request_id,
         )
-        code = exc.status_code * 100 if exc.status_code >= 400 else exc.status_code
         return JSONResponse(
             status_code=exc.status_code,
-            content={
-                "code": code,
-                "message": exc.message,
-                "show_message": True,
-                "data": exc.details if exc.details else None,
-            },
+            content=payload.model_dump(mode="json"),
+            headers=_request_id_headers(request_id),
         )
 
-    # 4. 注册全局未处理兜底异常处理器 (防御性编程：不静默吞掉异常，记录完整堆栈)
-    @app.exception_handler(Exception)
-    async def unhandled_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-        logger.exception(
-            "未捕获的系统严重异常 [URI: %s]",
-            request.url.path,
+    @application.exception_handler(StarletteHTTPException)
+    async def handle_http_exception(request: Request, exc: Exception) -> JSONResponse:
+        if not isinstance(exc, StarletteHTTPException):
+            raise exc
+        request_id = _extract_request_id(request)
+        error_code = _HTTP_STATUS_TO_ERROR_CODE.get(
+            exc.status_code,
+            ErrorCode.INTERNAL_ERROR if exc.status_code >= 500 else ErrorCode.BAD_REQUEST,
+        )
+        message = exc.detail if isinstance(exc.detail, str) else "HTTP 请求处理失败"
+        payload: ApiResponse[None] = fail(error_code, message, data=None, request_id=request_id)
+        headers = dict(exc.headers or {})
+        headers.update(_request_id_headers(request_id))
+        return JSONResponse(
+            status_code=exc.status_code,
+            content=payload.model_dump(mode="json"),
+            headers=headers,
+        )
+
+    @application.exception_handler(RequestValidationError)
+    async def handle_validation_exception(request: Request, exc: Exception) -> JSONResponse:
+        if not isinstance(exc, RequestValidationError):
+            raise exc
+        settings = get_settings()
+        request_id = _extract_request_id(request)
+        validation_items: list[dict[str, object]] | None = None
+        if settings.APP_ENV != "production" or settings.DEBUG:
+            validation_items = [
+                {
+                    "loc": list(item.get("loc", ())),
+                    "msg": str(item.get("msg", "")),
+                    "type": str(item.get("type", "")),
+                }
+                for item in exc.errors()
+            ]
+        payload = fail(
+            ErrorCode.VALIDATION_ERROR,
+            "请求参数校验失败",
+            data=validation_items,
+            request_id=request_id,
+        )
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content=payload.model_dump(mode="json"),
+            headers=_request_id_headers(request_id),
+        )
+
+    @application.exception_handler(Exception)
+    async def handle_unhandled_exception(request: Request, exc: Exception) -> JSONResponse:
+        settings = get_settings()
+        request_id = _extract_request_id(request)
+        logger.exception("未捕获服务端异常 [request_id=%s]", request_id, exc_info=exc)
+        debug_data: dict[str, str] | None = None
+        if settings.DEBUG and settings.APP_ENV != "production":
+            debug_data = {
+                "exception": type(exc).__name__,
+                "detail": str(exc),
+            }
+        payload = fail(
+            ErrorCode.INTERNAL_ERROR,
+            "服务器内部错误",
+            data=debug_data,
+            request_id=request_id,
         )
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            content={
-                "code": 50001,
-                "message": "服务器发生未知异常，请联系管理员",
-                "show_message": True,
-                "data": {"type": type(exc).__name__, "error": str(exc)}
-                if settings.DEBUG
-                else None,
-            },
+            content=payload.model_dump(mode="json"),
+            headers=_request_id_headers(request_id),
         )
 
-    # 注册 API 路由树
-    app.include_router(api_v1_router, prefix="/api/v1")
 
-    # 挂载本地上传静态文件目录 (Local Fallback)
-    from pathlib import Path
-    from fastapi.staticfiles import StaticFiles
+def create_application() -> FastAPI:
+    """构建并装配 FastAPI 应用实例。"""
+    settings = get_settings()
+    application = FastAPI(
+        title=settings.APP_NAME,
+        version=settings.APP_VERSION,
+        debug=settings.DEBUG,
+        lifespan=lifespan,
+        docs_url="/docs",
+        redoc_url="/redoc",
+        openapi_url="/openapi.json",
+    )
 
-    upload_dir = Path(settings.UPLOAD_DIR)
-    upload_dir.mkdir(parents=True, exist_ok=True)
-    app.mount("/static/uploads", StaticFiles(directory=str(upload_dir)), name="uploads")
+    # 后注册的中间件位于最外层: RequestIDMiddleware 包裹 CORSMiddleware
+    application.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.cors_origin_list,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        expose_headers=[_REQUEST_ID_HEADER],
+    )
+    application.add_middleware(RequestIDMiddleware)
 
-    return app
+    _register_exception_handlers(application)
+    application.include_router(api_v1_router)
+
+    return application
 
 
-app: FastAPI = create_application()
+app = create_application()
+
+__all__ = ["RequestIDMiddleware", "app", "create_application", "lifespan"]

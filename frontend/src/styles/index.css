@@ -1,0 +1,104 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --naro-bg: #09090b;
+  --naro-bg-elevated: #0e0e12;
+  --naro-surface: #121216;
+  --naro-surface-2: #18181e;
+  --naro-surface-glass: rgba(18, 18, 22, 0.78);
+  --naro-sidebar: #0c0c10;
+  --naro-border: rgba(255, 255, 255, 0.08);
+  --naro-border-strong: rgba(255, 255, 255, 0.16);
+  --naro-border-amber: rgba(245, 158, 11, 0.34);
+  --naro-text: #f4f4f5;
+  --naro-text-secondary: #c4c4cc;
+  --naro-text-muted: #8a8a96;
+  --naro-primary: #fafafa;
+  --naro-primary-hover: #e4e4e7;
+  --naro-primary-fg: #09090b;
+  --naro-amber: #f59e0b;
+  --naro-amber-bright: #fbbf24;
+  --naro-amber-soft: rgba(245, 158, 11, 0.14);
+  --naro-amber-glow: 0 0 28px rgba(245, 158, 11, 0.14);
+  --naro-success: #34d399;
+  --naro-success-soft: rgba(52, 211, 153, 0.14);
+  --naro-warning: #fbbf24;
+  --naro-warning-soft: rgba(251, 191, 36, 0.14);
+  --naro-danger: #f87171;
+  --naro-danger-soft: rgba(248, 113, 113, 0.14);
+  --naro-scroll-thumb: rgba(255, 255, 255, 0.24);
+  --naro-scroll-track: transparent;
+  accent-color: var(--naro-amber);
+}
+
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--naro-scroll-thumb) var(--naro-scroll-track);
+  }
+
+  @supports not (scrollbar-color: auto) {
+    * {
+      scrollbar-width: auto;
+    }
+
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background: var(--naro-scroll-thumb);
+      border-radius: 999px;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: var(--naro-scroll-track);
+    }
+  }
+
+  html,
+  body {
+    min-block-size: 100%;
+    background-color: var(--naro-bg);
+    color: var(--naro-text);
+  }
+
+  body {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.55;
+    font-family:
+      -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  #root {
+    min-block-size: 100dvh;
+  }
+}
+
+@layer components {
+  .naro-surface-card {
+    background-color: var(--naro-surface);
+    border: 1px solid var(--naro-border);
+    border-radius: 16px;
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.04),
+      0 12px 32px rgba(0, 0, 0, 0.42);
+  }
+
+  .naro-glass-panel {
+    background-color: var(--naro-surface-glass);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border: 1px solid var(--naro-border);
+  }
+
+  .naro-ambient-aura {
+    background: radial-gradient(640px circle at 18% 0%, rgba(245, 158, 11, 0.09), transparent 58%);
+  }
+}

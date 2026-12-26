@@ -1,0 +1,95 @@
+@layer theme, base, antd, components, utilities;
+@import "tailwindcss";
+
+:root,
+html[data-theme="light"] {
+  color-scheme: light;
+  --sa-bg: #f6f7f9;
+  --sa-surface: #ffffff;
+  --sa-surface-2: #f1f3f6;
+  --sa-sidebar: #fbfcfd;
+  --sa-border: rgba(15, 23, 42, 0.08);
+  --sa-border-strong: rgba(15, 23, 42, 0.16);
+  --sa-text: #0f172a;
+  --sa-text-secondary: #334155;
+  --sa-text-muted: #64748b;
+  --sa-primary: #111827;
+  --sa-accent: #d97706;
+  --sa-accent-soft: rgba(217, 119, 6, 0.1);
+  --sa-scroll-thumb: rgba(15, 23, 42, 0.24);
+  --sa-scroll-track: transparent;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --sa-bg: #09090b;
+  --sa-surface: #121216;
+  --sa-surface-2: #18181e;
+  --sa-sidebar: #0d0d11;
+  --sa-border: rgba(255, 255, 255, 0.08);
+  --sa-border-strong: rgba(255, 255, 255, 0.16);
+  --sa-text: #f4f4f5;
+  --sa-text-secondary: #d4d4d8;
+  --sa-text-muted: #8a8a96;
+  --sa-primary: #f59e0b;
+  --sa-accent: #fbbf24;
+  --sa-accent-soft: rgba(245, 158, 11, 0.14);
+  --sa-scroll-thumb: rgba(255, 255, 255, 0.24);
+  --sa-scroll-track: transparent;
+}
+
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--sa-scroll-thumb) var(--sa-scroll-track);
+  }
+
+  @supports not (scrollbar-color: auto) {
+    * {
+      scrollbar-width: auto;
+    }
+
+    *::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+
+    *::-webkit-scrollbar-thumb {
+      background: var(--sa-scroll-thumb);
+      border-radius: 999px;
+    }
+
+    *::-webkit-scrollbar-track {
+      background: var(--sa-scroll-track);
+    }
+  }
+
+  html,
+  body {
+    height: 100%;
+    background-color: var(--sa-bg);
+    color: var(--sa-text);
+  }
+
+  body {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.5;
+    font-family:
+      -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+
+  #root {
+    min-block-size: 100dvh;
+  }
+}
+
+@layer components {
+  .sa-card {
+    background-color: var(--sa-surface);
+    border: 1px solid var(--sa-border);
+    border-radius: 12px;
+  }
+}

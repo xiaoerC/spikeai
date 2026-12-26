@@ -1,78 +1,56 @@
-# OS Files
-.DS_Store
-Thumbs.db
-desktop.ini
+# ==============================================================================
+# SpikeAI (叙梦 Naro) v2 Git 忽略规则
+# ==============================================================================
 
-# Environment Variables
+# 环境变量与密钥（仅保留模板）
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
+*.pem
+*.key
 
-# Python / uv / Backend
+# 运行时日志与本地缓存产物
+runtime/
+logs/
+*.log
+uploads/
+tmp/
+.tmp/
+
+# Python / uv / pytest / mypy / ruff
 __pycache__/
 *.py[cod]
 *$py.class
-*.so
-.Python
-backend/.venv/
 .venv/
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-share/python-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
+venv/
 .pytest_cache/
-.coverage
-htmlcov/
 .mypy_cache/
 .ruff_cache/
+htmlcov/
+.coverage
+coverage.xml
+*.egg-info/
+dist/
+build/
 
-# Node / pnpm / Frontend
+# Node / pnpm / Vite / Playwright / Vitest
 node_modules/
-frontend/node_modules/
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-frontend/dist/
-dist-ssr/
-*.local
-
-# Database & Storage
-postgres_data/
-redis_data/
-uploads/
-*.sqlite3
-
-# IDE & Editors
-.vscode/
-!.vscode/settings.json
-!.vscode/tasks.json
-!.vscode/launch.json
-!.vscode/extensions.json
-.idea/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-# Build Info & Temp
+.pnpm-store/
 *.tsbuildinfo
-last_steps.json
+coverage/
+playwright-report/
+test-results/
+blob-report/
+stats.html
+.eslintrc-auto-import.json
 
-# CodeGraph Index
+# IDE / 操作系统 / 知识图谱
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*.bak
+*.orig
 .codegraph/
-

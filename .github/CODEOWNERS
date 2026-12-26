@@ -1,0 +1,35 @@
+# SpikeAI (叙梦 Naro) v2 代码与文档责任人矩阵 (CODEOWNERS)
+# 接入组织后将下方占位团队替换为真实组织组名。
+
+# 全局默认责任人
+*                                         @spikeai-maintainers
+
+# 顶层协作规范、架构决策与安全红线
+/AGENTS.md                                @spikeai-architects
+/ARCHITECTURE.md                          @spikeai-architects
+/SECURITY.md                              @spikeai-security @spikeai-architects
+/docs/adr/                                @spikeai-architects
+
+# 数据库迁移、模型与数据字典
+/backend/migrations/                      @spikeai-backend @spikeai-dba
+/backend/src/app/models/                  @spikeai-backend @spikeai-dba
+/docs/architecture/data-dictionary.md     @spikeai-backend @spikeai-dba
+
+# 安全认证、密钥加密、钱包资金流与存储边界
+/backend/src/app/core/                    @spikeai-security @spikeai-backend
+/backend/src/app/services/                @spikeai-backend
+/security/                                @spikeai-security @spikeai-architects
+
+# 前后端共享 OpenAPI 契约
+/packages/api-types/                      @spikeai-backend @spikeai-frontend
+
+# C 端前端与运营管理后台
+/frontend/                                @spikeai-frontend
+/admin/                                   @spikeai-frontend
+
+# 容器编排、可观测性、质量门禁与 CI/CD
+/docker/                                  @spikeai-sre @spikeai-architects
+/deploy/                                  @spikeai-sre
+/scripts/                                 @spikeai-architects
+/.github/                                 @spikeai-architects @spikeai-sre
+/.pre-commit-config.yaml                  @spikeai-architects

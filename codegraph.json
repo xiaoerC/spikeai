@@ -1,0 +1,16 @@
+{
+  "include": [
+    "backend/src",
+    "frontend/src",
+    "admin/src",
+    "packages/api-types/src",
+    "scripts"
+  ],
+  "exclude": [
+    "**/node_modules/**",
+    "**/.venv/**",
+    "**/dist/**",
+    "**/__pycache__/**",
+    "packages/api-types/src/openapi.d.ts"
+  ]
+}

@@ -1,9 +1,7 @@
-"""SpikeAI 后端应用主模块。
+"""SpikeAI (叙梦 Naro) v2 后端应用主包。"""
 
-Usage:
-    from app.config import get_settings
-    settings = get_settings()
-    print(settings.app_name)
-"""
+from __future__ import annotations
 
-__version__ = "0.1.0"
+__version__ = "2.0.0"
+
+__all__ = ["__version__"]

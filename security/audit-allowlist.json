@@ -1,0 +1,5 @@
+{
+  "schema_version": 1,
+  "description": "SpikeAI 供应链依赖漏洞受控时效豁免清单（每条须附 cve_id、package、reason、expires_on，过期自动阻断 CI）",
+  "entries": []
+}

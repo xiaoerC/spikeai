@@ -1,0 +1,101 @@
+# SpikeAI v2 提交钩子：秒级快检在 pre-commit，全量门禁在 pre-push。
+# 安装：pipx install pre-commit && pre-commit install && pre-commit install --hook-type pre-push
+# 全量自检：pre-commit run --all-files
+default_install_hook_types: [pre-commit, pre-push]
+default_stages: [pre-commit]
+fail_fast: false
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: 2c9f875913ee60ca25ce70243dc24d5b6415598c # v4.6.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: \.(md|markdown)$
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-merge-conflict
+      - id: check-case-conflict
+      - id: detect-private-key
+      - id: check-added-large-files
+        args: ['--maxkb=2048']
+      - id: mixed-line-ending
+        args: ['--fix=no']
+
+  - repo: local
+    hooks:
+      # ---------- pre-commit：秒级反馈 ----------
+      - id: python-ruff
+        name: backend & scripts · ruff 自动修复
+        entry: uv run --project backend ruff check --config backend/pyproject.toml --fix
+        language: system
+        files: ^((backend|scripts)/.*\.py|dev\.py)$
+        pass_filenames: true
+
+      - id: frontend-biome
+        name: frontend · Biome 静态质量与格式守卫
+        entry: pnpm --filter @spikeai/frontend run check:biome
+        language: system
+        files: ^frontend/src/.*\.(tsx|ts|js|json|css)$
+        pass_filenames: false
+
+      - id: frontend-lint-ui
+        name: frontend · UI 规范静态守卫
+        entry: pnpm --filter @spikeai/frontend run lint:ui
+        language: system
+        files: ^frontend/src/.*\.(tsx|ts)$
+        pass_filenames: false
+
+      - id: admin-biome
+        name: admin · Biome 静态质量与格式守卫
+        entry: pnpm --filter @spikeai/admin run check:biome
+        language: system
+        files: ^admin/src/.*\.(tsx|ts|js|json|css)$
+        pass_filenames: false
+
+      - id: admin-lint-ui
+        name: admin · UI 规范静态守卫
+        entry: pnpm --filter @spikeai/admin run lint:ui
+        language: system
+        files: ^admin/src/.*\.(tsx|ts)$
+        pass_filenames: false
+
+      - id: repo-hygiene
+        name: repo · 全仓卫生检查（孤儿 / 文档 / 根目录 / DDL / any / 注释 / README）
+        entry: uv run --project backend python scripts/gates.py hygiene
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      - id: repo-security
+        name: repo · 静态安全扫描（密钥 / 危险执行 / shell=True / TLS / 未净化 HTML）
+        entry: uv run --project backend python scripts/security_scan.py --strict
+        language: system
+        pass_filenames: false
+        always_run: true
+
+      # ---------- pre-push：与 CI 对齐 ----------
+      - id: gates-static
+        name: gates · 全仓静态检查（ruff + mypy + typecheck + biome + lint:ui + openapi + security）
+        entry: uv run --project backend python scripts/gates.py static
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      - id: gates-test
+        name: gates · 全仓单元测试（backend + scripts + frontend + admin）
+        entry: uv run --project backend python scripts/gates.py test
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
+
+      - id: gates-build
+        name: gates · 前端与管理后台生产构建
+        entry: uv run --project backend python scripts/gates.py build
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]

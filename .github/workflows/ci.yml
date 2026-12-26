@@ -1,0 +1,318 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  APP_ENV: test
+  DEBUG: 'false'
+  LOG_LEVEL: INFO
+  POSTGRES_HOST: 127.0.0.1
+  POSTGRES_PORT: 5432
+  POSTGRES_DB: spikeai_v2
+  POSTGRES_MIGRATION_USER: spikeai_migrator
+  POSTGRES_MIGRATION_PASSWORD: ci_pg_migrator_password
+  POSTGRES_APP_USER: spikeai_app
+  POSTGRES_APP_PASSWORD: ci_pg_app_password
+  MIGRATION_DATABASE_URL: postgresql+asyncpg://spikeai_migrator:ci_pg_migrator_password@127.0.0.1:5432/spikeai_v2
+  DATABASE_URL: postgresql+asyncpg://spikeai_app:ci_pg_app_password@127.0.0.1:5432/spikeai_v2
+  REDIS_HOST: 127.0.0.1
+  REDIS_PORT: 6379
+  REDIS_PASSWORD: ci_redis_password
+  REDIS_URL: redis://:ci_redis_password@127.0.0.1:6379/0
+  STORAGE_BACKEND: local
+  MINIO_ENDPOINT: 127.0.0.1:9000
+  MINIO_ACCESS_KEY: ci_minio_access
+  MINIO_SECRET_KEY: ci_minio_secret
+  MINIO_BUCKET_NAME: spikeai-assets
+  MINIO_SECURE: 'false'
+  JWT_CLIENT_SECRET: ci_only_client_jwt_secret_key_at_least_32_chars
+  JWT_ADMIN_SECRET: ci_only_admin_jwt_secret_key_at_least_32_chars
+  SPIKEAI_FERNET_KEYS: MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA=
+  CORS_ORIGINS: http://127.0.0.1:5173,http://127.0.0.1:3000
+
+jobs:
+  backend:
+    name: Backend · ruff / mypy / alembic / pytest
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: spikeai_migrator
+          POSTGRES_PASSWORD: ci_pg_migrator_password
+          POSTGRES_DB: spikeai_v2
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U spikeai_migrator -d spikeai_v2"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+      redis:
+        image: redis:7-alpine
+        ports: ['6379:6379']
+        options: >-
+          --health-cmd "redis-cli -a ci_redis_password ping"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+        env:
+          REDISCLI_AUTH: ci_redis_password
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: 安装 uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: 安装 Python 3.12
+        run: uv python install 3.12
+
+      - name: 同步后端依赖
+        working-directory: backend
+        run: uv sync --frozen
+
+      - name: 后端静态检查（ruff + mypy）
+        run: uv run --project backend python scripts/gates.py static --only backend
+
+      - name: 治理脚本静态检查（scripts ruff + mypy）
+        run: uv run --project backend python scripts/gates.py static --only scripts
+
+      - name: 初始化 PG 运行时最小权限角色与扩展
+        run: |
+          if ! command -v psql >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends postgresql-client
+          fi
+          export PGHOST=127.0.0.1
+          export PGPORT="${POSTGRES_PORT}"
+          export PGPASSWORD="${POSTGRES_MIGRATION_PASSWORD}"
+          export POSTGRES_USER="${POSTGRES_MIGRATION_USER}"
+          bash docker/postgres-init/01-create-app-role.sh
+
+      - name: 校验 Alembic 迁移升级、回滚与模型一致性
+        working-directory: backend
+        run: |
+          if [ -f alembic.ini ]; then
+            uv run alembic upgrade head
+            if [ -n "$(find migrations/versions -maxdepth 1 -name '*.py' 2>/dev/null)" ]; then
+              uv run alembic downgrade -1
+              uv run alembic upgrade head
+            fi
+            uv run alembic check
+          fi
+          if [ -f scripts/seed_init.py ]; then
+            uv run python scripts/seed_init.py
+          fi
+
+      - name: 后端单元测试（pytest）
+        run: uv run --project backend python scripts/gates.py test --only backend
+
+      - name: 治理脚本自测（scripts/tests）
+        run: uv run --project backend python scripts/gates.py test --only scripts
+
+  frontend:
+    name: Frontend · typecheck / biome / lint:ui / vitest / build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - name: 安装 Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 安装工作区依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: C 端前端静态检查（typecheck + biome + lint:ui）
+        run: python3 scripts/gates.py static --only frontend
+
+      - name: C 端前端单元测试（vitest）
+        run: python3 scripts/gates.py test --only frontend
+
+      - name: C 端前端生产构建
+        run: python3 scripts/gates.py build --only frontend
+
+  admin:
+    name: Admin · typecheck / biome / lint:ui / vitest / build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - name: 安装 Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 安装工作区依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: 管理后台静态检查（typecheck + biome + lint:ui）
+        run: python3 scripts/gates.py static --only admin
+
+      - name: 管理后台单元测试（vitest）
+        run: python3 scripts/gates.py test --only admin
+
+      - name: 管理后台生产构建
+        run: python3 scripts/gates.py build --only admin
+
+  contract:
+    name: Contract · OpenAPI → TypeScript 漂移校验
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: 安装 uv
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5
+        with:
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+
+      - name: 安装 Python 3.12
+        run: uv python install 3.12
+
+      - name: 同步后端依赖
+        working-directory: backend
+        run: uv sync --frozen
+
+      - name: 安装 pnpm
+        uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - name: 安装 Node.js 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: 安装工作区依赖
+        run: pnpm install --frozen-lockfile
+
+      - name: 校验 OpenAPI TypeScript 契约零漂移
+        run: uv run --project backend python scripts/export_openapi.py --check
+
+  hygiene:
+    name: Repo · 全仓卫生 / 目录 README / 文档治理
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: 全仓卫生检查
+        run: python scripts/hygiene_check.py all
+
+      - name: 目录契约 README 同步校验
+        run: |
+          python scripts/readme_sync_check.py
+          if git rev-parse --verify origin/main >/dev/null 2>&1; then
+            python scripts/readme_sync_check.py --diff --base-ref origin/main
+          fi
+
+      - name: 核心文档防漂移校验（D1–D6）
+        run: python scripts/doc_governance_check.py
+
+  security:
+    name: Security · 静态扫描 / 供应链豁免 / 容器非 root 基线
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+
+      - name: 静态安全扫描（strict 模式）
+        run: python scripts/security_scan.py --strict
+
+      - name: 供应链豁免清单有效期校验
+        run: python scripts/supply_chain_audit.py --check-allowlist-only
+
+      - name: Dockerfile 非 root、锁依赖与入口脚本基线校验
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import sys
+
+          errors = []
+          expected = {"Dockerfile.backend", "Dockerfile.frontend", "Dockerfile.admin"}
+          dockerfiles = sorted(Path("docker").glob("Dockerfile.*"))
+          found_names = {df.name for df in dockerfiles}
+          missing = sorted(expected - found_names)
+          if missing:
+              errors.append(f"缺少生产 Dockerfile: {', '.join(missing)}")
+
+          for df in dockerfiles:
+              lines = [
+                  ln.strip()
+                  for ln in df.read_text(encoding="utf-8").splitlines()
+                  if ln.strip() and not ln.strip().startswith("#")
+              ]
+              user_lines = [ln for ln in lines if ln.upper().startswith("USER ")]
+              if not user_lines:
+                  errors.append(f"{df}: 缺少非 root USER 指令")
+              else:
+                  last_user = user_lines[-1].split()[1].split(":")[0].lower()
+                  if last_user in {"root", "0"}:
+                      errors.append(f"{df}: 最终 USER 指令仍为 root ({user_lines[-1]})")
+              if df.name == "Dockerfile.backend":
+                  if not any("--frozen" in ln for ln in lines):
+                      errors.append(f"{df}: 未使用 uv sync --frozen 锁依赖")
+              else:
+                  if not any("--frozen-lockfile" in ln for ln in lines):
+                      errors.append(f"{df}: 未使用 pnpm install --frozen-lockfile 锁依赖")
+
+          ep_path = Path("docker/entrypoint-backend.sh")
+          if not ep_path.is_file():
+              errors.append("缺少 docker/entrypoint-backend.sh")
+          else:
+              ep_lines = [
+                  ln.strip()
+                  for ln in ep_path.read_text(encoding="utf-8").splitlines()
+                  if ln.strip() and not ln.strip().startswith("#")
+              ]
+              if not any('exec "$@"' in ln for ln in ep_lines):
+                  errors.append('docker/entrypoint-backend.sh: 缺少非注释 exec "$@" 透传')
+
+          if errors:
+              print("\n".join(errors))
+              sys.exit(1)
+          print(f"[OK] 全部 {len(dockerfiles)} 个生产 Dockerfile 与入口脚本安全基线通过")
+          PY
