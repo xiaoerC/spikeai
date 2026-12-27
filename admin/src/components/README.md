@@ -6,6 +6,7 @@
 
 ## 接口契约
 
+- `[auth/](auth/README.md)`: 动态 RBAC fail-closed 路由与按钮级权限守卫（`PermissionGuard`）。
 - `[feedback/](feedback/README.md)`: React 运行时错误边界、路由降级与懒加载占位组件。
 - `[layout/](layout/README.md)`: Ant Design Pro 风格运营管理台主壳层（`AdminShell`）。
 

@@ -2,20 +2,20 @@
 
 ## 概述
 
-SpikeAI 运营管理后台 Ant Design Pro 风格外壳组件目录。
+SpikeAI 运营管理后台动态 RBAC 主壳层组件目录。
 
 ## 接口契约
 
-- `[AdminShell.tsx:AdminShell]`: 左侧可折叠运营导航栏、顶部工具栏（侧栏切换、明暗主题切换与页面标题）及自适应内容区主壳层。
+- `[AdminShell.tsx:AdminShell]`: 校验后台独立登录态、按服务端权限码动态裁剪 9 大运营菜单的左侧可折叠导航栏、顶部工具栏（部门标记、明暗主题切换、管理员自主改密与安全登出）及流体工作区容器。
 
 ## 核心不变量
 
 - 全量导航与操作按钮均采用 Ant Design `<Button>`，禁止裸写 `<button>` 或静态内联 `style={{`。
-- 导航项聚焦 SpikeAI 核心运营治理域（系统总览、角色卡审核、用户与钱包、模型网关、审计日志）。
+- 未登录状态自动重定向至 `/login` 并携带回跳地址；左侧菜单严格 fail-closed 过滤，仅呈现当前管理员已获授权的运营治理域。
 
 ## 副作用
 
-- 读写 `[../../stores/uiStore.ts:useUiStore]` 状态并触发 React Router 导航。
+- 读写 `[../../stores/adminAuthStore.ts:useAdminAuthStore]` 与 `[../../stores/uiStore.ts:useUiStore]` 状态，触发 React Router 导航与登出接口吊销。
 
 ## 验证方式
 

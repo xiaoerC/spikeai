@@ -45,15 +45,18 @@ docker compose --env-file .env -f docker/docker-compose.yml ps
 * `POSTGRES_MIGRATION_PASSWORD` 与 `POSTGRES_APP_PASSWORD`：独立强口令，且**生产运行时业务容器仅注入 `DATABASE_URL`（应用账号），不注入 `MIGRATION_DATABASE_URL`**；
 * `CORS_ORIGINS`：精确锁定实际前端与后台域名，严禁配置 `*`。
 
-### 2. 单轨 Alembic 迁移升级（Phase 1+ 迁移落盘后）
+### 2. 单轨 Alembic 迁移升级与幂等种子初始化
 ```bash
 # 1. 升级前强制执行逻辑快照备份
 docker exec spikeai-postgres pg_dump -U "$POSTGRES_MIGRATION_USER" -Fc "$POSTGRES_DB" \
   > "runtime/backups/pg_${POSTGRES_DB}_$(date +%Y%m%d_%H%M%S).dump"
 
-# 2. 仅在临时一次性任务容器中使用迁移账号执行升级（严禁应用运行期 DDL）
+# 2. 仅在临时一次性任务容器中使用迁移账号执行单轨迁移（0001–0002，严禁应用运行期 DDL）
 uv run --project backend alembic upgrade head
 uv run --project backend alembic current
+
+# 3. 首次上线幂等初始化内置 RBAC 权限树与超级管理员（生产环境必须配置 SEED_SUPERADMIN_PASSWORD）
+uv run --project backend python backend/scripts/seed_init.py
 ```
 
 ### 3. 核验双账号审计与账本不可篡改防线
@@ -84,12 +87,10 @@ UPDATE audit_logs SET action = 'tampered' WHERE 1 = 0;
    ```
 2. **配置双密钥（新密钥在前、旧密钥在后）**：
    将部署环境中的 `SPIKEAI_FERNET_KEYS` 更新为 `<NEW_KEY>,<OLD_KEY>`，滚动重启后端服务（此时新写入自动用 `<NEW_KEY>` 加密，旧记录仍可由 `<OLD_KEY>` 无缝解密）。
-3. **干跑预检**：
-   执行密钥轮换脚本 `--dry-run` 模式，核验全库加密渠道记录均可正常解密且不打印任何明文。
-4. **单事务原子重加密**：
-   执行密钥轮换脚本 `--apply` 模式，在单个数据库事务内对全部渠道密文调用 `MultiFernet.rotate()` 更新为 `<NEW_KEY>` 密文，任一异常整批回滚。
-5. **下线旧密钥**：
-   确认重加密成功后，将 `SPIKEAI_FERNET_KEYS` 收敛为仅保留 `<NEW_KEY>` 并再次滚动重启后端，随后执行一次只读探活复验全部启用渠道可用。
+3. **核验与单事务在线轮换**：
+   在管理后台「模型渠道治理」页触发「一键轮换全部密钥」（或调用 `POST /api/v1/admin/llm/providers/rotate-keys`，需 `admin:llm:write` 权限），后端在单个数据库事务内对全部加密渠道调用 `MultiFernet.rotate()` 更新为 `<NEW_KEY>` 密文，任一异常整批回滚且严禁打印明文。
+4. **下线旧密钥与只读探活**：
+   确认接口返回全量渠道重加密成功后，将 `SPIKEAI_FERNET_KEYS` 收敛为仅保留 `<NEW_KEY>` 并再次滚动重启后端，随后通过管理后台「探活」（`POST /api/v1/admin/llm/providers/{provider_id}/probe`）复验全部启用渠道可用。
 
 ---
 

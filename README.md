@@ -2,7 +2,7 @@
 
 > 沉浸式 AI 角色互动、分支剧情推演与创作者社区全栈系统 —— 基于前后台同构 **React 19**、**FastAPI 异步控制面**、**三段短事务 SSE**、**单轨世界书 `pgvector` 混合召回**与 **CSO 资金行锁账本** 构建。
 
-当前项目已完成 **v2 工程治理、安全与全部后端核心领域引擎（Phase 0–2，数据库单轨迁移 `0001–0002`，共 29 张核心表）**：后端全量强类型 REST / 三段短事务 SSE 路由与 `@spikeai/api-types` 契约已就绪，前端与运营后台将在 Phase 3–5 依次完成真联调（零假 Mock 页面），详见 [docs/STATUS.md](docs/STATUS.md)。
+当前项目已完成 **v2 全栈重构升级（Phase 0–5，数据库单轨迁移 `0001–0002`，共 29 张核心表与 99 条 OpenAPI 端点）**：异步后端核心引擎、C 端 React 19 社区与沉浸式对话工作台、以及 Admin React 19 + Ant Design 5 动态 RBAC 9 大运营治理模块均已实现真联调（零假 Mock 页面），详见 [docs/STATUS.md](docs/STATUS.md)。
 
 ---
 

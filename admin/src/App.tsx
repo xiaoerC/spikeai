@@ -7,16 +7,24 @@ import { RouterProvider } from 'react-router'
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary'
 import { router } from '@/router'
 import { appQueryClient } from '@/services/queryClient'
+import { bindAdminAuthHttpInterceptors, useAdminAuthStore } from '@/stores/adminAuthStore'
 import { useUiStore } from '@/stores/uiStore'
 
-/** SpikeAI 管理后台根组件，装配 Tailwind CSS v4 layer 兼容的 Ant Design 5 主题与查询上下文。 */
+bindAdminAuthHttpInterceptors()
+
+/** SpikeAI 管理后台根组件，装配 Tailwind CSS v4 layer 兼容的 Ant Design 5 主题、动态认证恢复与查询上下文。 */
 export default function App() {
   const themeMode = useUiStore((state) => state.themeMode)
+  const bootstrapSession = useAdminAuthStore((state) => state.bootstrapSession)
   const isDark = themeMode === 'dark'
 
   useEffect(() => {
     document.documentElement.dataset.theme = themeMode
   }, [themeMode])
+
+  useEffect(() => {
+    void bootstrapSession()
+  }, [bootstrapSession])
 
   return (
     <StyleProvider layer>

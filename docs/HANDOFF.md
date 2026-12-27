@@ -36,13 +36,16 @@ uv sync --project backend
 pnpm install
 ```
 
-### 步骤 3：数据库迁移（Phase 1+ 迁移落盘后执行）
+### 步骤 3：数据库迁移与幂等种子初始化
 ```bash
-# 注意：使用 MIGRATION_DATABASE_URL (POSTGRES_MIGRATION_USER) 执行迁移
+# 1. 使用 MIGRATION_DATABASE_URL (POSTGRES_MIGRATION_USER) 执行单轨迁移 (0001–0002，共 29 张核心表)
 uv run --project backend alembic upgrade head
 uv run --project backend alembic current
+
+# 2. 幂等初始化总控中心根部门、权限树、内置角色与 superadmin 超级管理员
+uv run --project backend python backend/scripts/seed_init.py
 ```
-当前 Phase 0 阶段迁移基线为 `0000`，尚未生成首版业务表迁移；严禁在业务代码内执行 `Base.metadata.create_all()`。
+严禁在业务代码内执行 `Base.metadata.create_all()` 或手工修改生产库表结构。开发环境首次运行 `seed_init.py` 且未设置 `SEED_SUPERADMIN_PASSWORD` 时，会在标准错误流打印一次随机强初始密码，请登录后立即修改。
 
 ### 步骤 4：启动三端服务并验证健康探针
 ```bash
@@ -93,6 +96,12 @@ uv run --project backend python scripts/gates.py hygiene
 
 # 6. 合入前全量卡点（与 CI 完全一致）
 uv run --project backend python scripts/gates.py all --agent
+
+# 7. 运行真 PostgreSQL 16 集成测试（需本机 PG 16 + pgvector 容器已就绪）
+SPIKEAI_RUN_PG_INTEGRATION=1 uv run --project backend pytest backend/tests/test_pg_phase1.py backend/tests/test_pg_phase2.py
+
+# 8. 运行 C 端 Playwright 真实浏览器回归测试（需先构建 frontend 并启动 preview）
+pnpm --dir frontend exec playwright test
 ```
 
 排查单一端时附加 `--only backend`、`--only frontend`、`--only admin` 或 `--only packages`。

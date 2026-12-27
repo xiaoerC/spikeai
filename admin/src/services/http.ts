@@ -3,11 +3,13 @@ import type { ApiResponseEnvelope, ApiSchema } from '@/types/api'
 
 const CSRF_HEADER_NAME = 'X-SpikeAI-Requested-With'
 const CSRF_HEADER_VALUE = 'fetch'
+const ADMIN_REFRESH_SUFFIX = '/admin/auth/refresh'
 
 const STATUS_FALLBACK_MESSAGES: Record<number, string> = {
   401: '管理员会话已失效，请重新登录',
   403: '当前管理员角色无权执行此操作',
   404: '请求的后台资源不存在',
+  409: '资源状态冲突或幂等键已存在',
   422: '请求参数校验未通过',
   429: '管理接口请求过于频繁，请稍后再试',
   502: '后端网关服务异常，请稍后重试',
@@ -29,8 +31,14 @@ export class ApiBusinessError extends Error {
   }
 }
 
+interface RetryableAdminRequestConfig extends InternalAxiosRequestConfig {
+  _retriedAfterRefresh?: boolean
+}
+
 let inMemoryAccessToken: string | null = null
 let unauthorizedHandler: (() => void) | null = null
+let tokenRefreshHandler: (() => Promise<string | null>) | null = null
+let inflightRefreshPromise: Promise<string | null> | null = null
 
 /** 读取当前内存态管理员 Bearer 令牌。 */
 export function getAccessToken(): string | null {
@@ -52,6 +60,16 @@ export function setUnauthorizedHandler(handler: () => void): void {
   unauthorizedHandler = handler
 }
 
+/** 注册管理台 401 单飞刷新回调。 */
+export function setTokenRefreshHandler(handler: (() => Promise<string | null>) | null): void {
+  tokenRefreshHandler = handler
+}
+
+/** 构造携带 `Idempotency-Key` 请求头。 */
+export function withIdempotencyHeader(idempotencyKey: string): Record<string, string> {
+  return { 'Idempotency-Key': idempotencyKey }
+}
+
 function isApiResponseEnvelope(payload: unknown): payload is ApiResponseEnvelope<unknown> {
   if (typeof payload !== 'object' || payload === null) {
     return false
@@ -60,12 +78,7 @@ function isApiResponseEnvelope(payload: unknown): payload is ApiResponseEnvelope
   return typeof candidate.code === 'number' && typeof candidate.message === 'string' && 'data' in candidate
 }
 
-/**
- * 提取用户可读的错误提示文案。
- *
- * @example
- * message.error(extractErrorMessage(error, '拉取探针失败'))
- */
+/** 提取用户可读的错误提示文案。 */
 export function extractErrorMessage(error: unknown, fallback = '请求失败，请稍后重试'): string {
   if (error instanceof ApiBusinessError) {
     return error.message || fallback
@@ -96,7 +109,7 @@ export function extractErrorMessage(error: unknown, fallback = '请求失败，�
   return fallback
 }
 
-/** 管理后台统一 Axios 实例（自动解包 `ApiResponseEnvelope` 并拦截非零错误码）。 */
+/** 管理后台统一 Axios 实例（自动注入 Admin Bearer、解包 `ApiResponseEnvelope` 并支持 401 单飞刷新）。 */
 export const http = axios.create({
   baseURL: '/api/v1',
   timeout: 30_000,
@@ -116,6 +129,16 @@ http.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   }
   return config
 })
+
+async function runSingleFlightRefresh(): Promise<string | null> {
+  if (!tokenRefreshHandler) return null
+  if (!inflightRefreshPromise) {
+    inflightRefreshPromise = tokenRefreshHandler().finally(() => {
+      inflightRefreshPromise = null
+    })
+  }
+  return inflightRefreshPromise
+}
 
 http.interceptors.response.use(
   (response: AxiosResponse) => {
@@ -138,8 +161,21 @@ http.interceptors.response.use(
     }
     return response
   },
-  (error: AxiosError) => {
-    if (error.response?.status === 401) {
+  async (error: AxiosError) => {
+    const originalConfig = error.config as RetryableAdminRequestConfig | undefined
+    const isUnauthorized = error.response?.status === 401
+    const isRefreshReq = Boolean(originalConfig?.url?.includes(ADMIN_REFRESH_SUFFIX))
+
+    if (isUnauthorized && originalConfig && !originalConfig._retriedAfterRefresh && !isRefreshReq) {
+      originalConfig._retriedAfterRefresh = true
+      const nextToken = await runSingleFlightRefresh()
+      if (nextToken) {
+        originalConfig.headers.Authorization = `Bearer ${nextToken}`
+        return http.request(originalConfig)
+      }
+    }
+
+    if (isUnauthorized) {
       clearAccessToken()
       unauthorizedHandler?.()
     }

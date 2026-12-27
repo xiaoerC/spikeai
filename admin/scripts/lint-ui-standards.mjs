@@ -72,7 +72,8 @@ console.log('===========================================================')
 let hasErrors = false
 
 const rawButtonTagRegex = /<button\b[^>]*>/gs
-const nativeDialogRegex = /\b(?:window\.)?(?:alert|confirm|prompt)\s*\(/
+const nativeDialogRegex = /(?:(?:\b(?:window|globalThis)\.)|(?<![.\w$]))(?:alert|confirm|prompt)\s*\(/
+const staticAntdModalRegex = /\bModal\.(?:confirm|info|success|warning|error)\s*\(/
 
 for (const filePath of filesToCheck) {
   const relPath = path.relative(rootDir, filePath).replace(/\\/g, '/')
@@ -102,6 +103,12 @@ for (const filePath of filesToCheck) {
     if (nativeDialogRegex.test(line)) {
       console.error(`  ❌ [第 ${idx + 1} 行 违规原生弹窗]: ${trimmed}`)
       console.error('     👉 铁律要求：禁止调用 window.alert / confirm / prompt，请改用 Ant Design App.useApp()')
+      fileErrorCount++
+      hasErrors = true
+    }
+    if (staticAntdModalRegex.test(line)) {
+      console.error(`  ❌ [第 ${idx + 1} 行 违规静态 Modal 调用]: ${trimmed}`)
+      console.error('     👉 铁律要求：禁止调用静态 Modal.confirm/info/warning/error，请改用 App.useApp() 的 modal 实例')
       fileErrorCount++
       hasErrors = true
     }

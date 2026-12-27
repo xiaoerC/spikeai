@@ -7,6 +7,10 @@
 ## [Unreleased]
 
 ### Added
+- **Phase 5 · 运营后台 React 19 + Ant Design 5 全 9 大核心模块与生产收官 (`admin/`)**：
+  - 落地 Admin 独立会话鉴权底座（`adminAuthStore` 独立存储键 `spikeai_admin_session_v2`、401 单飞刷新、`AdminLoginPage` 与 `AdminChangePasswordModal`）、全量消费 `@spikeai/api-types` 的 38 端点强类型服务层及 fail-closed 动态 RBAC 主壳层 `AdminShell` 与页面/按钮双级 `<PermissionGuard>`。
+  - 落地 9 大真联调业务模块：实时 SQL 聚合运营大盘与近 7 日趋势、组织部门树/动态角色权限树/只读权限目录/管理员维护、C 端用户档案与踢下线治理、角色卡纯文本安全审阅与上下架审核（零 `dangerouslySetInnerHTML`）、分支感知只读对话审计、不可变资金账本与强幂等人工调账/单次防重放反向冲正、多协议加密 LLM 渠道治理（API Key 只写不回显 + `MultiFernet` 在线密钥轮换 + 安全探活 + 规范化模型目录 + 真实对话沙箱）、系统酒馆预设/0.2s 防 ReDoS 正则沙箱/全站世界书风控，以及严格只读不可篡改安全审计日志检索台。
+  - 清理旧占位视图 `admin/src/views/`，修正 `lint-ui-standards.mjs` 精确拦截原生弹窗与静态 `Modal.*` 同时允许 `App.useApp()` 实例；补充 18 项 Admin Vitest 单测并通过双端真实 Chromium Playwright 冒烟及全量生产构建与权威门禁验收。
 - **Phase 4 · C 端极致沉浸对话工作台与全生态真联调 (`frontend/`)**：
   - 落地基于 `fetch` + `ReadableStream` + `eventsource-parser` + `AbortController` 的 6 事件结构化 SSE 客户端、RAF 60fps 节流高频瞬态 `chatRuntimeStore`（与 TanStack Query 历史缓存物理隔离，卸载与切换自动中止调用 `/stop`）及基于 `idb-keyval` 的增量 IndexedDB 快照缓存。
   - 落地 `<SandboxFrame />`（`<iframe sandbox="allow-scripts">` 禁 `allow-same-origin` + `default-src 'none'` 严格 CSP + `event.source` 与实例令牌双向校验高度同步）与记忆化 `MessageBlockRegistry`（思考链折叠、上下文追踪徽标、代码块复制、自定义状态栏沙箱隔离）。
@@ -26,7 +30,6 @@
   - 落地后台 6 大运营与沙箱模块（真实 SQL 聚合大盘、C 端用户治理与踢下线、角色审核、分支感知只读对话审计、`MultiFernet` 渠道加密/轮换/探活/沙箱、系统酒馆与世界书风控），离线导出 `@spikeai/api-types` 全量 OpenAPI 3.1 契约（99 paths / 291 schemas）。
 - **Phase 1 · 后端安全基座、单轨迁移 `0001`、双端认证、动态 RBAC、CSO 账本与不可篡改审计**：
   - 落地首批 11 张核心表与 2 张多对多关联表及 `POSTGRES_APP_USER` 只追加防篡改权限回收，实现双端独立 `PyJWT` + Refresh 家族重放吊销、升序行锁 CSO 双币钱包与防重复冲正、防提权动态 RBAC 及脱敏审计日志。
-- 规划推进 Phase 3 C 端 React 19 四断点壳层与核心社区页面真联调，详见 [docs/designs/v2-master-plan.md](docs/designs/v2-master-plan.md)。
 
 ---
 
