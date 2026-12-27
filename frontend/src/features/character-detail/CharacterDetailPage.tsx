@@ -5,11 +5,15 @@ import {
   BookOpen,
   ChevronDown,
   ChevronUp,
+  Coins,
+  FileText,
+  Flame,
   MessageSquare,
   PencilLine,
   RefreshCw,
   ScrollText,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
   Tag,
 } from 'lucide-react'
@@ -19,17 +23,22 @@ import { toast } from 'sonner'
 import { Button } from '@/components/primitives/Button'
 import { Badge, EmptyState, Skeleton, SurfaceCard } from '@/components/primitives/Card'
 import { SafeHtml } from '@/components/primitives/SafeHtml'
+import { SandboxFrame } from '@/components/primitives/SandboxFrame'
 import { CharacterCommentSection } from '@/features/character-detail/CharacterCommentSection'
 import { CharacterHeroCard } from '@/features/character-detail/CharacterHeroCard'
+import { CharacterTipLeaderboard } from '@/features/character-detail/CharacterTipLeaderboard'
 import { fetchCharacterDetail } from '@/services/characterApi'
 import { createChatSession } from '@/services/chatSessionApi'
 import { ApiBusinessError, extractErrorMessage } from '@/services/http'
 import { queryKeys } from '@/services/queryKeys'
 import { useAuthStore } from '@/stores/authStore'
 import { cn } from '@/utils/cn'
+import { formatCompactNumber } from '@/utils/sanitize'
 
 const COLLAPSE_CHAR_THRESHOLD = 260
 const COLLAPSE_LINE_THRESHOLD = 5
+const INTERACTIVE_PROLOGUE_PATTERN = /<style\b|<script\b|\bdata-interactive\b/i
+const STATS_SKELETON_KEYS = ['hot', 'chars', 'worldbook', 'turns', 'tips'] as const
 
 interface GreetingOption {
   index: number
@@ -37,32 +46,18 @@ interface GreetingOption {
   content: string
 }
 
-interface CollapsibleDossierFieldProps {
-  title: string
-  content: string
-}
-
-function CollapsibleDossierField({ title, content }: CollapsibleDossierFieldProps) {
+function CollapsibleDossierField({ title, content }: { title: string; content: string }) {
   const [expanded, setExpanded] = useState(false)
   const isLong = content.length > COLLAPSE_CHAR_THRESHOLD || content.split('\n').length > COLLAPSE_LINE_THRESHOLD
-
+  const ToggleIcon = expanded ? ChevronUp : ChevronDown
   return (
     <div className="flex flex-col gap-2 rounded-xl border border-white/[0.07] bg-white/[0.02] p-4">
       <div className="flex items-center justify-between gap-2">
         <h3 className="m-0 text-xs font-semibold tracking-wide text-[var(--naro-amber-bright)]">{title}</h3>
         {isLong ? (
           <Button variant="subtle" size="sm" onClick={() => setExpanded((prev) => !prev)} className="h-7 px-2 text-xs">
-            {expanded ? (
-              <>
-                收起
-                <ChevronUp className="h-3.5 w-3.5" aria-hidden="true" />
-              </>
-            ) : (
-              <>
-                展开全文
-                <ChevronDown className="h-3.5 w-3.5" aria-hidden="true" />
-              </>
-            )}
+            {expanded ? '收起' : '展开全文'}
+            <ToggleIcon className="h-3.5 w-3.5" aria-hidden="true" />
           </Button>
         ) : null}
       </div>
@@ -81,66 +76,50 @@ function CollapsibleDossierField({ title, content }: CollapsibleDossierFieldProp
 function CharacterDetailSkeleton() {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-      <div className="flex flex-col gap-4 lg:col-span-4">
-        <SurfaceCard padded={false} className="overflow-hidden">
-          <Skeleton className="aspect-[3/4] w-full rounded-none" />
-          <div className="flex flex-col gap-3 p-4">
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-11 w-full" />
-            <div className="grid grid-cols-2 gap-2">
-              <Skeleton className="h-9 w-full" />
-              <Skeleton className="h-9 w-full" />
-            </div>
-            <Skeleton className="h-16 w-full" />
-          </div>
-        </SurfaceCard>
-      </div>
-
+      <SurfaceCard padded={false} className="overflow-hidden lg:col-span-4">
+        <Skeleton className="aspect-[3/4] w-full rounded-none" />
+        <div className="flex flex-col gap-3 p-4">
+          <Skeleton className="h-12 w-full" />
+          <Skeleton className="h-11 w-full" />
+          <Skeleton className="h-16 w-full" />
+        </div>
+      </SurfaceCard>
       <div className="flex flex-col gap-5 lg:col-span-8">
-        <SurfaceCard className="flex flex-col gap-3">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-24 w-full" />
+        <SurfaceCard className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+          {STATS_SKELETON_KEYS.map((key) => (
+            <Skeleton key={key} className="h-14 w-full" />
+          ))}
         </SurfaceCard>
-        <SurfaceCard className="flex flex-col gap-3">
-          <Skeleton className="h-5 w-44" />
-          <Skeleton className="h-32 w-full" />
-          <Skeleton className="h-10 w-44" />
-        </SurfaceCard>
-        <SurfaceCard className="flex flex-col gap-3">
-          <Skeleton className="h-5 w-40" />
-          <Skeleton className="h-28 w-full" />
-          <Skeleton className="h-28 w-full" />
-        </SurfaceCard>
+        {(['greeting', 'dossier'] as const).map((key) => (
+          <SurfaceCard key={key} className="flex flex-col gap-3">
+            <Skeleton className="h-5 w-44" />
+            <Skeleton className="h-28 w-full" />
+          </SurfaceCard>
+        ))}
       </div>
     </div>
   )
 }
 
 function isNotFoundError(error: unknown): boolean {
-  if (error instanceof ApiBusinessError) {
-    return error.status === 404 || error.code === 404
-  }
-  if (axios.isAxiosError(error)) {
-    return error.response?.status === 404
-  }
-  return false
+  if (error instanceof ApiBusinessError) return error.status === 404 || error.code === 404
+  return axios.isAxiosError(error) && error.response?.status === 404
 }
 
 /**
  * 角色详情与社区互动页面（`/characters/:characterId`）。
- * 桌面端采用 12-col 双栏布局（左侧粘性英雄海报卡 + 右侧安全序言、开场白切换、档案与评论区），移动端自适应单栏。
+ * 桌面端采用 12-col 双栏布局（左侧粘性英雄海报卡 + 右侧设定体量统计条、双轨序幕安全渲染、
+ * 开场白切换、折叠档案、真实打赏榜与社区评论区），移动端自适应单栏。
  */
 export function CharacterDetailPage() {
   const { characterId = '' } = useParams<{ characterId: string }>()
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
   const openAuthModal = useAuthStore((s) => s.openAuthModal)
-
   const [selectedGreetingIndex, setSelectedGreetingIndex] = useState(0)
 
   useEffect(() => {
-    if (!characterId) return
-    setSelectedGreetingIndex(0)
+    if (characterId) setSelectedGreetingIndex(0)
   }, [characterId])
 
   const detailQuery = useQuery({
@@ -148,28 +127,16 @@ export function CharacterDetailPage() {
     queryFn: ({ signal }) => fetchCharacterDetail(characterId, signal),
     enabled: Boolean(characterId),
   })
-
   const detail = detailQuery.data
 
   const greetings = useMemo<GreetingOption[]>(() => {
     if (!detail) return []
     const options: GreetingOption[] = []
     if (detail.first_message?.trim()) {
-      options.push({
-        index: 0,
-        label: '主开场白',
-        content: detail.first_message,
-      })
+      options.push({ index: 0, label: '主开场白', content: detail.first_message })
     }
-    const alternates = detail.alternate_greetings ?? []
-    alternates.forEach((text, idx) => {
-      if (text.trim()) {
-        options.push({
-          index: idx + 1,
-          label: `备用开场白 #${idx + 1}`,
-          content: text,
-        })
-      }
+    ;(detail.alternate_greetings ?? []).forEach((text, idx) => {
+      if (text.trim()) options.push({ index: idx + 1, label: `备用开场白 #${idx + 1}`, content: text })
     })
     return options
   }, [detail])
@@ -184,17 +151,12 @@ export function CharacterDetailPage() {
 
   const startChatMutation = useMutation({
     mutationFn: (greetingIndex: number) =>
-      createChatSession({
-        character_id: characterId,
-        greeting_index: greetingIndex,
-      }),
+      createChatSession({ character_id: characterId, greeting_index: greetingIndex }),
     onSuccess: (session) => {
       toast.success('已开启新的叙事会话')
       void navigate(`/chat/${session.id}`)
     },
-    onError: (err) => {
-      toast.error(extractErrorMessage(err, '创建对话会话失败，请稍后重试'))
-    },
+    onError: (err) => toast.error(extractErrorMessage(err, '创建对话会话失败，请稍后重试')),
   })
 
   const handleStartChat = (greetingIndex: number = selectedGreetingIndex) => {
@@ -209,21 +171,25 @@ export function CharacterDetailPage() {
   const isCreator = Boolean(user && detail && user.user_id === detail.creator_id)
   const dossierFields = useMemo(() => {
     if (!detail) return []
-    const fields: Array<{ id: string; title: string; content: string }> = []
-    if (detail.description?.trim()) {
-      fields.push({ id: 'description', title: '角色人设', content: detail.description })
-    }
-    if (detail.personality?.trim()) {
-      fields.push({ id: 'personality', title: '性格特质', content: detail.personality })
-    }
-    if (detail.scenario?.trim()) {
-      fields.push({ id: 'scenario', title: '世界观与场景', content: detail.scenario })
-    }
-    if (detail.creator_notes?.trim()) {
-      fields.push({ id: 'creator_notes', title: '创作者说明', content: detail.creator_notes })
-    }
-    return fields
+    return [
+      { id: 'description', title: '角色人设', content: detail.description },
+      { id: 'personality', title: '性格特质', content: detail.personality },
+      { id: 'scenario', title: '世界观与场景', content: detail.scenario },
+      { id: 'creator_notes', title: '创作者说明', content: detail.creator_notes },
+    ].filter((item): item is { id: string; title: string; content: string } => Boolean(item.content?.trim()))
   }, [detail])
+
+  const prologueHtml = detail?.prologue_html?.trim() ?? ''
+  const useInteractiveSandbox = INTERACTIVE_PROLOGUE_PATTERN.test(prologueHtml)
+  const volumeStats = detail
+    ? ([
+        ['热度', formatCompactNumber(detail.metrics.hot_score), Flame, false],
+        ['设定字数', `${formatCompactNumber(detail.setting_char_count ?? 0)} 字`, FileText, false],
+        ['世界书条目', `${detail.world_book_entry_count ?? 0} 条`, BookOpen, false],
+        ['累计对话轮次', `${formatCompactNumber(detail.metrics.message_count ?? 0)} 轮`, MessageSquare, false],
+        ['累计获赏', `${formatCompactNumber(detail.metrics.tip_total_coins ?? 0)} 币`, Coins, true],
+      ] as const)
+    : []
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-5">
@@ -232,7 +198,6 @@ export function CharacterDetailPage() {
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           返回广场
         </Button>
-
         {isCreator && detail ? (
           <Button variant="amber" size="sm" onClick={() => void navigate(`/studio/${detail.id}`)}>
             <PencilLine className="h-4 w-4" aria-hidden="true" />
@@ -288,16 +253,54 @@ export function CharacterDetailPage() {
           </aside>
 
           <div className="flex min-w-0 flex-col gap-5 lg:col-span-8">
-            {detail.prologue_html?.trim() ? (
+            <SurfaceCard className="p-4">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-5">
+                {volumeStats.map(([label, value, Icon, amber]) => (
+                  <div
+                    key={label}
+                    className="flex flex-col gap-1 rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5"
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--naro-text-muted)]">
+                      <Icon
+                        className={cn('h-3.5 w-3.5 shrink-0', amber && 'text-[var(--naro-amber-bright)]')}
+                        aria-hidden="true"
+                      />
+                      {label}
+                    </span>
+                    <span
+                      className={cn(
+                        'text-sm font-semibold tabular-nums',
+                        amber ? 'text-[var(--naro-amber-bright)]' : 'text-[var(--naro-text)]',
+                      )}
+                    >
+                      {value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </SurfaceCard>
+
+            {prologueHtml ? (
               <SurfaceCard className="flex flex-col gap-3">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <Sparkles className="h-4 w-4 text-[var(--naro-amber-bright)]" aria-hidden="true" />
                     <h2 className="m-0 text-base font-semibold text-[var(--naro-text)]">角色序言</h2>
                   </div>
-                  <Badge tone="outline">安全净化渲染</Badge>
+                  {useInteractiveSandbox ? (
+                    <Badge tone="amber">
+                      <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                      安全沙箱交互序幕
+                    </Badge>
+                  ) : (
+                    <Badge tone="outline">安全净化渲染</Badge>
+                  )}
                 </div>
-                <SafeHtml html={detail.prologue_html} />
+                {useInteractiveSandbox ? (
+                  <SandboxFrame html={prologueHtml} title={`${detail.name} 安全沙箱交互序幕`} />
+                ) : (
+                  <SafeHtml html={prologueHtml} />
+                )}
               </SurfaceCard>
             ) : null}
 
@@ -386,9 +389,15 @@ export function CharacterDetailPage() {
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Tag className="h-3.5 w-3.5 text-[var(--naro-text-muted)]" aria-hidden="true" />
                   {(detail.tags ?? []).map((tag) => (
-                    <Badge key={tag} tone="neutral">
+                    <Button
+                      key={tag}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => void navigate(`/?tag=${encodeURIComponent(tag)}`)}
+                      className="h-6 rounded-full px-2.5 text-[11px] font-medium text-[var(--naro-text-secondary)] hover:border-amber-400/35 hover:bg-[var(--naro-amber-soft)] hover:text-[var(--naro-amber-bright)]"
+                    >
                       #{tag}
-                    </Badge>
+                    </Button>
                   ))}
                 </div>
               ) : null}
@@ -403,6 +412,8 @@ export function CharacterDetailPage() {
                 <p className="m-0 text-xs text-[var(--naro-text-muted)]">创作者暂未公开更多文字档案设定。</p>
               )}
             </SurfaceCard>
+
+            <CharacterTipLeaderboard characterId={detail.id} />
 
             <CharacterCommentSection
               characterId={detail.id}

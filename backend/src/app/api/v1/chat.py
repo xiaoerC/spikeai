@@ -32,6 +32,7 @@ from app.core.security import (
 from app.models.user import User
 from app.schemas.chat import (
     ChatMessageListData,
+    ChatSessionActivityData,
     ChatSessionDetailData,
     ChatSessionSummaryData,
     ChatStreamRequest,
@@ -112,6 +113,17 @@ async def authenticate_stream_user(
     if row is None or row[1] != "active" or row[2] != payload.tv:
         raise UnauthorizedException("用户不存在或登录态已失效")
     return payload.sub
+
+
+@router.get("/sessions/activity", response_model=ApiResponse[ChatSessionActivityData])
+async def get_chat_session_activity(
+    request: Request,
+    current_user: CurrentUserDep,
+    db: DbDep,
+) -> ApiResponse[ChatSessionActivityData]:
+    """查询当前用户近 7 日对话活跃柱状图、会话统计与最近一次续玩会话。"""
+    data = await ChatSessionService.get_session_activity(db, current_user.id)
+    return ok(data=data, request_id=_request_id(request))
 
 
 @router.get("/sessions", response_model=ApiResponse[PaginatedData[ChatSessionSummaryData]])
@@ -328,15 +340,11 @@ async def get_chat_narrative_state(
 
 
 @router.put(
-    "/sessions/{session_id}/narrative-state",
-    response_model=ApiResponse[NarrativeStateData],
+    "/sessions/{session_id}/narrative-state", response_model=ApiResponse[NarrativeStateData]
 )
 async def put_chat_narrative_state(
-    request: Request,
-    session_id: uuid.UUID,
-    payload: NarrativeStateUpdateRequest,
-    current_user: CurrentUserDep,
-    db: DbDep,
+    request: Request, session_id: uuid.UUID, payload: NarrativeStateUpdateRequest,
+    current_user: CurrentUserDep, db: DbDep,
 ) -> ApiResponse[NarrativeStateData]:
     """人工更新 6-Tab 叙事状态机 (支持乐观锁版本校验)。"""
     data = await ChatSessionService.update_narrative_state(db, current_user.id, session_id, payload)
@@ -345,9 +353,7 @@ async def put_chat_narrative_state(
 
 @router.post("/sessions/{session_id}/stream", response_class=StreamingResponse)
 async def stream_chat_reply(
-    request: Request,
-    session_id: uuid.UUID,
-    payload: ChatStreamRequest,
+    request: Request, session_id: uuid.UUID, payload: ChatStreamRequest,
     user_id: Annotated[uuid.UUID, Depends(authenticate_stream_user)],
     idempotency_key: Annotated[str, Depends(require_chat_idempotency_key)],
     session_factory: Annotated[
@@ -357,13 +363,9 @@ async def stream_chat_reply(
 ) -> StreamingResponse:
     """三段短事务 SSE 流式对话: Stage 1 预冻结释放连接后进入零 DB 连接推流。"""
     prepared = await prepare_stream_stage1(
-        session_factory=session_factory,
-        user_id=user_id,
-        session_id=session_id,
-        request=payload,
-        idempotency_key=idempotency_key,
-        request_id=_request_id(request),
-        deps=deps,
+        session_factory=session_factory, user_id=user_id, session_id=session_id,
+        request=payload, idempotency_key=idempotency_key,
+        request_id=_request_id(request), deps=deps,
     )
     return StreamingResponse(
         stream_prepared_chat(session_factory=session_factory, prepared=prepared, deps=deps),

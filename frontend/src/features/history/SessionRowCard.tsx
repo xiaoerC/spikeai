@@ -16,6 +16,7 @@ import { Link } from 'react-router'
 import { Button } from '@/components/primitives/Button'
 import { Badge, SurfaceCard } from '@/components/primitives/Card'
 import { Input } from '@/components/primitives/Input'
+import { getCategoryLabel } from '@/features/market/marketConstants'
 import type { ApiSchema } from '@/types/api'
 import { cn } from '@/utils/cn'
 import { formatRelativeTime } from '@/utils/sanitize'
@@ -160,7 +161,9 @@ export function SessionRowCard({
 
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--naro-text-muted)]">
               <span className="truncate font-medium text-[var(--naro-text-secondary)]">{characterName}</span>
-              {session.character?.category ? <Badge tone="neutral">{session.character.category}</Badge> : null}
+              {session.character?.category ? (
+                <Badge tone="neutral">{getCategoryLabel(session.character.category)}</Badge>
+              ) : null}
               <span className="inline-flex items-center gap-1 tabular-nums">
                 <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
                 {messageCount.toLocaleString('zh-CN')} 条消息

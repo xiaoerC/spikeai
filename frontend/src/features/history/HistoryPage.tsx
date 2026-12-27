@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  Archive,
   ChevronLeft,
   ChevronRight,
   Compass,
   History,
+  LayoutGrid,
+  List,
   LogIn,
   RefreshCw,
   Search,
@@ -18,18 +19,51 @@ import { Button } from '@/components/primitives/Button'
 import { Badge, EmptyState, Skeleton, SurfaceCard } from '@/components/primitives/Card'
 import { ConfirmDialog } from '@/components/primitives/ConfirmDialog'
 import { Input } from '@/components/primitives/Input'
+import { HistoryActivityHero } from '@/features/history/HistoryActivityHero'
+import { SessionPosterGridCard } from '@/features/history/SessionPosterGridCard'
 import { SessionRowCard } from '@/features/history/SessionRowCard'
-import { deleteChatSession, fetchChatSessions, updateChatSession } from '@/services/chatSessionApi'
+import {
+  deleteChatSession,
+  fetchChatSessionActivity,
+  fetchChatSessions,
+  updateChatSession,
+} from '@/services/chatSessionApi'
 import { extractErrorMessage } from '@/services/http'
 import { queryKeys } from '@/services/queryKeys'
 import { useAuthStore } from '@/stores/authStore'
 import type { ApiSchema } from '@/types/api'
 
 const PAGE_SIZE = 20
+type SessionStatusFilter = 'active' | 'all' | 'archived'
+type HistoryViewMode = 'timeline' | 'grid'
+
+const STATUS_FILTER_OPTIONS: ReadonlyArray<{ value: SessionStatusFilter; label: string }> = [
+  { value: 'active', label: '活跃会话' },
+  { value: 'all', label: '包含已归档' },
+  { value: 'archived', label: '仅看已归档' },
+]
+const TIMELINE_SKELETON_KEYS = ['tl-1', 'tl-2', 'tl-3', 'tl-4'] as const
+const GRID_SKELETON_KEYS = ['gd-1', 'gd-2', 'gd-3', 'gd-4', 'gd-5', 'gd-6', 'gd-7', 'gd-8'] as const
+const POSTER_GRID_CLASS = 'grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5'
+
+const EMPTY_COPY = {
+  keyword: {
+    title: '未匹配到符合关键词的会话',
+    description: '尝试调整搜索关键词，或切换至「包含已归档」查看全部会话。',
+  },
+  archived: {
+    title: '当前页暂无已归档会话',
+    description: '你可以切换回活跃会话继续对话，或在会话操作栏中将完结剧情归档收纳。',
+  },
+  default: {
+    title: '还没有任何对话会话',
+    description: '前往角色广场挑选感兴趣的角色卡，开启你的第一段沉浸叙事。',
+  },
+} as const
 
 /**
- * 过往对话会话管理中心页面：
- * 支持实时检索标题与角色名、切换显示已归档、置顶与恢复、内联重命名及二次确认删除，点击直达对应会话。
+ * 过往对话会话与续玩工作台页面：
+ * 集成「上次停在这里」续玩 Hero、近 7 日活跃柱状图、关键词实时检索、三态归档筛选与时间线/海报网格双视图。
  */
 export function HistoryPage() {
   const navigate = useNavigate()
@@ -39,19 +73,34 @@ export function HistoryPage() {
   const openAuthModal = useAuthStore((state) => state.openAuthModal)
 
   const [searchText, setSearchText] = useState('')
-  const [includeArchived, setIncludeArchived] = useState(false)
+  const [statusFilter, setStatusFilter] = useState<SessionStatusFilter>('active')
+  const [viewMode, setViewMode] = useState<HistoryViewMode>('timeline')
   const [page, setPage] = useState(1)
   const [pendingDelete, setPendingDelete] = useState<ApiSchema<'ChatSessionSummaryData'> | null>(null)
   const [busySessionId, setBusySessionId] = useState<string | null>(null)
 
   const isAuthenticated = Boolean(user || accessToken)
+  const includeArchivedParam = statusFilter !== 'active'
 
-  const sessionsQuery = useQuery({
-    queryKey: queryKeys.sessions({ include_archived: includeArchived, page, page_size: PAGE_SIZE }),
-    queryFn: ({ signal }) =>
-      fetchChatSessions({ include_archived: includeArchived, page, page_size: PAGE_SIZE }, signal),
+  const activityQuery = useQuery({
+    queryKey: queryKeys.sessionActivity(),
+    queryFn: ({ signal }) => fetchChatSessionActivity(signal),
     enabled: isAuthenticated,
   })
+
+  const sessionsQuery = useQuery({
+    queryKey: queryKeys.sessions({ include_archived: includeArchivedParam, page, page_size: PAGE_SIZE }),
+    queryFn: ({ signal }) =>
+      fetchChatSessions({ include_archived: includeArchivedParam, page, page_size: PAGE_SIZE }, signal),
+    enabled: isAuthenticated,
+  })
+
+  const invalidateSessionCaches = (sessionId?: string) =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: queryKeys.sessions() }),
+      queryClient.invalidateQueries({ queryKey: queryKeys.sessionActivity() }),
+      ...(sessionId ? [queryClient.invalidateQueries({ queryKey: queryKeys.sessionDetail(sessionId) })] : []),
+    ])
 
   const updateMutation = useMutation({
     mutationFn: async (vars: {
@@ -61,22 +110,16 @@ export function HistoryPage() {
     }) => {
       setBusySessionId(vars.sessionId)
       try {
-        const updated = await updateChatSession(vars.sessionId, vars.payload)
-        return { updated, successMessage: vars.successMessage }
+        return { updated: await updateChatSession(vars.sessionId, vars.payload), successMessage: vars.successMessage }
       } finally {
         setBusySessionId(null)
       }
     },
     onSuccess: async ({ updated, successMessage }) => {
-      await Promise.all([
-        queryClient.invalidateQueries({ queryKey: queryKeys.sessions() }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.sessionDetail(updated.id) }),
-      ])
+      await invalidateSessionCaches(updated.id)
       toast.success(successMessage)
     },
-    onError: (err) => {
-      toast.error(extractErrorMessage(err, '会话更新失败，请稍后重试'))
-    },
+    onError: (err) => toast.error(extractErrorMessage(err, '会话更新失败，请稍后重试')),
   })
 
   const deleteMutation = useMutation({
@@ -91,59 +134,50 @@ export function HistoryPage() {
     onSuccess: async (_, sessionId) => {
       setPendingDelete(null)
       queryClient.removeQueries({ queryKey: queryKeys.sessionDetail(sessionId) })
-      await queryClient.invalidateQueries({ queryKey: queryKeys.sessions() })
+      await invalidateSessionCaches()
       toast.success('会话及其分支记录已删除')
     },
-    onError: (err) => {
-      toast.error(extractErrorMessage(err, '删除会话失败，请稍后重试'))
-    },
+    onError: (err) => toast.error(extractErrorMessage(err, '删除会话失败，请稍后重试')),
   })
 
   const rawItems = sessionsQuery.data?.items ?? []
   const visibleItems = useMemo(() => {
     const keyword = searchText.trim().toLowerCase()
-    const filtered = keyword
-      ? rawItems.filter((item) => {
-          const titleMatch = item.title.toLowerCase().includes(keyword)
-          const charNameMatch = (item.character?.name ?? '').toLowerCase().includes(keyword)
-          const taglineMatch = (item.character?.tagline ?? '').toLowerCase().includes(keyword)
-          return titleMatch || charNameMatch || taglineMatch
-        })
-      : rawItems
+    return rawItems
+      .filter((item) => {
+        if (statusFilter === 'archived' && !item.is_archived) return false
+        if (statusFilter === 'active' && item.is_archived) return false
+        if (!keyword) return true
+        return [item.title, item.character?.name ?? '', item.character?.tagline ?? ''].some((t) =>
+          t.toLowerCase().includes(keyword),
+        )
+      })
+      .sort((a, b) => Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned)))
+  }, [rawItems, searchText, statusFilter])
 
-    return [...filtered].sort((a, b) => Number(Boolean(b.is_pinned)) - Number(Boolean(a.is_pinned)))
-  }, [rawItems, searchText])
-
-  const handleToggleArchivedFilter = () => {
-    setIncludeArchived((prev) => !prev)
+  const handleSelectStatusFilter = (nextStatus: SessionStatusFilter) => {
+    setStatusFilter(nextStatus)
     setPage(1)
   }
 
-  const handleTogglePin = (session: ApiSchema<'ChatSessionSummaryData'>) => {
-    const nextPinned = !session.is_pinned
+  const handleTogglePin = (session: ApiSchema<'ChatSessionSummaryData'>) =>
     updateMutation.mutate({
       sessionId: session.id,
-      payload: { is_pinned: nextPinned },
-      successMessage: nextPinned ? '已置顶该会话' : '已取消置顶',
+      payload: { is_pinned: !session.is_pinned },
+      successMessage: session.is_pinned ? '已取消置顶' : '已置顶该会话',
     })
-  }
 
-  const handleToggleArchive = (session: ApiSchema<'ChatSessionSummaryData'>) => {
-    const nextArchived = !session.is_archived
+  const handleToggleArchive = (session: ApiSchema<'ChatSessionSummaryData'>) =>
     updateMutation.mutate({
       sessionId: session.id,
-      payload: { is_archived: nextArchived },
-      successMessage: nextArchived ? '会话已归档' : '已从归档恢复会话',
+      payload: { is_archived: !session.is_archived },
+      successMessage: session.is_archived ? '已从归档恢复会话' : '会话已归档',
     })
-  }
 
-  const handleRename = async (session: ApiSchema<'ChatSessionSummaryData'>, nextTitle: string) => {
-    await updateMutation.mutateAsync({
-      sessionId: session.id,
-      payload: { title: nextTitle },
-      successMessage: '会话标题已更新',
-    })
-  }
+  const handleRename = (session: ApiSchema<'ChatSessionSummaryData'>, nextTitle: string) =>
+    updateMutation
+      .mutateAsync({ sessionId: session.id, payload: { title: nextTitle }, successMessage: '会话标题已更新' })
+      .then(() => undefined)
 
   if (!isAuthenticated) {
     return (
@@ -175,9 +209,36 @@ export function HistoryPage() {
   const currentPage = sessionsQuery.data?.page ?? page
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE))
   const hasMore = sessionsQuery.data?.has_more ?? currentPage < totalPages
+  const hasKeyword = Boolean(searchText.trim())
+  const emptyCopy = EMPTY_COPY[hasKeyword ? 'keyword' : statusFilter === 'archived' ? 'archived' : 'default']
+  const isRefreshing =
+    (sessionsQuery.isFetching && !sessionsQuery.isPending) || (activityQuery.isFetching && !activityQuery.isPending)
+  const handleOpenSession = (sessionId: string) => navigate(`/chat/${sessionId}`)
+
+  const emptyAction = hasKeyword ? (
+    <Button variant="ghost" size="sm" onClick={() => setSearchText('')}>
+      清空搜索词
+    </Button>
+  ) : statusFilter === 'archived' ? (
+    <Button variant="ghost" size="sm" onClick={() => handleSelectStatusFilter('active')}>
+      查看活跃会话
+    </Button>
+  ) : (
+    <Button variant="primary" size="md" onClick={() => navigate('/')}>
+      <Compass className="h-4 w-4" aria-hidden="true" />
+      前往角色广场
+    </Button>
+  )
 
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-5">
+      <HistoryActivityHero
+        activity={activityQuery.data}
+        loading={activityQuery.isPending}
+        onOpenSession={handleOpenSession}
+        onExploreMarket={() => navigate('/')}
+      />
+
       <SurfaceCard className="flex flex-col gap-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="flex flex-col gap-1">
@@ -190,10 +251,9 @@ export function HistoryPage() {
               </Badge>
             </div>
             <p className="m-0 text-xs text-[var(--naro-text-muted)]">
-              按角色或标题快速检索，支持置顶常驻、内联重命名、归档收纳与一键续写。
+              按角色或标题快速检索，支持时间线与海报网格双视图切换、置顶常驻、归档收纳与一键续写。
             </p>
           </div>
-
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="amber" size="sm" onClick={() => navigate('/')}>
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -203,18 +263,16 @@ export function HistoryPage() {
               variant="ghost"
               size="icon"
               aria-label="刷新会话列表"
-              loading={sessionsQuery.isFetching && !sessionsQuery.isPending}
-              onClick={() => {
-                void sessionsQuery.refetch()
-              }}
+              loading={isRefreshing}
+              onClick={() => void Promise.all([sessionsQuery.refetch(), activityQuery.refetch()])}
             >
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
             </Button>
           </div>
         </div>
 
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center">
-          <div className="relative flex-1">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+          <div className="relative min-w-0 flex-1">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--naro-text-muted)]"
               aria-hidden="true"
@@ -239,24 +297,58 @@ export function HistoryPage() {
             ) : null}
           </div>
 
-          <Button
-            variant={includeArchived ? 'amber' : 'ghost'}
-            size="md"
-            aria-pressed={includeArchived}
-            onClick={handleToggleArchivedFilter}
-          >
-            <Archive className="h-4 w-4" aria-hidden="true" />
-            {includeArchived ? '已包含归档会话' : '显示已归档'}
-          </Button>
+          <div className="flex flex-wrap items-center justify-between gap-2.5 lg:justify-end">
+            <div
+              role="group"
+              aria-label="按会话归档状态筛选"
+              className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-white/[0.1] bg-white/[0.03] p-1"
+            >
+              {STATUS_FILTER_OPTIONS.map((option) => (
+                <Button
+                  key={option.value}
+                  variant={statusFilter === option.value ? 'amber' : 'subtle'}
+                  size="sm"
+                  aria-pressed={statusFilter === option.value}
+                  onClick={() => handleSelectStatusFilter(option.value)}
+                >
+                  {option.label}
+                </Button>
+              ))}
+            </div>
+
+            <div
+              role="group"
+              aria-label="切换列表与海报网格视图"
+              className="inline-flex items-center gap-1 rounded-xl border border-white/[0.1] bg-white/[0.03] p-1"
+            >
+              <Button
+                variant={viewMode === 'timeline' ? 'primary' : 'subtle'}
+                size="sm"
+                aria-pressed={viewMode === 'timeline'}
+                onClick={() => setViewMode('timeline')}
+              >
+                <List className="h-3.5 w-3.5" aria-hidden="true" />
+                时间线
+              </Button>
+              <Button
+                variant={viewMode === 'grid' ? 'primary' : 'subtle'}
+                size="sm"
+                aria-pressed={viewMode === 'grid'}
+                onClick={() => setViewMode('grid')}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
+                海报网格
+              </Button>
+            </div>
+          </div>
         </div>
       </SurfaceCard>
 
       {sessionsQuery.isPending ? (
-        <div className="flex flex-col gap-3" aria-busy="true">
-          <Skeleton className="h-22 w-full" />
-          <Skeleton className="h-22 w-full" />
-          <Skeleton className="h-22 w-full" />
-          <Skeleton className="h-22 w-full" />
+        <div aria-busy="true" className={viewMode === 'grid' ? POSTER_GRID_CLASS : 'flex flex-col gap-3'}>
+          {(viewMode === 'grid' ? GRID_SKELETON_KEYS : TIMELINE_SKELETON_KEYS).map((key) => (
+            <Skeleton key={key} className={viewMode === 'grid' ? 'aspect-[3/4] w-full rounded-2xl' : 'h-22 w-full'} />
+          ))}
         </div>
       ) : sessionsQuery.isError ? (
         <SurfaceCard className="flex flex-col items-start gap-3 border-red-400/25 bg-[var(--naro-danger-soft)]">
@@ -268,39 +360,36 @@ export function HistoryPage() {
       ) : visibleItems.length === 0 ? (
         <EmptyState
           icon={<History className="h-5 w-5" aria-hidden="true" />}
-          title={searchText.trim() ? '未匹配到符合关键词的会话' : '还没有任何对话会话'}
-          description={
-            searchText.trim()
-              ? '尝试调整搜索关键词，或开启「显示已归档」查看已收纳会话。'
-              : '前往角色广场挑选感兴趣的角色卡，开启你的第一段沉浸叙事。'
-          }
-          action={
-            searchText.trim() ? (
-              <Button variant="ghost" size="sm" onClick={() => setSearchText('')}>
-                清空搜索词
-              </Button>
-            ) : (
-              <Button variant="primary" size="md" onClick={() => navigate('/')}>
-                <Compass className="h-4 w-4" aria-hidden="true" />
-                前往角色广场
-              </Button>
-            )
-          }
+          title={emptyCopy.title}
+          description={emptyCopy.description}
+          action={emptyAction}
         />
       ) : (
-        <div className="flex flex-col gap-3">
-          {visibleItems.map((session) => (
-            <SessionRowCard
-              key={session.id}
-              session={session}
-              busy={busySessionId === session.id}
-              onOpen={(id) => navigate(`/chat/${id}`)}
-              onTogglePin={handleTogglePin}
-              onToggleArchive={handleToggleArchive}
-              onRename={handleRename}
-              onRequestDelete={setPendingDelete}
-            />
-          ))}
+        <div className={viewMode === 'grid' ? POSTER_GRID_CLASS : 'flex flex-col gap-3'}>
+          {visibleItems.map((session) =>
+            viewMode === 'grid' ? (
+              <SessionPosterGridCard
+                key={session.id}
+                session={session}
+                busy={busySessionId === session.id}
+                onOpen={handleOpenSession}
+                onTogglePin={handleTogglePin}
+                onToggleArchive={handleToggleArchive}
+                onRequestDelete={setPendingDelete}
+              />
+            ) : (
+              <SessionRowCard
+                key={session.id}
+                session={session}
+                busy={busySessionId === session.id}
+                onOpen={handleOpenSession}
+                onTogglePin={handleTogglePin}
+                onToggleArchive={handleToggleArchive}
+                onRename={handleRename}
+                onRequestDelete={setPendingDelete}
+              />
+            ),
+          )}
         </div>
       )}
 
@@ -347,9 +436,7 @@ export function HistoryPage() {
         destructive
         loading={deleteMutation.isPending}
         onConfirm={() => {
-          if (pendingDelete) {
-            deleteMutation.mutate(pendingDelete.id)
-          }
+          if (pendingDelete) deleteMutation.mutate(pendingDelete.id)
         }}
       />
     </div>

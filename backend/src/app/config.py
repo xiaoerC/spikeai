@@ -153,6 +153,10 @@ class Settings(BaseSettings):
         default=_PLACEHOLDER_FERNET_KEY,
         description="MultiFernet 加密密钥集合 (英文逗号分隔)",
     )
+    ALLOW_FAKE_IP_PROXY_DNS: bool = Field(
+        default=False,
+        description="仅开发环境启用: 放行本机 TUN 代理为公网域名合成的 Fake-IP (198.18.0.0/15)",
+    )
 
     @property
     def cors_origin_list(self) -> list[str]:
@@ -172,6 +176,10 @@ class Settings(BaseSettings):
 
         if self.DEBUG:
             msg = "生产环境禁止开启 DEBUG=True"
+            raise ValueError(msg)
+
+        if self.ALLOW_FAKE_IP_PROXY_DNS:
+            msg = "生产环境禁止开启 ALLOW_FAKE_IP_PROXY_DNS=True"
             raise ValueError(msg)
 
         origins = self.cors_origin_list

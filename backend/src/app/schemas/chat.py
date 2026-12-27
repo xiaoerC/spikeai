@@ -420,9 +420,32 @@ class DeleteResultData(BaseModel):
     target_id: uuid.UUID
 
 
+class ChatDailyActivityPoint(BaseModel):
+    """用户单日对话活跃统计点。"""
+
+    day: str = Field(..., description="UTC 日期 YYYY-MM-DD")
+    message_count: int = Field(default=0, ge=0, description="当日有效对话消息数")
+
+
+class ChatSessionActivityData(BaseModel):
+    """当前用户会话历史概览与近 7 日对话活跃统计。"""
+
+    total_sessions: int = Field(default=0, ge=0, description="全部会话数")
+    active_sessions: int = Field(default=0, ge=0, description="未归档活跃会话数")
+    archived_sessions: int = Field(default=0, ge=0, description="已归档会话数")
+    week_total_messages: int = Field(default=0, ge=0, description="近 7 日累计消息轮次")
+    daily_counts: list[ChatDailyActivityPoint] = Field(
+        default_factory=list, description="近 7 日按日升序对话轮次统计"
+    )
+    latest_session: ChatSessionSummaryData | None = Field(
+        default=None, description="最近一次活跃的未归档续玩会话"
+    )
+
+
 __all__ = [
-    "BranchStatus", "CharacterBriefData", "ChatMessageData", "ChatMessageListData",
-    "ChatSessionDetailData", "ChatSessionSummaryData", "ChatStreamRequest",
+    "BranchStatus", "CharacterBriefData", "ChatDailyActivityPoint", "ChatMessageData",
+    "ChatMessageListData", "ChatSessionActivityData", "ChatSessionDetailData",
+    "ChatSessionSummaryData", "ChatStreamRequest",
     "ControlPanelData", "ControlPanelUpdateRequest", "ControlVariableValue",
     "CreateSessionRequest", "CurrencyType", "DagEdgeData", "DagNodeData",
     "DeleteResultData", "ForkBranchRequest", "InventoryItem", "MemoryBlockItem",

@@ -22,7 +22,8 @@ from app.schemas.wallet import CurrencyType, TransferTipData
 CharacterStatus = Literal["draft", "published", "private", "banned", "deleted"]
 CreatorEditableStatus = Literal["draft", "published", "private"]
 CharacterSpecVersion = Literal["v2", "v3"]
-CharacterSort = Literal["hot", "latest", "rating", "chats"]
+CharacterSort = Literal["hot", "latest", "rating", "chats", "trend", "random"]
+CharacterCommentSort = Literal["latest", "oldest"]
 CharacterExportFormat = Literal["png", "json"]
 WorldBookSelectiveLogic = Literal["and_any", "and_all", "not_any", "not_all"]
 WorldBookPosition = Literal["before_char", "after_char", "before_an", "after_an", "at_depth"]
@@ -223,6 +224,25 @@ class CharacterDetailData(BaseModel):
     is_following_creator: bool = Field(default=False, description="当前用户是否已关注创作者")
     world_book_id: uuid.UUID | None = Field(default=None, description="绑定的单轨世界书 ID")
     world_book_entry_count: int = Field(default=0, ge=0, description="绑定世界书词条总数")
+    setting_char_count: int = Field(default=0, ge=0, description="人设与开场白设定总字数")
+
+
+class CharacterHotTagItem(BaseModel):
+    """公开角色广场热门标签聚合项。"""
+
+    tag: str = Field(..., description="标签名称")
+    count: int = Field(..., ge=0, description="匹配公开角色数量")
+
+
+class CharacterMarketSummaryData(BaseModel):
+    """角色广场分区统计与热门标签摘要。"""
+
+    story_count: int = Field(default=0, ge=0, description="全年龄剧情卡数量")
+    nsfw_count: int = Field(default=0, ge=0, description="成人分区绅士卡数量")
+    total_count: int = Field(default=0, ge=0, description="公开上架角色总数")
+    hot_tags: list[CharacterHotTagItem] = Field(
+        default_factory=list, description="Top 热门标签及作品计数"
+    )
 
 
 class CharacterCreateRequest(BaseModel):
@@ -265,25 +285,21 @@ class CharacterCreateRequest(BaseModel):
     @field_validator("tagline", mode="before")
     @classmethod
     def strip_tagline(cls, value: object) -> object:
-        """规范化副标题首尾空白。"""
         return value.strip() if isinstance(value, str) else value
 
     @field_validator("avatar_url", "banner_url", mode="before")
     @classmethod
     def check_media_urls(cls, value: object) -> object:
-        """校验封面与横幅地址安全性。"""
         return _validate_media_url(value)
 
     @field_validator("tags", mode="before")
     @classmethod
     def clean_tags(cls, value: object) -> object:
-        """去重规范化标签数组。"""
         return _normalize_tags(value)
 
     @field_validator("alternate_greetings", mode="before")
     @classmethod
     def clean_greetings(cls, value: object) -> object:
-        """清理备用开场白数组。"""
         return _normalize_greetings(value)
 
 
@@ -326,25 +342,21 @@ class CharacterUpdateRequest(BaseModel):
     @field_validator("tagline", mode="before")
     @classmethod
     def strip_tagline(cls, value: object) -> object:
-        """规范化副标题首尾空白。"""
         return value.strip() if isinstance(value, str) else value
 
     @field_validator("avatar_url", "banner_url", mode="before")
     @classmethod
     def check_media_urls(cls, value: object) -> object:
-        """校验封面与横幅地址安全性。"""
         return _validate_media_url(value)
 
     @field_validator("tags", mode="before")
     @classmethod
     def clean_tags(cls, value: object) -> object:
-        """去重规范化标签数组。"""
         return _normalize_tags(value)
 
     @field_validator("alternate_greetings", mode="before")
     @classmethod
     def clean_greetings(cls, value: object) -> object:
-        """清理备用开场白数组。"""
         return _normalize_greetings(value)
 
 
@@ -447,10 +459,37 @@ class CharacterCommentData(BaseModel):
     user_id: uuid.UUID = Field(..., description="评论者用户 ID")
     username: str = Field(..., description="评论者展示昵称")
     avatar_url: str = Field(default="", description="评论者头像地址")
+    player_level: int = Field(default=1, ge=1, description="评论者玩家等级")
+    creator_level: int = Field(default=1, ge=1, description="评论者创作者等级")
+    tipped_total: int = Field(default=0, ge=0, description="评论者对该角色的累计打赏额")
     parent_id: uuid.UUID | None = Field(default=None, description="父评论 ID")
     content: str = Field(..., description="评论纯文本内容")
     created_at: datetime = Field(..., description="发表时间 (UTC)")
     updated_at: datetime = Field(..., description="最后更新时间 (UTC)")
+
+
+class CharacterTipLeaderItem(BaseModel):
+    """角色卡打赏榜单单项。"""
+
+    user_id: uuid.UUID = Field(..., description="打赏玩家用户 ID")
+    username: str = Field(..., description="玩家昵称")
+    avatar_url: str = Field(default="", description="玩家头像地址")
+    player_level: int = Field(default=1, ge=1, description="玩家等级")
+    total_amount: int = Field(..., ge=0, description="累计打赏金额")
+    tip_count: int = Field(..., ge=1, description="累计打赏次数")
+    last_tipped_at: datetime = Field(..., description="最近一次打赏时间 (UTC)")
+
+
+class CharacterTipLeaderboardData(BaseModel):
+    """角色卡真实资金流水聚合打赏榜。"""
+
+    character_id: uuid.UUID = Field(..., description="角色卡 ID")
+    total_coins: int = Field(default=0, ge=0, description="累计获赏总额")
+    total_tip_count: int = Field(default=0, ge=0, description="累计打赏笔数")
+    unique_supporters: int = Field(default=0, ge=0, description="参与打赏独立玩家人数")
+    items: list[CharacterTipLeaderItem] = Field(
+        default_factory=list, description="按累计打赏额降序排列的 Top 榜单"
+    )
 
 
 class CharacterCommentDeleteData(BaseModel):
@@ -523,36 +562,15 @@ class ProloguePreviewData(BaseModel):
 
 
 __all__ = [
-    "CharacterCommentCreateRequest",
-    "CharacterCommentData",
-    "CharacterCommentDeleteData",
-    "CharacterCreateRequest",
-    "CharacterCreatorSummary",
-    "CharacterDeleteData",
-    "CharacterDetailData",
-    "CharacterExportFormat",
-    "CharacterImportData",
-    "CharacterListItem",
-    "CharacterMetricsData",
-    "CharacterSort",
-    "CharacterSpecVersion",
-    "CharacterStatus",
-    "CharacterStatusUpdateRequest",
-    "CharacterTipData",
-    "CharacterTipRequest",
-    "CharacterUpdateRequest",
-    "CreatorEditableStatus",
-    "ParsedCharacterCard",
-    "ParsedWorldBook",
-    "ParsedWorldBookEntry",
-    "ProloguePreviewData",
-    "ProloguePreviewRequest",
-    "PrologueTheme",
-    "RateCharacterData",
-    "RateCharacterRequest",
-    "ToggleFavoriteData",
-    "ToggleFollowData",
-    "ToggleLikeData",
-    "WorldBookPosition",
-    "WorldBookSelectiveLogic",
+    "CharacterCommentCreateRequest", "CharacterCommentData", "CharacterCommentDeleteData",
+    "CharacterCommentSort", "CharacterCreateRequest", "CharacterCreatorSummary",
+    "CharacterDeleteData", "CharacterDetailData", "CharacterExportFormat", "CharacterHotTagItem",
+    "CharacterImportData", "CharacterListItem", "CharacterMarketSummaryData",
+    "CharacterMetricsData", "CharacterSort", "CharacterSpecVersion", "CharacterStatus",
+    "CharacterStatusUpdateRequest", "CharacterTipData", "CharacterTipLeaderItem",
+    "CharacterTipLeaderboardData", "CharacterTipRequest", "CharacterUpdateRequest",
+    "CreatorEditableStatus", "ParsedCharacterCard", "ParsedWorldBook", "ParsedWorldBookEntry",
+    "ProloguePreviewData", "ProloguePreviewRequest", "PrologueTheme", "RateCharacterData",
+    "RateCharacterRequest", "ToggleFavoriteData", "ToggleFollowData", "ToggleLikeData",
+    "WorldBookPosition", "WorldBookSelectiveLogic",
 ]

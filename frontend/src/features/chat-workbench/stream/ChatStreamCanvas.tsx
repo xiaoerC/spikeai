@@ -6,12 +6,23 @@ import { EmptyState, Skeleton } from '@/components/primitives/Card'
 import { MessageBlockRegistry } from '@/features/chat-workbench/stream/MessageBlockRegistry'
 import { StreamingBubble } from '@/features/chat-workbench/stream/StreamingBubble'
 import { useChatRuntimeStore } from '@/stores/chatRuntimeStore'
+import { type ReaderFontScale, useUiStore } from '@/stores/uiStore'
 import type { ApiSchema } from '@/types/api'
+import { cn } from '@/utils/cn'
 
 const ESTIMATED_MESSAGE_HEIGHT = 184
 const VIRTUAL_OVERSCAN = 6
 const AUTO_FOLLOW_BOTTOM_THRESHOLD = 96
 const FALLBACK_VIEWPORT_RECT = { width: 855, height: 640 }
+
+const READER_FONT_SCALE_CLASSES: Record<ReaderFontScale, string> = {
+  compact:
+    'text-[13px] leading-6 [&_article_p:not(.text-xs)]:text-[13px] [&_article_p:not(.text-xs)]:leading-6 [&_article_blockquote]:text-[13px] [&_article_blockquote]:leading-6 [&_section_p.whitespace-pre-wrap:not(.text-xs)]:text-[13px] [&_section_p.whitespace-pre-wrap:not(.text-xs)]:leading-6',
+  standard:
+    'text-sm leading-7 [&_article_p:not(.text-xs)]:text-sm [&_article_p:not(.text-xs)]:leading-7 [&_article_blockquote]:text-sm [&_article_blockquote]:leading-7 [&_section_p.whitespace-pre-wrap:not(.text-xs)]:text-sm [&_section_p.whitespace-pre-wrap:not(.text-xs)]:leading-7',
+  comfortable:
+    'text-[15px] leading-8 [&_article_p:not(.text-xs)]:text-[15px] [&_article_p:not(.text-xs)]:leading-8 [&_article_blockquote]:text-[15px] [&_article_blockquote]:leading-8 [&_section_p.whitespace-pre-wrap:not(.text-xs)]:text-[15px] [&_section_p.whitespace-pre-wrap:not(.text-xs)]:leading-8',
+}
 
 type ElementRectObserverCallback = Parameters<typeof observeElementRect>[1]
 
@@ -116,6 +127,8 @@ export function ChatStreamCanvas({
   const [showScrollToBottom, setShowScrollToBottom] = useState(false)
 
   const isSessionStreaming = useChatRuntimeStore((state) => state.isStreaming && state.activeSessionId === sessionId)
+  const readerFontScale = useUiStore((s) => s.preferences.readerFontScale)
+  const prevFontScaleRef = useRef(readerFontScale)
 
   const rowVirtualizer = useVirtualizer({
     count: messages.length,
@@ -126,6 +139,13 @@ export function ChatStreamCanvas({
     observeElementRect: observeViewportRect,
     getItemKey: (index) => messages[index]?.id ?? index,
   })
+
+  // 阅读字号档位切换后重测虚拟列表行高，避免气泡重叠或留白漂移
+  useEffect(() => {
+    if (prevFontScaleRef.current === readerFontScale) return
+    prevFontScaleRef.current = readerFontScale
+    rowVirtualizer.measure()
+  }, [readerFontScale, rowVirtualizer])
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = 'auto') => {
     const scroller = scrollContainerRef.current
@@ -187,7 +207,10 @@ export function ChatStreamCanvas({
         data-testid="chat-stream-scroll-viewport"
         className="flex-1 overflow-y-auto px-4 py-5 sm:px-6"
       >
-        <div className="mx-auto flex w-full max-w-[855px] flex-col gap-2">
+        <div
+          data-reader-font-scale={readerFontScale}
+          className={cn('mx-auto flex w-full max-w-[855px] flex-col gap-2', READER_FONT_SCALE_CLASSES[readerFontScale])}
+        >
           {isLoading && messages.length === 0 ? (
             <div role="status" className="flex flex-col gap-4 py-4" aria-busy="true" aria-label="正在加载对话消息">
               <Skeleton className="h-24 w-4/5" />

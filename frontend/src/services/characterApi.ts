@@ -4,6 +4,10 @@ import { createIdempotencyKey } from '@/utils/idempotency'
 
 export type CharacterListQuery = NonNullable<operations['list_characters_api_v1_characters_get']['parameters']['query']>
 
+export type CharacterCommentListQuery = NonNullable<
+  operations['list_character_comments_api_v1_characters__character_id__comments_get']['parameters']['query']
+>
+
 export type CharacterExportQuery = NonNullable<
   operations['export_character_card_api_v1_characters__character_id__export_get']['parameters']['query']
 >
@@ -14,9 +18,13 @@ function buildCharacterQueryParams(params?: CharacterListQuery): URLSearchParams
 
   if (params.keyword?.trim()) search.set('keyword', params.keyword.trim())
   if (params.category?.trim()) search.set('category', params.category.trim())
+  if (params.is_nsfw !== undefined && params.is_nsfw !== null) search.set('is_nsfw', String(params.is_nsfw))
   if (params.sort) search.set('sort', params.sort)
   if (params.creator_id) search.set('creator_id', params.creator_id)
+  if (params.creator_name?.trim()) search.set('creator_name', params.creator_name.trim())
+  if (params.character_id) search.set('character_id', params.character_id)
   if (params.only_following) search.set('only_following', 'true')
+  if (params.only_favorited) search.set('only_favorited', 'true')
   if (params.mine) search.set('mine', 'true')
   if (params.page !== undefined) search.set('page', String(params.page))
   if (params.page_size !== undefined) search.set('page_size', String(params.page_size))
@@ -28,6 +36,14 @@ function buildCharacterQueryParams(params?: CharacterListQuery): URLSearchParams
     if (tag.trim()) search.append('exclude_tags', tag.trim())
   }
   return search
+}
+
+/** 获取角色广场剧情/绅士分区计数与热门标签摘要（`GET /api/v1/characters/summary`）。 */
+export async function fetchCharacterMarketSummary(
+  signal?: AbortSignal,
+): Promise<ApiSchema<'CharacterMarketSummaryData'>> {
+  const response = await http.get<ApiSchema<'CharacterMarketSummaryData'>>('/characters/summary', { signal })
+  return response.data
 }
 
 /** 分页检索角色市场或本人创作者工坊（重复键序列化 `include_tags`/`exclude_tags` 适配 FastAPI）。 */
@@ -188,16 +204,29 @@ export async function toggleFollowCreator(
   return response.data
 }
 
-/** 分页查询角色评论列表。 */
+/** 分页查询角色评论列表（支持最新/最早排序）。 */
 export async function fetchCharacterComments(
   characterId: string,
-  params?: { page?: number; page_size?: number },
+  params?: CharacterCommentListQuery,
   signal?: AbortSignal,
 ): Promise<ApiSchema<'PaginatedData_CharacterCommentData_'>> {
   const response = await http.get<ApiSchema<'PaginatedData_CharacterCommentData_'>>(
     `/characters/${characterId}/comments`,
     { params, signal },
   )
+  return response.data
+}
+
+/** 查询角色卡真实打赏排行榜（`GET /api/v1/characters/{character_id}/tips`）。 */
+export async function fetchCharacterTipLeaderboard(
+  characterId: string,
+  limit = 10,
+  signal?: AbortSignal,
+): Promise<ApiSchema<'CharacterTipLeaderboardData'>> {
+  const response = await http.get<ApiSchema<'CharacterTipLeaderboardData'>>(`/characters/${characterId}/tips`, {
+    params: { limit },
+    signal,
+  })
   return response.data
 }
 

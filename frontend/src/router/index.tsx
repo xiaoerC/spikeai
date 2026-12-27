@@ -38,6 +38,7 @@ export const router = createBrowserRouter([
       { path: 'studio', element: withSuspense(StudioPage) },
       { path: 'studio/:characterId', element: withSuspense(StudioPage) },
       { path: 'history', element: withSuspense(HistoryPage) },
+      { path: 'character-cards', element: withSuspense(HistoryPage) },
       { path: 'profile', element: withSuspense(ProfilePage) },
       { path: 'chat', element: withSuspense(ChatWorkbenchPage) },
       { path: 'chat/:sessionId', element: withSuspense(ChatWorkbenchPage) },

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
-import { ArrowLeft, GitBranch, PanelRightClose, PanelRightOpen } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ArrowLeft, GitBranch, PanelRightClose, PanelRightOpen, SlidersHorizontal } from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/primitives/Button'
@@ -27,75 +27,88 @@ import { appQueryClient } from '@/services/queryClient'
 import { queryKeys } from '@/services/queryKeys'
 import { useAuthStore } from '@/stores/authStore'
 import { useChatRuntimeStore } from '@/stores/chatRuntimeStore'
-import { useUiStore } from '@/stores/uiStore'
+import { type BackdropDimmerLevel, type InspectorTab, useUiStore } from '@/stores/uiStore'
 import type { ApiSchema } from '@/types/api'
 import { loadSessionMessagesSnapshot, saveSessionMessagesSnapshot } from '@/utils/chatSnapshotCache'
+import { cn } from '@/utils/cn'
 import { createIdempotencyKey } from '@/utils/idempotency'
+
+const BACKDROP_DIMMER_CLASSES: Record<BackdropDimmerLevel, string> = {
+  soft: 'bg-[#09090b]/70',
+  balanced: 'bg-[#09090b]/82',
+  deep: 'bg-[#09090b]/92',
+}
+
+const DIALOG_ERROR_FALLBACK = { fork: '创建分支失败', truncate: '分支回溯失败', delete: '删除消息失败' } as const
+
+type ActiveMessageDialog =
+  | { kind: 'fork'; targetId: string; name: string }
+  | { kind: 'truncate'; targetId: string }
+  | { kind: 'delete'; targetId: string }
+  | null
+
+function resolveCharacterBackdropUrl(character: ApiSchema<'ChatSessionDetailData'>['character']): string | null {
+  if (!character) return null
+  const withBanner = character as ApiSchema<'CharacterBriefData'> & { banner_url?: string | null }
+  return withBanner.banner_url?.trim() || character.avatar_url?.trim() || null
+}
 
 /**
  * 叙梦 Naro C 端三栏剧场对话工作台主入口（`/chat` 与 `/chat/:sessionId`）。
- * 整合虚拟化阅读流、三段短事务 SSE 推流与中止、TTS/BGM 音轨与统一右侧可拖拽 Inspector。
+ * 整合剧场沉浸背景遮罩、虚拟化阅读流、三段短事务 SSE 推流与中止、TTS/BGM 音轨及右侧可拖拽 Inspector。
  */
 export function ChatWorkbenchPage() {
   const { sessionId } = useParams<{ sessionId?: string }>()
   const navigate = useNavigate()
   const user = useAuthStore((s) => s.user)
-
   const inspectorOpen = useUiStore((s) => s.inspectorOpen)
-  const toggleInspectorOpen = useUiStore((s) => s.toggleInspectorOpen)
-  const setInspectorOpen = useUiStore((s) => s.setInspectorOpen)
-  const setInspectorTab = useUiStore((s) => s.setInspectorTab)
-
+  const backdropDimmer = useUiStore((s) => s.preferences.backdropDimmer)
+  const { toggleInspectorOpen, setInspectorOpen, setInspectorTab, setPreferencesOpen } = useUiStore.getState()
   const startStream = useChatRuntimeStore((s) => s.startStream)
   const stopActiveStream = useChatRuntimeStore((s) => s.stopActiveStream)
-
+  const lastDoneEvent = useChatRuntimeStore((s) => (s.activeSessionId === sessionId ? s.lastDoneEvent : null))
+  const lastAutoSpokenMsgIdRef = useRef<string | null>(
+    useChatRuntimeStore.getState().lastDoneEvent?.assistant_message_id ?? null,
+  )
   const [snapshotMessages, setSnapshotMessages] = useState<ApiSchema<'ChatMessageData'>[]>([])
   const [modelSheetOpen, setModelSheetOpen] = useState(false)
   const [speakingText, setSpeakingText] = useState<string | null>(null)
   const [selectedVoice, setSelectedVoice] = useState('zh-CN-XiaoxiaoNeural')
   const [bgmEnabled, setBgmEnabled] = useState(true)
-  const [forkTargetId, setForkTargetId] = useState<string | null>(null)
-  const [forkName, setForkName] = useState('')
-  const [forking, setForking] = useState(false)
-  const [truncateTargetId, setTruncateTargetId] = useState<string | null>(null)
-  const [truncating, setTruncating] = useState(false)
-  const [deleteTargetId, setDeleteTargetId] = useState<string | null>(null)
-  const [deleting, setDeleting] = useState(false)
+  const [dialog, setDialog] = useState<ActiveMessageDialog>(null)
+  const [dialogBusy, setDialogBusy] = useState(false)
 
-  // 组件卸载或切换会话时立即中止未完成 SSE 连接，避免后台无意义消耗
+  // 组件卸载或切换会话时立即中止未完成 SSE 连接并清理本会话朗读态
   useEffect(() => {
     const activeSid = sessionId
+    setSpeakingText(null)
+    lastAutoSpokenMsgIdRef.current = useChatRuntimeStore.getState().lastDoneEvent?.assistant_message_id ?? null
     return () => {
-      if (activeSid) {
-        void useChatRuntimeStore.getState().stopActiveStream()
-      }
+      if (activeSid) void useChatRuntimeStore.getState().stopActiveStream()
     }
   }, [sessionId])
 
+  const queryEnabled = Boolean(sessionId && user)
   const detailQuery = useQuery({
     queryKey: queryKeys.sessionDetail(sessionId ?? ''),
     queryFn: ({ signal }) => fetchChatSessionDetail(sessionId!, signal),
-    enabled: Boolean(sessionId && user),
+    enabled: queryEnabled,
   })
-
   const activeBranchId = detailQuery.data?.active_branch_id ?? null
-
   const messagesQuery = useQuery({
     queryKey: queryKeys.sessionMessages(sessionId ?? '', activeBranchId),
     queryFn: ({ signal }) => fetchSessionMessages(sessionId!, activeBranchId, signal),
-    enabled: Boolean(sessionId && user && detailQuery.data),
+    enabled: Boolean(queryEnabled && detailQuery.data),
   })
-
   const modelsQuery = useQuery({
     queryKey: queryKeys.llmModels(),
     queryFn: ({ signal }) => fetchPublicLLMModels(signal),
-    enabled: Boolean(sessionId && user),
+    enabled: queryEnabled,
   })
-
   const voicesQuery = useQuery({
     queryKey: queryKeys.ttsVoices(),
     queryFn: ({ signal }) => fetchTTSVoices(signal),
-    enabled: Boolean(sessionId && user),
+    enabled: queryEnabled,
   })
 
   // 同步控制面板中的默认音色与背景音偏好
@@ -108,15 +121,10 @@ export function ChatWorkbenchPage() {
 
   // 加载 IndexedDB 增量快照加速二次进入首帧呈现
   useEffect(() => {
+    if (!sessionId) return setSnapshotMessages([])
     let active = true
-    if (!sessionId) {
-      setSnapshotMessages([])
-      return undefined
-    }
     void loadSessionMessagesSnapshot(sessionId, activeBranchId).then((snap) => {
-      if (active && snap) {
-        setSnapshotMessages(snap.messages)
-      }
+      if (active && snap) setSnapshotMessages(snap.messages)
     })
     return () => {
       active = false
@@ -142,137 +150,101 @@ export function ChatWorkbenchPage() {
     ])
   }, [sessionId])
 
-  const activeModel = useMemo(() => {
-    const list = modelsQuery.data?.items ?? []
-    const currentId = detailQuery.data?.model_id
-    return list.find((m) => m.id === currentId) ?? list[0] ?? null
-  }, [modelsQuery.data?.items, detailQuery.data?.model_id])
+  const openInspector = (tab: InspectorTab) => {
+    setInspectorTab(tab)
+    setInspectorOpen(true)
+  }
 
-  const activeBranch = useMemo(() => {
-    const branches = detailQuery.data?.branches ?? []
-    return branches.find((b) => b.id === activeBranchId) ?? branches[0] ?? null
-  }, [detailQuery.data?.branches, activeBranchId])
-
+  const models = modelsQuery.data?.items ?? []
+  const activeModel = models.find((m) => m.id === detailQuery.data?.model_id) ?? models[0] ?? null
+  const branches = detailQuery.data?.branches ?? []
+  const activeBranch = branches.find((b) => b.id === activeBranchId) ?? branches[0] ?? null
   const renderedMessages = messagesQuery.data?.messages ?? snapshotMessages
+
+  // 新一轮 AI 回复流完成并落盘后，仅在用户开启自动朗读偏好时自动触发 TTS
+  useEffect(() => {
+    const targetId = lastDoneEvent?.assistant_message_id ?? null
+    if (!targetId || lastAutoSpokenMsgIdRef.current === targetId) return
+    if (!useUiStore.getState().preferences.autoPlayTts || lastDoneEvent?.finish_reason === 'aborted') {
+      lastAutoSpokenMsgIdRef.current = targetId
+      return
+    }
+    const targetMsg = renderedMessages.find((msg) => msg.id === targetId && msg.role === 'assistant')
+    const text = targetMsg?.content?.trim()
+    if (!text) return
+    lastAutoSpokenMsgIdRef.current = targetId
+    setSpeakingText(text)
+  }, [lastDoneEvent, renderedMessages])
 
   const handleSendMessage = async (content: string) => {
     if (!sessionId) return
-    const lastMessage = renderedMessages[renderedMessages.length - 1]
     await startStream({
       sessionId,
       request: {
         content,
         branch_id: activeBranchId,
-        parent_message_id: lastMessage?.id ?? null,
+        parent_message_id: renderedMessages.at(-1)?.id ?? null,
         model_id: detailQuery.data?.model_id ?? activeModel?.id ?? null,
         preset_id: detailQuery.data?.preset_id ?? null,
       },
       idempotencyKey: createIdempotencyKey('chat'),
-      onFinished: async () => {
-        await invalidateSessionCaches()
-      },
+      onFinished: invalidateSessionCaches,
     })
   }
 
-  const handleSelectModel = async (model: ApiSchema<'PublicLLMModelItem'>) => {
+  const patchSession = async (
+    patch: ApiSchema<'UpdateSessionRequest'>,
+    successMsg: string,
+    errorFallback: string,
+    onApplied?: () => void,
+  ) => {
     if (!sessionId) return
     try {
-      await updateChatSession(sessionId, { model_id: model.id })
+      await updateChatSession(sessionId, patch)
       await appQueryClient.invalidateQueries({ queryKey: queryKeys.sessionDetail(sessionId) })
-      setModelSheetOpen(false)
-      toast.success(`已切换模型为 ${model.display_name}`)
+      onApplied?.()
+      toast.success(successMsg)
     } catch (err) {
-      toast.error(extractErrorMessage(err, '切换模型失败'))
+      toast.error(extractErrorMessage(err, errorFallback))
     }
   }
 
-  const handleUpdateMountedWorldbooks = async (nextIds: string[]) => {
+  const updateAudioPreference = (patch: { tts_voice?: string; bgm_enabled?: boolean }) => {
+    if (patch.tts_voice !== undefined) setSelectedVoice(patch.tts_voice)
+    if (patch.bgm_enabled !== undefined) setBgmEnabled(patch.bgm_enabled)
     if (!sessionId) return
-    try {
-      await updateChatSession(sessionId, { mounted_worldbook_ids: nextIds })
-      await appQueryClient.invalidateQueries({ queryKey: queryKeys.sessionDetail(sessionId) })
-      toast.success('会话挂载世界书已更新')
-    } catch (err) {
-      toast.error(extractErrorMessage(err, '更新世界书挂载失败'))
-    }
-  }
-
-  const handleSelectPreset = async (presetId: string | null) => {
-    if (!sessionId) return
-    try {
-      await updateChatSession(sessionId, { preset_id: presetId })
-      await appQueryClient.invalidateQueries({ queryKey: queryKeys.sessionDetail(sessionId) })
-      toast.success(presetId ? '已切换会话酒馆预设' : '已恢复默认酒馆预设')
-    } catch (err) {
-      toast.error(extractErrorMessage(err, '更新酒馆预设失败'))
-    }
-  }
-
-  const handlePersistAudioPreference = async (patch: { tts_voice?: string; bgm_enabled?: boolean }) => {
-    if (!sessionId) return
-    try {
-      await updateControlPanel(sessionId, patch)
-    } catch {
+    void updateControlPanel(sessionId, patch).catch(() => {
       // 偏好同步失败时不打断当前朗读播放
-    }
+    })
   }
 
-  const handleConfirmFork = async () => {
-    if (!sessionId || !forkTargetId) return
-    const trimmed = forkName.trim() || '新支线剧情'
-    setForking(true)
+  const handleConfirmDialog = async () => {
+    if (!sessionId || !dialog) return
+    if (dialog.kind === 'truncate' && !activeBranchId) return
+    setDialogBusy(true)
     try {
-      await forkSessionBranch(sessionId, {
-        from_message_id: forkTargetId,
-        name: trimmed,
-        switch_to_new: true,
-      })
-      setForkTargetId(null)
-      setForkName('')
+      let successMsg = '消息已删除'
+      if (dialog.kind === 'fork') {
+        const name = dialog.name.trim() || '新支线剧情'
+        await forkSessionBranch(sessionId, { from_message_id: dialog.targetId, name, switch_to_new: true })
+        successMsg = `已创建并切换至分支「${name}」`
+      } else if (dialog.kind === 'truncate') {
+        const res = await truncateSessionBranch(sessionId, activeBranchId!, { keep_until_message_id: dialog.targetId })
+        successMsg = `已回溯至目标节点，清理 ${res.deleted_count ?? 0} 条后续分支消息`
+      } else {
+        await deleteSessionMessage(sessionId, dialog.targetId)
+      }
+      setDialog(null)
       await invalidateSessionCaches()
-      toast.success(`已创建并切换至分支「${trimmed}」`)
+      toast.success(successMsg)
     } catch (err) {
-      toast.error(extractErrorMessage(err, '创建分支失败'))
+      toast.error(extractErrorMessage(err, DIALOG_ERROR_FALLBACK[dialog.kind]))
     } finally {
-      setForking(false)
+      setDialogBusy(false)
     }
   }
 
-  const handleConfirmTruncate = async () => {
-    if (!sessionId || !activeBranchId || !truncateTargetId) return
-    setTruncating(true)
-    try {
-      const res = await truncateSessionBranch(sessionId, activeBranchId, {
-        keep_until_message_id: truncateTargetId,
-      })
-      setTruncateTargetId(null)
-      await invalidateSessionCaches()
-      toast.success(`已回溯至目标节点，清理 ${res.deleted_count ?? 0} 条后续分支消息`)
-    } catch (err) {
-      toast.error(extractErrorMessage(err, '分支回溯失败'))
-    } finally {
-      setTruncating(false)
-    }
-  }
-
-  const handleConfirmDeleteMessage = async () => {
-    if (!sessionId || !deleteTargetId) return
-    setDeleting(true)
-    try {
-      await deleteSessionMessage(sessionId, deleteTargetId)
-      setDeleteTargetId(null)
-      await invalidateSessionCaches()
-      toast.success('消息已删除')
-    } catch (err) {
-      toast.error(extractErrorMessage(err, '删除消息失败'))
-    } finally {
-      setDeleting(false)
-    }
-  }
-
-  if (!sessionId || !user) {
-    return <SessionPickerLanding />
-  }
+  if (!sessionId || !user) return <SessionPickerLanding />
 
   if (detailQuery.isPending) {
     return (
@@ -307,24 +279,41 @@ export function ChatWorkbenchPage() {
 
   const session = detailQuery.data
   const characterName = session.character?.name || session.title || '叙梦角色'
+  const backdropUrl = resolveCharacterBackdropUrl(session.character)
+  const InspectorIcon = inspectorOpen ? PanelRightClose : PanelRightOpen
   const activeModelCost = activeModel
     ? `${activeModel.cost_per_turn} ${activeModel.currency === 'moon' ? '月华' : '星元'}/轮`
     : undefined
 
+  const handleExitSession = () => {
+    void stopActiveStream()
+    navigate('/chat')
+  }
+
   return (
-    <div className="flex h-[calc(100dvh-7.5rem)] min-h-[520px] w-full min-w-0 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b0b0f] md:h-[calc(100dvh-3rem)]">
-      <div className="flex min-w-0 flex-1 flex-col">
+    <div className="relative flex h-[calc(100dvh-7.5rem)] min-h-[520px] w-full min-w-0 overflow-hidden rounded-2xl border border-white/[0.08] bg-[#0b0b0f] md:h-[calc(100dvh-3rem)]">
+      {backdropUrl ? (
+        <div
+          aria-hidden="true"
+          data-backdrop-dimmer={backdropDimmer}
+          className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        >
+          <img
+            src={backdropUrl}
+            alt=""
+            className="h-full w-full scale-110 object-cover object-center opacity-55 blur-2xl saturate-125"
+          />
+          <div
+            className={cn('absolute inset-0 transition-colors duration-300', BACKDROP_DIMMER_CLASSES[backdropDimmer])}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#09090b]/35 via-transparent to-[#09090b]/80" />
+        </div>
+      ) : null}
+
+      <div className="relative z-10 flex min-w-0 flex-1 flex-col">
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#101015]/90 px-3.5 py-2.5 backdrop-blur-md">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Button
-              variant="subtle"
-              size="icon"
-              aria-label="返回会话列表"
-              onClick={() => {
-                void stopActiveStream()
-                navigate('/chat')
-              }}
-            >
+            <Button variant="subtle" size="icon" aria-label="返回会话列表" onClick={handleExitSession}>
               <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             </Button>
             <div className="min-w-0 flex flex-col">
@@ -335,10 +324,7 @@ export function ChatWorkbenchPage() {
                     variant="subtle"
                     size="sm"
                     className="h-6 rounded-full border border-amber-400/25 bg-[var(--naro-amber-soft)] px-2 text-[11px] text-[var(--naro-amber-bright)]"
-                    onClick={() => {
-                      setInspectorTab('tree')
-                      setInspectorOpen(true)
-                    }}
+                    onClick={() => openInspector('tree')}
                   >
                     <GitBranch className="h-3 w-3" aria-hidden="true" />
                     <span className="max-w-28 truncate">{activeBranch.name}</span>
@@ -359,22 +345,21 @@ export function ChatWorkbenchPage() {
               bgmEnabled={bgmEnabled}
               speakingText={speakingText}
               onClearSpeaking={() => setSpeakingText(null)}
-              onSelectVoice={(voiceId) => {
-                setSelectedVoice(voiceId)
-                void handlePersistAudioPreference({ tts_voice: voiceId })
-              }}
-              onToggleBgm={(enabled) => {
-                setBgmEnabled(enabled)
-                void handlePersistAudioPreference({ bgm_enabled: enabled })
-              }}
+              onSelectVoice={(voiceId) => updateAudioPreference({ tts_voice: voiceId })}
+              onToggleBgm={(enabled) => updateAudioPreference({ bgm_enabled: enabled })}
             />
-
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="对话阅读偏好"
+              title="对话阅读偏好"
+              className="h-8 w-8 rounded-lg"
+              onClick={() => setPreferencesOpen(true)}
+            >
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            </Button>
             <Button variant="ghost" size="sm" onClick={toggleInspectorOpen}>
-              {inspectorOpen ? (
-                <PanelRightClose className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <PanelRightOpen className="h-4 w-4" aria-hidden="true" />
-              )}
+              <InspectorIcon className="h-4 w-4" aria-hidden="true" />
               <span className="hidden sm:inline">{inspectorOpen ? '收起工作台' : '工作台'}</span>
             </Button>
           </div>
@@ -388,24 +373,18 @@ export function ChatWorkbenchPage() {
             userName={session.control_panel?.user_name || user.username}
             messages={renderedMessages}
             isLoading={messagesQuery.isPending && renderedMessages.length === 0}
-            onForkFromMessage={(msgId) => {
-              setForkTargetId(msgId)
-              setForkName(`支线 ${(session.branches?.length ?? 1) + 1}`)
-            }}
-            onTruncateUntilMessage={(msgId) => setTruncateTargetId(msgId)}
-            onDeleteMessage={(msgId) => setDeleteTargetId(msgId)}
+            onForkFromMessage={(targetId) =>
+              setDialog({ kind: 'fork', targetId, name: `支线 ${(session.branches?.length ?? 1) + 1}` })
+            }
+            onTruncateUntilMessage={(targetId) => setDialog({ kind: 'truncate', targetId })}
+            onDeleteMessage={(targetId) => setDialog({ kind: 'delete', targetId })}
             onSpeakMessage={(msg) => setSpeakingText(msg.content ?? '')}
-            onInspectWorldbook={() => {
-              setInspectorTab('worldbook')
-              setInspectorOpen(true)
-            }}
-            onRetryLastPrompt={(prompt) => {
-              void handleSendMessage(prompt)
-            }}
+            onInspectWorldbook={() => openInspector('worldbook')}
+            onRetryLastPrompt={(prompt) => void handleSendMessage(prompt)}
           />
         </div>
 
-        <div className="border-t border-white/[0.08] bg-[#0e0e13]/95 px-3 py-2.5 md:px-5">
+        <div className="border-t border-white/[0.08] bg-[#0e0e13]/90 px-3 py-2.5 backdrop-blur-md md:px-5">
           <div className="mx-auto w-full max-w-[855px]">
             <ChatComposerBar
               sessionId={session.id}
@@ -413,10 +392,7 @@ export function ChatWorkbenchPage() {
               activeModelCost={activeModelCost}
               onSend={handleSendMessage}
               onOpenModelSelector={() => setModelSheetOpen(true)}
-              onOpenInspector={() => {
-                setInspectorTab('state')
-                setInspectorOpen(true)
-              }}
+              onOpenInspector={() => openInspector('state')}
             />
           </div>
         </div>
@@ -428,37 +404,41 @@ export function ChatWorkbenchPage() {
         characterBrief={session.character}
         mountedWorldbookIds={session.mounted_worldbook_ids ?? []}
         activePresetId={session.preset_id ?? null}
-        onUpdateMountedIds={handleUpdateMountedWorldbooks}
-        onSelectPreset={handleSelectPreset}
-        onBranchChanged={() => {
-          void invalidateSessionCaches()
-        }}
+        onUpdateMountedIds={(ids) =>
+          patchSession({ mounted_worldbook_ids: ids }, '会话挂载世界书已更新', '更新世界书挂载失败')
+        }
+        onSelectPreset={(id) =>
+          patchSession({ preset_id: id }, id ? '已切换会话酒馆预设' : '已恢复默认酒馆预设', '更新酒馆预设失败')
+        }
+        onBranchChanged={() => void invalidateSessionCaches()}
       />
 
       <ModelSelectorSheet
         open={modelSheetOpen}
         onOpenChange={setModelSheetOpen}
         selectedModelId={session.model_id ?? activeModel?.id ?? null}
-        onSelectModel={(model) => {
-          void handleSelectModel(model)
-        }}
+        onSelectModel={(model) =>
+          void patchSession({ model_id: model.id }, `已切换模型为 ${model.display_name}`, '切换模型失败', () =>
+            setModelSheetOpen(false),
+          )
+        }
       />
 
       <WorkbenchMessageDialogs
-        forkTargetId={forkTargetId}
-        forkName={forkName}
-        forking={forking}
-        onChangeForkName={setForkName}
-        onCloseFork={() => setForkTargetId(null)}
-        onConfirmFork={handleConfirmFork}
-        truncateTargetId={truncateTargetId}
-        truncating={truncating}
-        onCloseTruncate={() => setTruncateTargetId(null)}
-        onConfirmTruncate={handleConfirmTruncate}
-        deleteTargetId={deleteTargetId}
-        deleting={deleting}
-        onCloseDelete={() => setDeleteTargetId(null)}
-        onConfirmDelete={handleConfirmDeleteMessage}
+        forkTargetId={dialog?.kind === 'fork' ? dialog.targetId : null}
+        forkName={dialog?.kind === 'fork' ? dialog.name : ''}
+        forking={dialogBusy && dialog?.kind === 'fork'}
+        onChangeForkName={(name) => setDialog((d) => (d?.kind === 'fork' ? { ...d, name } : d))}
+        onCloseFork={() => setDialog(null)}
+        onConfirmFork={handleConfirmDialog}
+        truncateTargetId={dialog?.kind === 'truncate' ? dialog.targetId : null}
+        truncating={dialogBusy && dialog?.kind === 'truncate'}
+        onCloseTruncate={() => setDialog(null)}
+        onConfirmTruncate={handleConfirmDialog}
+        deleteTargetId={dialog?.kind === 'delete' ? dialog.targetId : null}
+        deleting={dialogBusy && dialog?.kind === 'delete'}
+        onCloseDelete={() => setDialog(null)}
+        onConfirmDelete={handleConfirmDialog}
       />
     </div>
   )

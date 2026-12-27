@@ -101,4 +101,13 @@
   .naro-ambient-aura {
     background: radial-gradient(640px circle at 18% 0%, rgba(245, 158, 11, 0.09), transparent 58%);
   }
+
+  .naro-scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .naro-scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
 }

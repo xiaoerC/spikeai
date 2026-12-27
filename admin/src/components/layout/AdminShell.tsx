@@ -152,8 +152,9 @@ export function AdminShell() {
 
   if (!hydrated) {
     return (
-      <div className="flex min-h-dvh w-full items-center justify-center bg-[var(--sa-bg)]">
-        <Spin size="large" tip="正在校验管理员会话…" />
+      <div className="flex min-h-dvh w-full flex-col items-center justify-center gap-3 bg-[var(--sa-bg)]">
+        <Spin size="large" />
+        <span className="text-xs text-[var(--sa-text-muted)]">正在校验管理员会话…</span>
       </div>
     )
   }

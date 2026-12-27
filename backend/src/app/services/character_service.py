@@ -13,6 +13,7 @@ import hashlib
 import json
 import re
 import uuid
+from collections import Counter
 from datetime import UTC, datetime
 from typing import Any, Final, Literal, cast
 
@@ -36,7 +37,7 @@ from app.models.character import (
     CharacterInteraction,
     CharacterMetrics,
 )
-from app.models.user import User
+from app.models.user import User, UserProfile
 from app.models.world_book import WorldBook, WorldBookEntry
 from app.schemas import character as sc
 from app.services.card_codec_service import (
@@ -109,6 +110,13 @@ async def _assemble_detail(
         c_stmt = select(func.count(WorldBookEntry.id)).where(WorldBookEntry.world_book_id == wb_id)
         wb_count = int((await db.execute(c_stmt)).scalar_one() or 0)
 
+    setting_char_count = sum(
+        len((getattr(char, col, "") or "").strip())
+        for col in (
+            "description", "personality", "scenario", "first_message",
+            "example_dialogues", "system_prompt", "post_history_instructions",
+        )
+    ) + sum(len((g or "").strip()) for g in (char.alternate_greetings or []))
     payload: dict[str, Any] = {name: getattr(char, name) for name in _DETAIL_SCALAR_FIELDS}
     payload.update(
         alternate_greetings=list(char.alternate_greetings or []),
@@ -124,6 +132,7 @@ async def _assemble_detail(
         metrics=build_metrics_dto(metrics), is_liked=is_liked, is_favorited=is_favorited,
         rating=user_rating, is_following_creator=is_following,
         world_book_id=wb_id, world_book_entry_count=wb_count,
+        setting_char_count=setting_char_count,
     )
     return sc.CharacterDetailData.model_validate(payload)
 
@@ -170,14 +179,46 @@ class CharacterService:
     """角色市场、创作者工坊与角色卡编解码导入导出领域服务。"""
 
     @staticmethod
+    async def get_market_summary(db: AsyncSession) -> sc.CharacterMarketSummaryData:
+        """实时聚合公开角色广场的剧情/绅士分区计数与热门标签 Top 12。"""
+        rows = (
+            await db.execute(
+                select(Character.is_nsfw, Character.tags).where(Character.status == "published")
+            )
+        ).all()
+        story_count, nsfw_count = 0, 0
+        tag_counter: Counter[str] = Counter()
+        for is_nsfw, tags in rows:
+            if is_nsfw:
+                nsfw_count += 1
+            else:
+                story_count += 1
+            if isinstance(tags, list):
+                for raw_tag in tags:
+                    if isinstance(raw_tag, str) and (cleaned := raw_tag.strip()):
+                        tag_counter[cleaned] += 1
+        hot_tags = [
+            sc.CharacterHotTagItem(tag=t, count=cnt)
+            for t, cnt in tag_counter.most_common(12)
+        ]
+        return sc.CharacterMarketSummaryData(
+            story_count=story_count,
+            nsfw_count=nsfw_count,
+            total_count=story_count + nsfw_count,
+            hot_tags=hot_tags,
+        )
+
+    @staticmethod
     async def list_characters(
         db: AsyncSession, *, current_user: User | None = None, keyword: str | None = None,
-        category: str | None = None, include_tags: list[str] | None = None,
-        exclude_tags: list[str] | None = None, sort: sc.CharacterSort = "hot",
-        creator_id: uuid.UUID | None = None, only_following: bool = False,
+        category: str | None = None, is_nsfw: bool | None = None,
+        include_tags: list[str] | None = None, exclude_tags: list[str] | None = None,
+        sort: sc.CharacterSort = "hot", creator_id: uuid.UUID | None = None,
+        creator_name: str | None = None, character_id: uuid.UUID | None = None,
+        only_following: bool = False, only_favorited: bool = False,
         mine: bool = False, page: int = 1, page_size: int = 20,
     ) -> PaginatedData[sc.CharacterListItem]:
-        """分页检索角色市场或本人创作者工坊, 支持三态标签筛选与多维排序。"""
+        """分页检索角色市场或本人创作者工坊, 支持分区、收藏、三态标签筛选与多维排序。"""
         filters: list[ColumnElement[bool]] = []
         if mine:
             if current_user is None:
@@ -187,6 +228,38 @@ class CharacterService:
             filters.append(Character.status == "published")
             if creator_id is not None:
                 filters.append(Character.creator_id == creator_id)
+
+        if character_id is not None:
+            filters.append(Character.id == character_id)
+        if is_nsfw is not None:
+            filters.append(Character.is_nsfw.is_(is_nsfw))
+
+        if creator_name and creator_name.strip():
+            esc_cn = (
+                creator_name.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+            )
+            c_stmt = select(UserProfile.user_id).where(
+                UserProfile.username.ilike(f"%{esc_cn}%", escape="\\")
+            )
+            matched_creators = list((await db.execute(c_stmt)).scalars().all())
+            if not matched_creators:
+                return PaginatedData[sc.CharacterListItem](
+                    items=[], total=0, page=page, page_size=page_size, has_more=False
+                )
+            filters.append(Character.creator_id.in_(matched_creators))
+
+        if only_favorited:
+            if current_user is None:
+                raise UnauthorizedException("按我的收藏筛选需要登录")
+            fav_stmt = select(CharacterInteraction.character_id).where(
+                CharacterInteraction.user_id == current_user.id,
+                CharacterInteraction.is_favorited.is_(True),
+            )
+            if not (fav_ids := list((await db.execute(fav_stmt)).scalars().all())):
+                return PaginatedData[sc.CharacterListItem](
+                    items=[], total=0, page=page, page_size=page_size, has_more=False
+                )
+            filters.append(Character.id.in_(fav_ids))
 
         if only_following:
             if current_user is None:
@@ -225,10 +298,16 @@ class CharacterService:
             ),
             else_=0.0,
         )
+        trend_expr = (
+            func.coalesce(CharacterMetrics.message_count, 0) * 2
+            + func.coalesce(CharacterMetrics.like_count, 0) * 5
+            + func.coalesce(CharacterMetrics.favorite_count, 0) * 8
+        )
         order_map: dict[sc.CharacterSort, tuple[ColumnElement[Any], ...]] = {
             "hot": (
                 desc(func.coalesce(CharacterMetrics.hot_score, 0.0)), desc(Character.created_at)
             ),
+            "trend": (desc(trend_expr), desc(Character.updated_at)),
             "latest": (desc(Character.created_at), desc(Character.id)),
             "rating": (
                 desc(avg_expr), desc(func.coalesce(CharacterMetrics.rating_count, 0)),
@@ -237,6 +316,7 @@ class CharacterService:
             "chats": (
                 desc(func.coalesce(CharacterMetrics.chat_count, 0)), desc(Character.created_at)
             ),
+            "random": (func.random(),),
         }
         stmt = (
             select(Character)

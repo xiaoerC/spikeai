@@ -920,7 +920,7 @@ export interface paths {
         };
         /**
          * 分页检索角色市场或本人创作者工坊
-         * @description 检索公开角色市场或本人创作者工坊, 支持三态标签筛选与多维排序。
+         * @description 检索公开角色市场或本人创作者工坊, 支持分区、收藏、精确查找与三态标签筛选。
          */
         get: operations["list_characters_api_v1_characters_get"];
         put?: never;
@@ -995,6 +995,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/characters/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取角色广场分区计数与热门标签摘要
+         * @description 实时统计公开角色广场的剧情卡/绅士卡数量与 Top 热门标签。
+         */
+        get: operations["get_character_market_summary_api_v1_characters_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/characters/{character_id}": {
         parameters: {
             query?: never;
@@ -1032,7 +1052,7 @@ export interface paths {
         };
         /**
          * 分页查询角色卡评论列表
-         * @description 分页返回未删除评论, 遵循角色可见性防 IDOR 保护。
+         * @description 分页返回未删除评论, 支持最新/最早排序并遵循角色可见性防 IDOR 保护。
          */
         get: operations["list_character_comments_api_v1_characters__character_id__comments_get"];
         put?: never;
@@ -1187,6 +1207,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/characters/{character_id}/tips": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取角色卡真实打赏榜
+         * @description 实时从不可变资金流水账本聚合角色卡打赏排行榜。
+         */
+        get: operations["list_character_tips_api_v1_characters__character_id__tips_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/chat/sessions": {
         parameters: {
             query?: never;
@@ -1205,6 +1245,26 @@ export interface paths {
          * @description 新建角色会话, 自动初始化默认主线分支、38 变量主控台、6-Tab 状态机与可选开场白。
          */
         post: operations["create_chat_session_api_v1_chat_sessions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/chat/sessions/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Chat Session Activity
+         * @description 查询当前用户近 7 日对话活跃柱状图、会话统计与最近一次续玩会话。
+         */
+        get: operations["get_chat_session_activity_api_v1_chat_sessions_activity_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -5721,6 +5781,28 @@ export interface components {
              */
             request_id?: string | null;
         };
+        /** ApiResponse[CharacterMarketSummaryData] */
+        ApiResponse_CharacterMarketSummaryData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["CharacterMarketSummaryData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
         /** ApiResponse[CharacterTipData] */
         ApiResponse_CharacterTipData_: {
             /**
@@ -5743,6 +5825,28 @@ export interface components {
              */
             request_id?: string | null;
         };
+        /** ApiResponse[CharacterTipLeaderboardData] */
+        ApiResponse_CharacterTipLeaderboardData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["CharacterTipLeaderboardData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
         /** ApiResponse[ChatMessageListData] */
         ApiResponse_ChatMessageListData_: {
             /**
@@ -5753,6 +5857,28 @@ export interface components {
             code?: number;
             /** @description 业务响应数据载荷 */
             data?: components["schemas"]["ChatMessageListData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[ChatSessionActivityData] */
+        ApiResponse_ChatSessionActivityData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["ChatSessionActivityData"] | null;
             /**
              * Message
              * @description 响应消息描述
@@ -7347,6 +7473,12 @@ export interface components {
              */
             created_at: string;
             /**
+             * Creator Level
+             * @description 评论者创作者等级
+             * @default 1
+             */
+            creator_level?: number;
+            /**
              * Id
              * Format: uuid
              * @description 评论 ID
@@ -7357,6 +7489,18 @@ export interface components {
              * @description 父评论 ID
              */
             parent_id?: string | null;
+            /**
+             * Player Level
+             * @description 评论者玩家等级
+             * @default 1
+             */
+            player_level?: number;
+            /**
+             * Tipped Total
+             * @description 评论者对该角色的累计打赏额
+             * @default 0
+             */
+            tipped_total?: number;
             /**
              * Updated At
              * Format: date-time
@@ -7739,6 +7883,12 @@ export interface components {
              */
             scenario?: string;
             /**
+             * Setting Char Count
+             * @description 人设与开场白设定总字数
+             * @default 0
+             */
+            setting_char_count?: number;
+            /**
              * Source Card Sha256
              * @description 导入角色卡内容摘要
              * @default
@@ -7790,6 +7940,22 @@ export interface components {
              * @description 绑定的单轨世界书 ID
              */
             world_book_id?: string | null;
+        };
+        /**
+         * CharacterHotTagItem
+         * @description 公开角色广场热门标签聚合项。
+         */
+        CharacterHotTagItem: {
+            /**
+             * Count
+             * @description 匹配公开角色数量
+             */
+            count: number;
+            /**
+             * Tag
+             * @description 标签名称
+             */
+            tag: string;
         };
         /**
          * CharacterImportData
@@ -7910,6 +8076,35 @@ export interface components {
             updated_at: string;
         };
         /**
+         * CharacterMarketSummaryData
+         * @description 角色广场分区统计与热门标签摘要。
+         */
+        CharacterMarketSummaryData: {
+            /**
+             * Hot Tags
+             * @description Top 热门标签及作品计数
+             */
+            hot_tags?: components["schemas"]["CharacterHotTagItem"][];
+            /**
+             * Nsfw Count
+             * @description 成人分区绅士卡数量
+             * @default 0
+             */
+            nsfw_count?: number;
+            /**
+             * Story Count
+             * @description 全年龄剧情卡数量
+             * @default 0
+             */
+            story_count?: number;
+            /**
+             * Total Count
+             * @description 公开上架角色总数
+             * @default 0
+             */
+            total_count?: number;
+        };
+        /**
          * CharacterMetricsData
          * @description 角色卡聚合互动指标与综合热度分。
          */
@@ -8013,6 +8208,86 @@ export interface components {
              * @description 角色卡累计获赏总额
              */
             tip_total_coins: number;
+        };
+        /**
+         * CharacterTipLeaderItem
+         * @description 角色卡打赏榜单单项。
+         */
+        CharacterTipLeaderItem: {
+            /**
+             * Avatar Url
+             * @description 玩家头像地址
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Last Tipped At
+             * Format: date-time
+             * @description 最近一次打赏时间 (UTC)
+             */
+            last_tipped_at: string;
+            /**
+             * Player Level
+             * @description 玩家等级
+             * @default 1
+             */
+            player_level?: number;
+            /**
+             * Tip Count
+             * @description 累计打赏次数
+             */
+            tip_count: number;
+            /**
+             * Total Amount
+             * @description 累计打赏金额
+             */
+            total_amount: number;
+            /**
+             * User Id
+             * Format: uuid
+             * @description 打赏玩家用户 ID
+             */
+            user_id: string;
+            /**
+             * Username
+             * @description 玩家昵称
+             */
+            username: string;
+        };
+        /**
+         * CharacterTipLeaderboardData
+         * @description 角色卡真实资金流水聚合打赏榜。
+         */
+        CharacterTipLeaderboardData: {
+            /**
+             * Character Id
+             * Format: uuid
+             * @description 角色卡 ID
+             */
+            character_id: string;
+            /**
+             * Items
+             * @description 按累计打赏额降序排列的 Top 榜单
+             */
+            items?: components["schemas"]["CharacterTipLeaderItem"][];
+            /**
+             * Total Coins
+             * @description 累计获赏总额
+             * @default 0
+             */
+            total_coins?: number;
+            /**
+             * Total Tip Count
+             * @description 累计打赏笔数
+             * @default 0
+             */
+            total_tip_count?: number;
+            /**
+             * Unique Supporters
+             * @description 参与打赏独立玩家人数
+             * @default 0
+             */
+            unique_supporters?: number;
         };
         /**
          * CharacterTipRequest
@@ -8147,6 +8422,23 @@ export interface components {
             tags?: string[] | null;
         };
         /**
+         * ChatDailyActivityPoint
+         * @description 用户单日对话活跃统计点。
+         */
+        ChatDailyActivityPoint: {
+            /**
+             * Day
+             * @description UTC 日期 YYYY-MM-DD
+             */
+            day: string;
+            /**
+             * Message Count
+             * @description 当日有效对话消息数
+             * @default 0
+             */
+            message_count?: number;
+        };
+        /**
          * ChatMessageData
          * @description 单条对话 DAG 消息节点响应载荷。
          */
@@ -8253,6 +8545,43 @@ export interface components {
              * Format: uuid
              */
             session_id: string;
+        };
+        /**
+         * ChatSessionActivityData
+         * @description 当前用户会话历史概览与近 7 日对话活跃统计。
+         */
+        ChatSessionActivityData: {
+            /**
+             * Active Sessions
+             * @description 未归档活跃会话数
+             * @default 0
+             */
+            active_sessions?: number;
+            /**
+             * Archived Sessions
+             * @description 已归档会话数
+             * @default 0
+             */
+            archived_sessions?: number;
+            /**
+             * Daily Counts
+             * @description 近 7 日按日升序对话轮次统计
+             */
+            daily_counts?: components["schemas"]["ChatDailyActivityPoint"][];
+            /** @description 最近一次活跃的未归档续玩会话 */
+            latest_session?: components["schemas"]["ChatSessionSummaryData"] | null;
+            /**
+             * Total Sessions
+             * @description 全部会话数
+             * @default 0
+             */
+            total_sessions?: number;
+            /**
+             * Week Total Messages
+             * @description 近 7 日累计消息轮次
+             * @default 0
+             */
+            week_total_messages?: number;
         };
         /**
          * ChatSessionDetailData
@@ -14604,11 +14933,15 @@ export interface operations {
             query?: {
                 keyword?: string | null;
                 category?: string | null;
+                is_nsfw?: boolean | null;
                 include_tags?: string[] | null;
                 exclude_tags?: string[] | null;
-                sort?: "hot" | "latest" | "rating" | "chats";
+                sort?: "hot" | "latest" | "rating" | "chats" | "trend" | "random";
                 creator_id?: string | null;
+                creator_name?: string | null;
+                character_id?: string | null;
                 only_following?: boolean;
+                only_favorited?: boolean;
                 mine?: boolean;
                 page?: number;
                 page_size?: number;
@@ -14769,6 +15102,26 @@ export interface operations {
             };
         };
     };
+    get_character_market_summary_api_v1_characters_summary_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CharacterMarketSummaryData_"];
+                };
+            };
+        };
+    };
     get_character_detail_api_v1_characters__character_id__get: {
         parameters: {
             query?: never;
@@ -14869,6 +15222,7 @@ export interface operations {
     list_character_comments_api_v1_characters__character_id__comments_get: {
         parameters: {
             query?: {
+                sort?: "latest" | "oldest";
                 page?: number;
                 page_size?: number;
             };
@@ -15171,6 +15525,39 @@ export interface operations {
             };
         };
     };
+    list_character_tips_api_v1_characters__character_id__tips_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                character_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CharacterTipLeaderboardData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     list_chat_sessions_api_v1_chat_sessions_get: {
         parameters: {
             query?: {
@@ -15234,6 +15621,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_chat_session_activity_api_v1_chat_sessions_activity_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_ChatSessionActivityData_"];
                 };
             };
         };

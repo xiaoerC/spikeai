@@ -22,6 +22,7 @@ from urllib.parse import urljoin, urlsplit
 
 import httpx
 
+from app.config import get_settings
 from app.core.errors import ForbiddenException
 
 type HostResolver = Callable[[str], Sequence[str]]
@@ -31,6 +32,15 @@ _SSRF_BLOCK_MESSAGE: Final[str] = "目标地址被 SSRF 安全策略拦截"
 _ALLOWED_SCHEMES: Final[frozenset[str]] = frozenset({"http", "https"})
 _OLLAMA_LOCAL_HOSTS: Final[frozenset[str]] = frozenset({"127.0.0.1", "localhost"})
 _OLLAMA_LOCAL_PORT: Final[int] = 11434
+_DEV_FAKE_IP_V4_NET: Final[ipaddress.IPv4Network] = ipaddress.IPv4Network("198.18.0.0/15")
+_DEV_FAKE_IP_V6_NET: Final[ipaddress.IPv6Network] = ipaddress.IPv6Network("fdfe:dcba:9876::/48")
+_INTERNAL_HOST_SUFFIXES: Final[tuple[str, ...]] = (
+    ".localhost",
+    ".local",
+    ".internal",
+    ".lan",
+    ".home.arpa",
+)
 
 _BLOCKED_IPV4_NETWORKS: Final[tuple[ipaddress.IPv4Network, ...]] = (
     ipaddress.IPv4Network("0.0.0.0/8"),
@@ -65,6 +75,19 @@ def _parse_ip_literal(value: str) -> IPAddress | None:
         return ipaddress.ip_address(candidate)
     except ValueError:
         return None
+
+
+def _is_dev_fake_ip_allowed(hostname: str, ip_obj: IPAddress) -> bool:
+    """非生产且显式开启 ``ALLOW_FAKE_IP_PROXY_DNS`` 时放行 TUN 代理公网域名 Fake-IP。"""
+    settings = get_settings()
+    if settings.APP_ENV == "production" or not settings.ALLOW_FAKE_IP_PROXY_DNS:
+        return False
+    lowered = hostname.lower().rstrip(".")
+    if "." not in lowered or lowered.endswith(_INTERNAL_HOST_SUFFIXES):
+        return False
+    if isinstance(ip_obj, ipaddress.IPv4Address):
+        return ip_obj in _DEV_FAKE_IP_V4_NET
+    return ip_obj in _DEV_FAKE_IP_V6_NET
 
 
 def _is_blocked_ip(ip_obj: IPAddress) -> bool:
@@ -179,7 +202,9 @@ def validate_outbound_url(
 
     for raw_ip in resolved_ips:
         ip_obj = _parse_ip_literal(raw_ip)
-        if ip_obj is None or _is_blocked_ip(ip_obj):
+        if ip_obj is None:
+            raise _raise_blocked("blocked_resolved_ip")
+        if _is_blocked_ip(ip_obj) and not _is_dev_fake_ip_allowed(hostname, ip_obj):
             raise _raise_blocked("blocked_resolved_ip")
 
     return normalized

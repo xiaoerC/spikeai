@@ -11,19 +11,20 @@ import {
   PanelLeftOpen,
   PanelRightOpen,
   Search,
+  Settings,
   Sparkles,
   User,
 } from 'lucide-react'
-import { type ReactNode, useCallback, useEffect, useRef } from 'react'
+import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router'
+import { SearchCommandModal } from '@/components/layout/SearchCommandModal'
+import { UserPreferencesModal } from '@/components/layout/UserPreferencesModal'
 import { Button } from '@/components/primitives/Button'
 import { queryKeys } from '@/services/queryKeys'
 import { fetchWalletBalance } from '@/services/userWalletApi'
 import { useAuthStore } from '@/stores/authStore'
 import { useUiStore } from '@/stores/uiStore'
 import { cn } from '@/utils/cn'
-
-const FOCUS_MARKET_SEARCH_EVENT = 'naro:focus-market-search'
 
 interface NavItem {
   id: string
@@ -44,7 +45,19 @@ function isNavItemActive(pathname: string, itemPath: string): boolean {
   if (itemPath === '/') {
     return pathname === '/'
   }
+  if (itemPath === '/history') {
+    return (
+      pathname === '/history' ||
+      pathname.startsWith('/history/') ||
+      pathname === '/character-cards' ||
+      pathname.startsWith('/character-cards/')
+    )
+  }
   return pathname === itemPath || pathname.startsWith(`${itemPath}/`)
+}
+
+function isChatSessionRoute(pathname: string): boolean {
+  return /^\/chat\/[^/]+/.test(pathname)
 }
 
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -64,21 +77,27 @@ function formatStarCoins(amount: number): string {
 
 /**
  * 叙梦 Naro 四断点自适应暗夜暖金主壳层：
- * - `< 768px`：顶部品牌与账号栏 + 底部固定 5-Tab 安全区玻璃导航栏
+ * - `< 768px`：顶部品牌、偏好与账号栏 + 底部固定安全区玻璃导航栏
  * - `768px–1279px`：左侧自动收起为 `64px` 图标轨
- * - `>= 1280px`：左侧 `224px` 可折叠导航栏（折叠后 `64px`），底部展示登录态与星元余额
- * - 支持键盘 `/` 快捷导航至发现页并聚焦搜索框，以及沉浸专注态全画幅展开
+ * - `>= 1280px`：左侧 `224px` 可折叠导航栏（折叠后 `64px`），进入 `/chat/:sessionId` 剧场时默认收敛为 `64px` 专注图标轨并支持临时展开
+ * - 支持键盘 `/` 唤起全局命令搜索弹窗、全局偏好设置弹窗以及沉浸专注态全画幅展开
  */
 export function AppShell() {
   const location = useLocation()
   const navigate = useNavigate()
-  const focusTimerRef = useRef<number | null>(null)
+  const inChatSession = isChatSessionRoute(location.pathname)
+  const chatSessionRouteKey = `${location.pathname}:${location.key}`
+  const [expandedChatRouteKey, setExpandedChatRouteKey] = useState<string | null>(null)
 
   const sidebarCollapsed = useUiStore((state) => state.sidebarCollapsed)
   const toggleSidebarCollapsed = useUiStore((state) => state.toggleSidebarCollapsed)
   const immersiveFocus = useUiStore((state) => state.immersiveFocus)
   const toggleImmersiveFocus = useUiStore((state) => state.toggleImmersiveFocus)
   const toggleInspectorOpen = useUiStore((state) => state.toggleInspectorOpen)
+  const searchCommandOpen = useUiStore((state) => state.searchCommandOpen)
+  const setSearchCommandOpen = useUiStore((state) => state.setSearchCommandOpen)
+  const preferencesOpen = useUiStore((state) => state.preferencesOpen)
+  const setPreferencesOpen = useUiStore((state) => state.setPreferencesOpen)
 
   const user = useAuthStore((state) => state.user)
   const authModalOpen = useAuthStore((state) => state.authModalOpen)
@@ -92,68 +111,65 @@ export function AppShell() {
 
   const starCoins = walletQuery.data?.star_coins ?? user?.star_coins ?? 0
   const userInitial = (user?.username?.trim().slice(0, 1) || '梦').toUpperCase()
+  const chatSidebarExpanded = inChatSession && expandedChatRouteKey === chatSessionRouteKey
+  const effectiveSidebarCollapsed = inChatSession ? !chatSidebarExpanded : sidebarCollapsed
 
-  const triggerMarketSearchFocus = useCallback(() => {
-    const dispatchFocus = () => {
-      window.dispatchEvent(new CustomEvent(FOCUS_MARKET_SEARCH_EVENT))
-    }
-
-    if (location.pathname !== '/') {
-      navigate('/')
-      dispatchFocus()
-      if (focusTimerRef.current !== null) {
-        window.clearTimeout(focusTimerRef.current)
-      }
-      focusTimerRef.current = window.setTimeout(() => {
-        dispatchFocus()
-        focusTimerRef.current = null
-      }, 80)
+  const handleToggleSidebar = useCallback(() => {
+    if (inChatSession) {
+      setExpandedChatRouteKey((prev) => (prev === chatSessionRouteKey ? null : chatSessionRouteKey))
       return
     }
-    dispatchFocus()
-  }, [location.pathname, navigate])
+    toggleSidebarCollapsed()
+  }, [chatSessionRouteKey, inChatSession, toggleSidebarCollapsed])
 
   useEffect(() => {
     const handleGlobalKeyDown = (event: KeyboardEvent) => {
       if (event.key !== '/' || event.ctrlKey || event.metaKey || event.altKey) {
         return
       }
-      if (authModalOpen || isEditableTarget(event.target)) {
+      if (authModalOpen || searchCommandOpen || preferencesOpen || isEditableTarget(event.target)) {
         return
       }
       event.preventDefault()
-      triggerMarketSearchFocus()
+      event.stopPropagation()
+      setSearchCommandOpen(true)
     }
 
     window.addEventListener('keydown', handleGlobalKeyDown)
     return () => {
       window.removeEventListener('keydown', handleGlobalKeyDown)
-      if (focusTimerRef.current !== null) {
-        window.clearTimeout(focusTimerRef.current)
-      }
     }
-  }, [authModalOpen, triggerMarketSearchFocus])
+  }, [authModalOpen, preferencesOpen, searchCommandOpen, setSearchCommandOpen])
 
   return (
     <div className="naro-ambient-aura flex min-h-dvh w-full bg-[var(--naro-bg)] text-[var(--naro-text)]">
       {!immersiveFocus ? (
         <aside
           aria-label="主导航侧边栏"
+          data-rail-mode={effectiveSidebarCollapsed ? 'icon' : 'expanded'}
           className={cn(
             'hidden md:sticky md:top-0 md:flex md:h-dvh md:shrink-0 md:flex-col',
             'border-r border-white/[0.08] bg-[var(--naro-sidebar)] transition-[width] duration-200 overscroll-contain',
-            sidebarCollapsed ? 'md:w-16 xl:w-16' : 'md:w-16 xl:w-56',
+            effectiveSidebarCollapsed ? 'md:w-16 xl:w-16' : 'md:w-16 xl:w-56',
           )}
         >
-          <div className="flex h-14 items-center justify-between gap-2 border-b border-white/[0.06] px-3">
+          <div
+            className={cn(
+              'flex h-14 items-center gap-2 border-b border-white/[0.06] px-3',
+              effectiveSidebarCollapsed ? 'justify-center' : 'justify-between',
+            )}
+          >
             <Link
               to="/"
-              className="flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+              className={cn(
+                'flex min-w-0 items-center gap-2.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60',
+                effectiveSidebarCollapsed && 'xl:hidden',
+              )}
             >
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border border-amber-400/30 bg-[var(--naro-amber-soft)] text-[var(--naro-amber-bright)]">
                 <Sparkles className="h-4 w-4" aria-hidden="true" />
               </div>
-              <div className={cn('hidden min-w-0 flex-col', sidebarCollapsed ? 'xl:hidden' : 'xl:flex')}>
+              <div className={cn('hidden min-w-0 flex-col', effectiveSidebarCollapsed ? 'xl:hidden' : 'xl:flex')}>
                 <span className="truncate text-sm font-semibold tracking-tight text-[var(--naro-text)]">叙梦 Naro</span>
                 <span className="truncate text-[11px] text-[var(--naro-text-muted)]">Obsidian Narrative</span>
               </div>
@@ -161,11 +177,11 @@ export function AppShell() {
             <Button
               variant="subtle"
               size="icon"
-              aria-label={sidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'}
-              className="hidden h-8 w-8 xl:inline-flex"
-              onClick={toggleSidebarCollapsed}
+              aria-label={effectiveSidebarCollapsed ? '展开侧边栏' : '折叠侧边栏'}
+              className="hidden h-8 w-8 shrink-0 xl:inline-flex"
+              onClick={handleToggleSidebar}
             >
-              {sidebarCollapsed ? (
+              {effectiveSidebarCollapsed ? (
                 <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
               ) : (
                 <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
@@ -178,20 +194,22 @@ export function AppShell() {
               variant="ghost"
               size="md"
               aria-label="全局快捷搜索（按 / 键）"
-              onClick={triggerMarketSearchFocus}
+              onClick={() => setSearchCommandOpen(true)}
               className={cn(
                 'h-9 w-full justify-center border-white/[0.08] bg-white/[0.03] px-2.5 text-[var(--naro-text-secondary)]',
-                !sidebarCollapsed && 'xl:justify-between xl:px-3',
+                !effectiveSidebarCollapsed && 'xl:justify-between xl:px-3',
               )}
             >
               <span className="inline-flex min-w-0 items-center gap-2">
                 <Search className="h-3.5 w-3.5 shrink-0 text-[var(--naro-amber-bright)]" aria-hidden="true" />
-                <span className={cn('hidden truncate text-xs', !sidebarCollapsed && 'xl:inline')}>搜索角色</span>
+                <span className={cn('hidden truncate text-xs', !effectiveSidebarCollapsed && 'xl:inline')}>
+                  搜索角色
+                </span>
               </span>
               <kbd
                 className={cn(
                   'hidden rounded-md border border-white/[0.12] bg-white/[0.05] px-1.5 py-0.5 font-mono text-[10px] text-[var(--naro-text-muted)]',
-                  !sidebarCollapsed && 'xl:inline-block',
+                  !effectiveSidebarCollapsed && 'xl:inline-block',
                 )}
               >
                 /
@@ -212,13 +230,15 @@ export function AppShell() {
                   onClick={() => navigate(item.path)}
                   className={cn(
                     'h-10 w-full justify-center px-2.5',
-                    !sidebarCollapsed && 'xl:justify-start xl:px-3',
+                    !effectiveSidebarCollapsed && 'xl:justify-start xl:px-3',
                     active &&
                       'border border-amber-400/25 bg-[var(--naro-amber-soft)] text-[var(--naro-amber-bright)] hover:bg-amber-500/20',
                   )}
                 >
                   {item.icon}
-                  <span className={cn('hidden truncate text-sm', !sidebarCollapsed && 'xl:inline')}>{item.label}</span>
+                  <span className={cn('hidden truncate text-sm', !effectiveSidebarCollapsed && 'xl:inline')}>
+                    {item.label}
+                  </span>
                 </Button>
               )
             })}
@@ -231,20 +251,45 @@ export function AppShell() {
                 size="md"
                 aria-label="打开检视面板"
                 onClick={toggleInspectorOpen}
-                className={cn('h-9 w-full justify-center px-2.5', !sidebarCollapsed && 'xl:justify-start xl:px-3')}
+                className={cn(
+                  'h-9 w-full justify-center px-2.5',
+                  !effectiveSidebarCollapsed && 'xl:justify-start xl:px-3',
+                )}
               >
                 <PanelRightOpen className="h-4 w-4" aria-hidden="true" />
-                <span className={cn('hidden truncate text-xs', !sidebarCollapsed && 'xl:inline')}>上下文检视</span>
+                <span className={cn('hidden truncate text-xs', !effectiveSidebarCollapsed && 'xl:inline')}>
+                  上下文检视
+                </span>
               </Button>
               <Button
                 variant="subtle"
                 size="md"
                 aria-label="进入沉浸专注模式"
                 onClick={toggleImmersiveFocus}
-                className={cn('h-9 w-full justify-center px-2.5', !sidebarCollapsed && 'xl:justify-start xl:px-3')}
+                className={cn(
+                  'h-9 w-full justify-center px-2.5',
+                  !effectiveSidebarCollapsed && 'xl:justify-start xl:px-3',
+                )}
               >
                 <Maximize2 className="h-4 w-4" aria-hidden="true" />
-                <span className={cn('hidden truncate text-xs', !sidebarCollapsed && 'xl:inline')}>沉浸专注</span>
+                <span className={cn('hidden truncate text-xs', !effectiveSidebarCollapsed && 'xl:inline')}>
+                  沉浸专注
+                </span>
+              </Button>
+              <Button
+                variant="subtle"
+                size="md"
+                aria-label="全局偏好设置"
+                onClick={() => setPreferencesOpen(true)}
+                className={cn(
+                  'h-9 w-full justify-center px-2.5',
+                  !effectiveSidebarCollapsed && 'xl:justify-start xl:px-3',
+                )}
+              >
+                <Settings className="h-4 w-4" aria-hidden="true" />
+                <span className={cn('hidden truncate text-xs', !effectiveSidebarCollapsed && 'xl:inline')}>
+                  全局设置
+                </span>
               </Button>
             </div>
 
@@ -257,7 +302,7 @@ export function AppShell() {
                   onClick={() => navigate('/profile')}
                   className={cn(
                     'h-auto w-full justify-center rounded-xl border-white/[0.08] bg-white/[0.03] px-2 py-2',
-                    !sidebarCollapsed && 'xl:justify-start xl:px-2.5',
+                    !effectiveSidebarCollapsed && 'xl:justify-start xl:px-2.5',
                   )}
                 >
                   <div className="flex h-7 w-7 shrink-0 items-center justify-center overflow-hidden rounded-full border border-amber-400/35 bg-[var(--naro-amber-soft)] text-xs font-semibold text-[var(--naro-amber-bright)]">
@@ -270,7 +315,7 @@ export function AppShell() {
                   <div
                     className={cn(
                       'hidden min-w-0 flex-1 flex-col items-start gap-0.5 text-left',
-                      !sidebarCollapsed && 'xl:flex',
+                      !effectiveSidebarCollapsed && 'xl:flex',
                     )}
                   >
                     <span className="max-w-full truncate text-xs font-medium text-[var(--naro-text)]">
@@ -288,10 +333,12 @@ export function AppShell() {
                   size="md"
                   aria-label="登录或注册"
                   onClick={() => openAuthModal('login')}
-                  className={cn('h-9 w-full justify-center px-2', !sidebarCollapsed && 'xl:px-3')}
+                  className={cn('h-9 w-full justify-center px-2', !effectiveSidebarCollapsed && 'xl:px-3')}
                 >
                   <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span className={cn('hidden truncate text-xs', !sidebarCollapsed && 'xl:inline')}>登录 / 注册</span>
+                  <span className={cn('hidden truncate text-xs', !effectiveSidebarCollapsed && 'xl:inline')}>
+                    登录 / 注册
+                  </span>
                 </Button>
               )}
             </div>
@@ -331,6 +378,15 @@ export function AppShell() {
                   登录 / 注册
                 </Button>
               )}
+              <Button
+                variant="subtle"
+                size="icon"
+                aria-label="全局偏好设置"
+                onClick={() => setPreferencesOpen(true)}
+                className="h-8 w-8"
+              >
+                <Settings className="h-4 w-4" aria-hidden="true" />
+              </Button>
               <Button
                 variant="subtle"
                 size="icon"
@@ -389,6 +445,9 @@ export function AppShell() {
           </div>
         </nav>
       ) : null}
+
+      <SearchCommandModal open={searchCommandOpen} onOpenChange={setSearchCommandOpen} />
+      <UserPreferencesModal open={preferencesOpen} onOpenChange={setPreferencesOpen} />
     </div>
   )
 }

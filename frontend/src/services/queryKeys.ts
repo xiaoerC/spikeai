@@ -9,15 +9,18 @@ export const queryKeys = {
   wallet: () => ['wallet', 'balance'] as const,
   walletTransactions: (params?: Record<string, unknown>) =>
     params ? (['wallet', 'transactions', params] as const) : (['wallet', 'transactions'] as const),
+  characterMarketSummary: () => ['characters', 'summary'] as const,
   characters: (params?: Record<string, unknown>) =>
     params ? (['characters', 'list', params] as const) : (['characters', 'list'] as const),
   myCharacters: (params?: Record<string, unknown>) =>
     params ? (['characters', 'mine', params] as const) : (['characters', 'mine'] as const),
   character: (characterId: string) => ['characters', 'detail', characterId] as const,
-  characterComments: (characterId: string, page?: number) =>
+  characterTips: (characterId: string) => ['characters', 'tips', characterId] as const,
+  characterComments: (characterId: string, page?: number, sort?: string) =>
     page !== undefined
-      ? (['characters', 'comments', characterId, page] as const)
+      ? (['characters', 'comments', characterId, page, sort ?? 'latest'] as const)
       : (['characters', 'comments', characterId] as const),
+  sessionActivity: () => ['chat', 'sessions', 'activity'] as const,
   sessions: (params?: Record<string, unknown>) =>
     params ? (['chat', 'sessions', params] as const) : (['chat', 'sessions'] as const),
   sessionDetail: (sessionId: string) => ['chat', 'session', sessionId] as const,

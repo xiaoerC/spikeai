@@ -142,14 +142,19 @@ async def count_creator_followers(db: AsyncSession, creator_id: uuid.UUID) -> in
 
 
 def _comment_dto(
-    comment: CharacterComment, profiles: dict[uuid.UUID, UserProfile]
+    comment: CharacterComment,
+    profiles: dict[uuid.UUID, UserProfile],
+    tipped_map: dict[uuid.UUID, int] | None = None,
 ) -> sc.CharacterCommentData:
-    """装配单条角色评论视图模型。"""
+    """装配单条角色评论视图模型, 附带评论者等级与对该角色的累计打赏额。"""
     prof = profiles.get(comment.user_id)
     return sc.CharacterCommentData(
         id=comment.id, character_id=comment.character_id, user_id=comment.user_id,
         username=prof.username if prof is not None else "匿名旅人",
         avatar_url=prof.avatar_url if prof is not None else "",
+        player_level=prof.player_level if prof is not None else 1,
+        creator_level=prof.creator_level if prof is not None else 1,
+        tipped_total=(tipped_map or {}).get(comment.user_id, 0),
         parent_id=comment.parent_id, content=comment.content,
         created_at=comment.created_at, updated_at=comment.updated_at,
     )
@@ -287,9 +292,10 @@ class CharacterInteractionService:
     @staticmethod
     async def list_comments(
         db: AsyncSession, character_id: uuid.UUID, *,
-        current_user: User | None = None, page: int = 1, page_size: int = 20,
+        current_user: User | None = None, sort: sc.CharacterCommentSort = "latest",
+        page: int = 1, page_size: int = 20,
     ) -> PaginatedData[sc.CharacterCommentData]:
-        """分页查询角色卡有效评论列表 (遵循角色可见性防 IDOR)。"""
+        """分页查询角色卡有效评论列表 (支持最新/最早排序并附带评论者等级与打赏额)。"""
         await load_viewable_character(db, character_id, current_user)
         conds = (
             CharacterComment.character_id == character_id,
@@ -299,16 +305,91 @@ class CharacterInteractionService:
             (await db.execute(select(func.count(CharacterComment.id)).where(*conds))).scalar_one()
             or 0
         )
+        order_cols = (
+            (CharacterComment.created_at.asc(), CharacterComment.id.asc())
+            if sort == "oldest"
+            else (CharacterComment.created_at.desc(), CharacterComment.id.desc())
+        )
         stmt = (
-            select(CharacterComment).where(*conds)
-            .order_by(CharacterComment.created_at.desc(), CharacterComment.id.desc())
+            select(CharacterComment).where(*conds).order_by(*order_cols)
             .offset((page - 1) * page_size).limit(page_size)
         )
         rows = list((await db.execute(stmt)).scalars().all())
-        profiles = await load_user_profiles(db, {r.user_id for r in rows})
+        user_ids = {r.user_id for r in rows}
+        profiles = await load_user_profiles(db, user_ids)
+        tipped_map: dict[uuid.UUID, int] = {}
+        if user_ids:
+            tip_stmt = (
+                select(WalletTransaction.user_id, func.sum(func.abs(WalletTransaction.amount)))
+                .where(
+                    WalletTransaction.tx_type == "tip_send",
+                    WalletTransaction.reference_type == "character",
+                    WalletTransaction.reference_id == str(character_id),
+                    WalletTransaction.user_id.in_(user_ids),
+                )
+                .group_by(WalletTransaction.user_id)
+            )
+            tipped_map = {
+                uid: int(total_amt or 0) for uid, total_amt in (await db.execute(tip_stmt)).all()
+            }
         return PaginatedData[sc.CharacterCommentData](
-            items=[_comment_dto(r, profiles) for r in rows], total=total, page=page,
+            items=[_comment_dto(r, profiles, tipped_map) for r in rows], total=total, page=page,
             page_size=page_size, has_more=(page * page_size) < total,
+        )
+
+    @staticmethod
+    async def list_tip_leaderboard(
+        db: AsyncSession, character_id: uuid.UUID, *,
+        current_user: User | None = None, limit: int = 10,
+    ) -> sc.CharacterTipLeaderboardData:
+        """从不可变资金流水账本实时聚合角色卡打赏排行榜。"""
+        await load_viewable_character(db, character_id, current_user)
+        base_conds = (
+            WalletTransaction.tx_type == "tip_send",
+            WalletTransaction.reference_type == "character",
+            WalletTransaction.reference_id == str(character_id),
+        )
+        agg_stmt = select(
+            func.coalesce(func.sum(func.abs(WalletTransaction.amount)), 0),
+            func.count(WalletTransaction.id),
+            func.count(func.distinct(WalletTransaction.user_id)),
+        ).where(*base_conds)
+        total_coins, total_tips, unique_supporters = (await db.execute(agg_stmt)).one()
+
+        top_stmt = (
+            select(
+                WalletTransaction.user_id,
+                func.sum(func.abs(WalletTransaction.amount)).label("amt"),
+                func.count(WalletTransaction.id).label("cnt"),
+                func.max(WalletTransaction.created_at).label("last_at"),
+            )
+            .where(*base_conds)
+            .group_by(WalletTransaction.user_id)
+            .order_by(func.sum(func.abs(WalletTransaction.amount)).desc())
+            .limit(limit)
+        )
+        top_rows = (await db.execute(top_stmt)).all()
+        profiles = await load_user_profiles(db, {r[0] for r in top_rows})
+        items: list[sc.CharacterTipLeaderItem] = []
+        for uid, amt, cnt, last_at in top_rows:
+            prof = profiles.get(uid)
+            items.append(
+                sc.CharacterTipLeaderItem(
+                    user_id=uid,
+                    username=prof.username if prof is not None else "匿名旅人",
+                    avatar_url=prof.avatar_url if prof is not None else "",
+                    player_level=prof.player_level if prof is not None else 1,
+                    total_amount=int(amt or 0),
+                    tip_count=int(cnt or 0),
+                    last_tipped_at=last_at or datetime.now(UTC),
+                )
+            )
+        return sc.CharacterTipLeaderboardData(
+            character_id=character_id,
+            total_coins=int(total_coins or 0),
+            total_tip_count=int(total_tips or 0),
+            unique_supporters=int(unique_supporters or 0),
+            items=items,
         )
 
     @staticmethod

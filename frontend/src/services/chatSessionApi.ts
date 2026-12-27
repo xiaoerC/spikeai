@@ -5,6 +5,12 @@ export type ChatSessionListQuery = NonNullable<
   operations['list_chat_sessions_api_v1_chat_sessions_get']['parameters']['query']
 >
 
+/** 查询当前用户近 7 日对话活跃柱状图、会话统计与最近一次续玩会话（`GET /api/v1/chat/sessions/activity`）。 */
+export async function fetchChatSessionActivity(signal?: AbortSignal): Promise<ApiSchema<'ChatSessionActivityData'>> {
+  const response = await http.get<ApiSchema<'ChatSessionActivityData'>>('/chat/sessions/activity', { signal })
+  return response.data
+}
+
 /** 分页查询当前用户的历史对话会话列表（`GET /api/v1/chat/sessions`）。 */
 export async function fetchChatSessions(
   params?: ChatSessionListQuery,

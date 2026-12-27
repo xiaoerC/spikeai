@@ -10,7 +10,7 @@ Usage:
 from __future__ import annotations
 
 import uuid
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -30,8 +30,10 @@ from app.models.tavern import TavernPreset
 from app.models.user import UserProfile
 from app.schemas.chat import (
     CharacterBriefData,
+    ChatDailyActivityPoint,
     ChatMessageData,
     ChatMessageListData,
+    ChatSessionActivityData,
     ChatSessionDetailData,
     ChatSessionSummaryData,
     ControlPanelData,
@@ -182,6 +184,69 @@ def _build_initial_session_records(
 
 class ChatSessionService:
     """C 端对话会话、消息链、主控台与叙事状态机领域服务。"""
+
+    @staticmethod
+    async def get_session_activity(
+        db: AsyncSession,
+        user_id: uuid.UUID,
+    ) -> ChatSessionActivityData:
+        """汇总当前用户会话数、最近续玩会话与近 7 日每日对话消息柱状图。"""
+        all_sessions = list(
+            (
+                await db.execute(
+                    select(ChatSession)
+                    .where(ChatSession.user_id == user_id)
+                    .order_by(
+                        ChatSession.last_message_at.desc().nullslast(),
+                        ChatSession.updated_at.desc(),
+                    )
+                )
+            ).scalars().all()
+        )
+        total_sessions = len(all_sessions)
+        archived_sessions = sum(1 for s in all_sessions if s.is_archived)
+        active_sessions = total_sessions - archived_sessions
+        latest_row = next((s for s in all_sessions if not s.is_archived), None)
+        latest_summary: ChatSessionSummaryData | None = None
+        if latest_row is not None:
+            char = (
+                await db.execute(select(Character).where(Character.id == latest_row.character_id))
+            ).scalar_one_or_none()
+            latest_summary = _to_session_summary(latest_row, char)
+
+        today = datetime.now(UTC).date()
+        days = [today - timedelta(days=offset) for offset in range(6, -1, -1)]
+        since_dt = datetime.combine(days[0], datetime.min.time(), tzinfo=UTC)
+        day_counts: dict[str, int] = {d.isoformat(): 0 for d in days}
+
+        if all_sessions:
+            sess_ids = [s.id for s in all_sessions]
+            msg_times = (
+                await db.execute(
+                    select(ChatMessage.created_at).where(
+                        ChatMessage.session_id.in_(sess_ids),
+                        ChatMessage.is_deleted.is_(False),
+                        ChatMessage.created_at >= since_dt,
+                    )
+                )
+            ).scalars().all()
+            for ts in msg_times:
+                if ts is not None:
+                    day_key = ts.astimezone(UTC).date().isoformat()
+                    if day_key in day_counts:
+                        day_counts[day_key] += 1
+
+        daily_points = [
+            ChatDailyActivityPoint(day=k, message_count=v) for k, v in day_counts.items()
+        ]
+        return ChatSessionActivityData(
+            total_sessions=total_sessions,
+            active_sessions=active_sessions,
+            archived_sessions=archived_sessions,
+            week_total_messages=sum(p.message_count for p in daily_points),
+            daily_counts=daily_points,
+            latest_session=latest_summary,
+        )
 
     @staticmethod
     async def list_sessions(

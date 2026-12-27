@@ -1,6 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { MemoryRouter, Route, Routes } from 'react-router'
+import { MemoryRouter, Route, Routes, useLocation } from 'react-router'
+import { toast } from 'sonner'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // 补齐 happy-dom 中 Node.prototype.nodeName 与真实浏览器 DOM 规范的差异，使 DOMPurify 原生净化链路在单测中正常运行
@@ -30,6 +31,7 @@ import type { ApiSchema } from '@/types/api'
 vi.mock('@/services/characterApi', () => ({
   fetchCharacterDetail: vi.fn(),
   fetchCharacterComments: vi.fn(),
+  fetchCharacterTipLeaderboard: vi.fn(),
   toggleCharacterLike: vi.fn(),
   toggleCharacterFavorite: vi.fn(),
   rateCharacter: vi.fn(),
@@ -40,22 +42,14 @@ vi.mock('@/services/characterApi', () => ({
   exportCharacterCardFile: vi.fn(),
 }))
 
-vi.mock('@/services/chatSessionApi', () => ({
-  createChatSession: vi.fn(),
-}))
-
-vi.mock('sonner', () => ({
-  toast: {
-    success: vi.fn(),
-    error: vi.fn(),
-    info: vi.fn(),
-  },
-}))
+vi.mock('@/services/chatSessionApi', () => ({ createChatSession: vi.fn() }))
+vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn(), info: vi.fn() } }))
 
 const CHARACTER_ID = '11111111-1111-4111-8111-111111111111'
 const CREATOR_ID = '22222222-2222-4222-8222-222222222222'
 const CURRENT_USER_ID = '33333333-3333-4333-8333-333333333333'
 const COMMENT_ID = '44444444-4444-4444-8444-444444444444'
+const SUPPORTER_ID = '66666666-6666-4666-8666-666666666666'
 
 function createMockUser(): ApiSchema<'UserProfileData'> {
   return {
@@ -96,7 +90,7 @@ function createMockDetail(overrides?: Partial<ApiSchema<'CharacterDetailData'>>)
     avatar_url: '',
     banner_url: '',
     prologue_html:
-      '<section><h2>深渊回响</h2><p onclick="window.__xss = 1">浓雾漫过钟楼台阶。</p><script>window.__injected = true</script></section>',
+      '<section><h2>深渊回响</h2><p onclick="window.__xss = 1">浓雾漫过钟楼台阶。</p><img src="x" onerror="window.__injected = true" /></section>',
     first_message: '“夜安，旅人。你的提灯已经熄灭很久了。”',
     alternate_greetings: ['“雨声太大了，先到钟楼门廊下避一避吧。”'],
     description: '赛琳是雾都旧城区的最后一位守灯人，随身携带一枚能照见记忆残影的琥珀油灯。',
@@ -104,16 +98,11 @@ function createMockDetail(overrides?: Partial<ApiSchema<'CharacterDetailData'>>)
     scenario: '工业蒸汽与神秘学交织的雨夜孤城。',
     creator_notes: '建议配合长上下文预设游玩。',
     tags: ['奇幻', '悬疑', '治愈'],
+    setting_char_count: 4200,
     world_book_entry_count: 14,
     created_at: '2026-01-02T00:00:00Z',
     updated_at: '2026-01-03T00:00:00Z',
-    creator: {
-      user_id: CREATOR_ID,
-      username: '墨迹工坊',
-      avatar_url: '',
-      creator_level: 4,
-      follower_count: 328,
-    },
+    creator: { user_id: CREATOR_ID, username: '墨迹工坊', avatar_url: '', creator_level: 4, follower_count: 328 },
     metrics: {
       average_rating: 4.6,
       chat_count: 84,
@@ -124,7 +113,7 @@ function createMockDetail(overrides?: Partial<ApiSchema<'CharacterDetailData'>>)
       message_count: 420,
       rating_count: 10,
       rating_sum: 46,
-      tip_total_coins: 500,
+      tip_total_coins: 650,
       view_count: 910,
     },
     ...overrides,
@@ -140,27 +129,61 @@ function createMockComment(overrides?: Partial<ApiSchema<'CharacterCommentData'>
     avatar_url: '',
     content: '氛围塑造太棒了，首句就很有代入感！',
     parent_id: null,
+    player_level: 5,
+    creator_level: 3,
+    tipped_total: 260,
     created_at: '2026-01-03T12:00:00Z',
     updated_at: '2026-01-03T12:00:00Z',
     ...overrides,
   }
 }
 
-function renderDetailPage() {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: { retry: false },
-      mutations: { retry: false },
-    },
-  })
+function createMockLeaderboard(
+  overrides?: Partial<ApiSchema<'CharacterTipLeaderboardData'>>,
+): ApiSchema<'CharacterTipLeaderboardData'> {
+  return {
+    character_id: CHARACTER_ID,
+    total_coins: 650,
+    total_tip_count: 3,
+    unique_supporters: 2,
+    items: [
+      {
+        user_id: SUPPORTER_ID,
+        username: '金灯守望者',
+        avatar_url: '',
+        player_level: 7,
+        total_amount: 500,
+        tip_count: 2,
+        last_tipped_at: '2026-01-03T10:00:00Z',
+      },
+      {
+        user_id: CURRENT_USER_ID,
+        username: '旅人甲',
+        avatar_url: '',
+        player_level: 3,
+        total_amount: 150,
+        tip_count: 1,
+        last_tipped_at: '2026-01-03T09:00:00Z',
+      },
+    ],
+    ...overrides,
+  }
+}
 
+function PlazaEcho() {
+  const location = useLocation()
+  return <div>角色广场 {decodeURIComponent(location.search)}</div>
+}
+
+function renderDetailPage() {
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false }, mutations: { retry: false } } })
   return render(
     <QueryClientProvider client={queryClient}>
       <MemoryRouter initialEntries={[`/characters/${CHARACTER_ID}`]}>
         <Routes>
           <Route path="/characters/:characterId" element={<CharacterDetailPage />} />
           <Route path="/chat/:sessionId" element={<div>已进入对话工作台</div>} />
-          <Route path="/" element={<div>角色广场</div>} />
+          <Route path="/" element={<PlazaEcho />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -201,28 +224,98 @@ describe('CharacterDetailPage', () => {
       page_size: 10,
       has_more: false,
     })
+    vi.mocked(characterApi.fetchCharacterTipLeaderboard).mockResolvedValue(createMockLeaderboard())
   })
 
   afterEach(() => {
     cleanup()
   })
 
-  it('渲染角色详情、真实粉丝数并经 SafeHtml 过滤序言中的 script 与危险事件', async () => {
+  it('渲染角色详情、设定体量统计条、真实打赏榜并经 SafeHtml 过滤序言中的危险属性与标签', async () => {
     const { container } = renderDetailPage()
 
     expect(await screen.findByRole('heading', { name: '雾都守灯人·赛琳' })).toBeTruthy()
     expect(screen.getByText('328 位粉丝')).toBeTruthy()
+    expect(screen.getByText('4.2k 字')).toBeTruthy()
+    expect(screen.getByText('14 条')).toBeTruthy()
+    expect(screen.getByText('420 轮')).toBeTruthy()
+    expect(screen.getByText('650 币')).toBeTruthy()
     expect(screen.getByText('深渊回响')).toBeTruthy()
     expect(screen.getByText('浓雾漫过钟楼台阶。')).toBeTruthy()
     expect(container.querySelector('script')).toBeNull()
     expect(container.querySelector('[onclick]')).toBeNull()
+    expect(container.querySelector('img[onerror]')).toBeNull()
+
+    expect(await screen.findByText('累计 650 币 · 3 笔 · 2 位支持者')).toBeTruthy()
+    expect(screen.getByText('金灯守望者')).toBeTruthy()
+    expect(screen.getByText('Lv.7')).toBeTruthy()
+    expect(screen.getByText('500 币')).toBeTruthy()
+  })
+
+  it('交互式 prologue_html 渲染于无 allow-same-origin 的严格 CSP SandboxFrame 并展示安全沙箱徽标', async () => {
+    vi.mocked(characterApi.fetchCharacterDetail).mockResolvedValue(
+      createMockDetail({
+        prologue_html:
+          '<div data-interactive="true"><style>.glow{color:#f59e0b}</style><p class="glow">交互序幕</p><script>window.__sandboxRun = 1</script></div>',
+      }),
+    )
+
+    const { container } = renderDetailPage()
+
+    expect(await screen.findByText('安全沙箱交互序幕')).toBeTruthy()
+    const iframe = container.querySelector('iframe')
+    expect(iframe).not.toBeNull()
+    expect(iframe?.getAttribute('sandbox')).toBe('allow-scripts')
+    expect(iframe?.getAttribute('sandbox')).not.toContain('allow-same-origin')
+    expect(iframe?.getAttribute('srcdoc')).toContain("default-src 'none'")
+    expect(iframe?.getAttribute('srcdoc')).toContain('交互序幕')
+    expect(container.querySelector('script')).toBeNull()
+  })
+
+  it('打赏榜为空时展示优雅空态提示，并支持 18+ 分级标记、标签联动广场与复制分享链接', async () => {
+    const writeTextMock = vi.fn().mockResolvedValue(undefined)
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: writeTextMock } })
+
+    vi.mocked(characterApi.fetchCharacterDetail).mockResolvedValue(createMockDetail({ is_nsfw: true }))
+    vi.mocked(characterApi.fetchCharacterTipLeaderboard).mockResolvedValue(
+      createMockLeaderboard({ total_coins: 0, total_tip_count: 0, unique_supporters: 0, items: [] }),
+    )
+
+    renderDetailPage()
+
+    expect(await screen.findByText('18+ 分级')).toBeTruthy()
+    expect(await screen.findByText('成为第一位打赏支持的玩家')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '复制分享链接' }))
+    await waitFor(() => {
+      expect(writeTextMock).toHaveBeenCalledWith(`${window.location.origin}/characters/${CHARACTER_ID}`)
+      expect(toast.success).toHaveBeenCalledWith('分享链接已复制到剪贴板')
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: '#奇幻' }))
+    expect(await screen.findByText('角色广场 ?tag=奇幻')).toBeTruthy()
+  })
+
+  it('评论区支持切换最早排序并展示玩家等级、创作者等级与已打赏高亮徽标', async () => {
+    renderDetailPage()
+
+    expect(await screen.findByText('Lv.5')).toBeTruthy()
+    expect(screen.getByText('C3')).toBeTruthy()
+    expect(screen.getByText('已打赏 260 币')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: '最早' }))
+    await waitFor(() => {
+      expect(characterApi.fetchCharacterComments).toHaveBeenCalledWith(
+        CHARACTER_ID,
+        { sort: 'oldest', page: 1, page_size: 10 },
+        expect.any(AbortSignal),
+      )
+    })
   })
 
   it('未登录点击点赞时唤起登录弹窗而不发起点赞请求', async () => {
     renderDetailPage()
-
-    const likeButton = await screen.findByRole('button', { name: /点赞/ })
-    fireEvent.click(likeButton)
+    fireEvent.click(await screen.findByRole('button', { name: /点赞/ }))
 
     expect(characterApi.toggleCharacterLike).not.toHaveBeenCalled()
     expect(useAuthStore.getState().authModalOpen).toBe(true)
@@ -252,10 +345,7 @@ describe('CharacterDetailPage', () => {
       hot_score: 108,
     })
     vi.mocked(characterApi.createCharacterComment).mockResolvedValue(
-      createMockComment({
-        id: '55555555-5555-4555-8555-555555555555',
-        content: '非常细腻的设定！',
-      }),
+      createMockComment({ id: '55555555-5555-4555-8555-555555555555', content: '非常细腻的设定！' }),
     )
     vi.mocked(characterApi.deleteCharacterComment).mockResolvedValue({
       comment_id: COMMENT_ID,
@@ -272,20 +362,13 @@ describe('CharacterDetailPage', () => {
 
     renderDetailPage()
 
-    const likeButton = await screen.findByRole('button', { name: /点赞/ })
-    fireEvent.click(likeButton)
-    await waitFor(() => {
-      expect(characterApi.toggleCharacterLike).toHaveBeenCalledWith(CHARACTER_ID)
-    })
+    fireEvent.click(await screen.findByRole('button', { name: /点赞/ }))
+    await waitFor(() => expect(characterApi.toggleCharacterLike).toHaveBeenCalledWith(CHARACTER_ID))
 
-    const fiveStarButton = screen.getByRole('button', { name: '评 5 星' })
-    fireEvent.click(fiveStarButton)
-    await waitFor(() => {
-      expect(characterApi.rateCharacter).toHaveBeenCalledWith(CHARACTER_ID, { rating: 5 })
-    })
+    fireEvent.click(screen.getByRole('button', { name: '评 5 星' }))
+    await waitFor(() => expect(characterApi.rateCharacter).toHaveBeenCalledWith(CHARACTER_ID, { rating: 5 }))
 
-    const commentInput = screen.getByLabelText('评论输入框')
-    fireEvent.change(commentInput, { target: { value: '非常细腻的设定！' } })
+    fireEvent.change(screen.getByLabelText('评论输入框'), { target: { value: '非常细腻的设定！' } })
     fireEvent.click(screen.getByRole('button', { name: '发表评论' }))
     await waitFor(() => {
       expect(characterApi.createCharacterComment).toHaveBeenCalledWith(CHARACTER_ID, {
@@ -294,28 +377,20 @@ describe('CharacterDetailPage', () => {
       })
     })
 
-    const deleteTrigger = await screen.findByRole('button', { name: '删除评论' })
-    fireEvent.click(deleteTrigger)
+    fireEvent.click(await screen.findByRole('button', { name: '删除评论' }))
     expect(characterApi.deleteCharacterComment).not.toHaveBeenCalled()
-
-    const confirmDeleteBtn = await screen.findByRole('button', { name: '确认删除' })
-    fireEvent.click(confirmDeleteBtn)
-    await waitFor(() => {
-      expect(characterApi.deleteCharacterComment).toHaveBeenCalledWith(CHARACTER_ID, COMMENT_ID)
-    })
+    fireEvent.click(await screen.findByRole('button', { name: '确认删除' }))
+    await waitFor(() => expect(characterApi.deleteCharacterComment).toHaveBeenCalledWith(CHARACTER_ID, COMMENT_ID))
 
     fireEvent.click(screen.getByRole('button', { name: '备用开场白 #1' }))
     fireEvent.click(screen.getByRole('button', { name: '从此开场白开始对话' }))
     await waitFor(() => {
-      expect(chatSessionApi.createChatSession).toHaveBeenCalledWith({
-        character_id: CHARACTER_ID,
-        greeting_index: 1,
-      })
+      expect(chatSessionApi.createChatSession).toHaveBeenCalledWith({ character_id: CHARACTER_ID, greeting_index: 1 })
     })
     expect(await screen.findByText('已进入对话工作台')).toBeTruthy()
   })
 
-  it('已登录可通过打赏弹窗提交幂等打赏请求', async () => {
+  it('已登录可通过打赏弹窗提交幂等打赏请求并联动刷新打赏榜与评论区', async () => {
     useAuthStore.setState({
       accessToken: 'mock-token',
       refreshToken: 'mock-refresh',
@@ -325,7 +400,7 @@ describe('CharacterDetailPage', () => {
 
     vi.mocked(characterApi.tipCharacterCreator).mockResolvedValue({
       character_id: CHARACTER_ID,
-      tip_total_coins: 600,
+      tip_total_coins: 750,
       tip: {
         currency: 'star',
         gross_amount: 100,
@@ -339,6 +414,9 @@ describe('CharacterDetailPage', () => {
     })
 
     renderDetailPage()
+    await screen.findByText('金灯守望者')
+    const tipsCallsBefore = vi.mocked(characterApi.fetchCharacterTipLeaderboard).mock.calls.length
+    const commentsCallsBefore = vi.mocked(characterApi.fetchCharacterComments).mock.calls.length
 
     fireEvent.click(await screen.findByRole('button', { name: '打赏支持' }))
     fireEvent.click(await screen.findByRole('button', { name: '100' }))
@@ -351,6 +429,10 @@ describe('CharacterDetailPage', () => {
         { amount: 100, currency: 'star', note: '期待续作' },
         expect.stringMatching(/^tip-/),
       )
+    })
+    await waitFor(() => {
+      expect(vi.mocked(characterApi.fetchCharacterTipLeaderboard).mock.calls.length).toBeGreaterThan(tipsCallsBefore)
+      expect(vi.mocked(characterApi.fetchCharacterComments).mock.calls.length).toBeGreaterThan(commentsCallsBefore)
     })
   })
 })

@@ -7,6 +7,8 @@ import {
   Heart,
   ImageDown,
   MessageSquare,
+  Share2,
+  ShieldAlert,
   Sparkles,
   Star,
   UserCheck,
@@ -33,6 +35,10 @@ import { cn } from '@/utils/cn'
 import { formatCompactNumber } from '@/utils/sanitize'
 
 const STAR_LEVELS: readonly number[] = [1, 2, 3, 4, 5]
+const EXPORT_ACTIONS = [
+  { format: 'png', label: '导出 PNG (V3)', Icon: ImageDown },
+  { format: 'json', label: '导出 JSON (V3)', Icon: FileJson },
+] as const
 
 const STATUS_META: Record<ApiSchema<'CharacterStatus'>, { label: string; tone: BadgeTone }> = {
   published: { label: '已上架', tone: 'success' },
@@ -50,13 +56,13 @@ export interface CharacterHeroCardProps {
 
 /**
  * 角色详情页左侧英雄海报卡。
- * 展示 3:4 封面海报、纯白主 CTA、点赞/收藏/1-5 星评分、真实创作者粉丝卡、打赏入口与 V3 导出操作。
+ * 展示 3:4 封面海报与 18+ 分级标记、纯白主 CTA、点赞/收藏/1-5 星评分、
+ * 真实创作者粉丝卡、打赏联动失效、分享链接复制与 SillyTavern V3 导出。
  */
 export function CharacterHeroCard({ character, startingChat, onStartChat }: CharacterHeroCardProps) {
   const queryClient = useQueryClient()
   const user = useAuthStore((s) => s.user)
   const openAuthModal = useAuthStore((s) => s.openAuthModal)
-
   const [hoverStar, setHoverStar] = useState<number | null>(null)
   const [tipOpen, setTipOpen] = useState(false)
   const [exportingFormat, setExportingFormat] = useState<'png' | 'json' | null>(null)
@@ -69,13 +75,12 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
   const userRating = character.rating ?? 0
   const displayedStar = hoverStar ?? userRating
   const statusInfo = STATUS_META[character.status]
+  const FollowIcon = isFollowing ? UserCheck : UserPlus
 
   const requireAuth = (): boolean => {
-    if (!user) {
-      openAuthModal('login')
-      return false
-    }
-    return true
+    if (user) return true
+    openAuthModal('login')
+    return false
   }
 
   const patchDetail = (updater: (prev: ApiSchema<'CharacterDetailData'>) => ApiSchema<'CharacterDetailData'>) => {
@@ -83,25 +88,28 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
   }
 
   const runOptimisticToggle = async (
-    updater: (prev: ApiSchema<'CharacterDetailData'>) => ApiSchema<'CharacterDetailData'>,
+    flagKey: 'is_liked' | 'is_favorited',
+    countKey: 'like_count' | 'favorite_count',
   ) => {
     await queryClient.cancelQueries({ queryKey: detailKey })
     const previous = queryClient.getQueryData<ApiSchema<'CharacterDetailData'>>(detailKey)
-    if (previous) queryClient.setQueryData(detailKey, updater(previous))
+    if (previous) {
+      const nextFlag = !previous[flagKey]
+      queryClient.setQueryData(detailKey, {
+        ...previous,
+        [flagKey]: nextFlag,
+        metrics: {
+          ...previous.metrics,
+          [countKey]: Math.max(0, (previous.metrics[countKey] ?? 0) + (nextFlag ? 1 : -1)),
+        },
+      })
+    }
     return { previous }
   }
 
   const likeMutation = useMutation({
     mutationFn: () => toggleCharacterLike(character.id),
-    onMutate: () =>
-      runOptimisticToggle((prev) => ({
-        ...prev,
-        is_liked: !prev.is_liked,
-        metrics: {
-          ...prev.metrics,
-          like_count: Math.max(0, (prev.metrics.like_count ?? 0) + (prev.is_liked ? -1 : 1)),
-        },
-      })),
+    onMutate: () => runOptimisticToggle('is_liked', 'like_count'),
     onSuccess: (data) => {
       patchDetail((prev) => ({
         ...prev,
@@ -118,15 +126,7 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
 
   const favoriteMutation = useMutation({
     mutationFn: () => toggleCharacterFavorite(character.id),
-    onMutate: () =>
-      runOptimisticToggle((prev) => ({
-        ...prev,
-        is_favorited: !prev.is_favorited,
-        metrics: {
-          ...prev.metrics,
-          favorite_count: Math.max(0, (prev.metrics.favorite_count ?? 0) + (prev.is_favorited ? -1 : 1)),
-        },
-      })),
+    onMutate: () => runOptimisticToggle('is_favorited', 'favorite_count'),
     onSuccess: (data) => {
       patchDetail((prev) => ({
         ...prev,
@@ -188,6 +188,22 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
     }
   }
 
+  const handleCopyShareLink = async () => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('clipboard_unavailable')
+      await navigator.clipboard.writeText(`${window.location.origin}/characters/${character.id}`)
+      toast.success('分享链接已复制到剪贴板')
+    } catch {
+      toast.error('复制分享链接失败，请手动复制地址栏链接')
+    }
+  }
+
+  const summaryStats = [
+    ['累计对话', formatCompactNumber(character.metrics.chat_count), false],
+    ['浏览热度', formatCompactNumber(character.metrics.view_count), false],
+    ['累计获赏', formatCompactNumber(character.metrics.tip_total_coins), true],
+  ] as const
+
   return (
     <div className="flex flex-col gap-4">
       <SurfaceCard padded={false} className="overflow-hidden">
@@ -207,7 +223,17 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
 
           <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3.5">
             <Badge tone={statusInfo.tone}>{statusInfo.label}</Badge>
-            <Badge tone={character.is_nsfw ? 'danger' : 'neutral'}>{character.is_nsfw ? 'NSFW 18+' : '全年龄'}</Badge>
+            {character.is_nsfw ? (
+              <Badge
+                tone="danger"
+                className="border-red-400/60 bg-red-500/25 font-semibold text-red-100 shadow-sm backdrop-blur-sm"
+              >
+                <ShieldAlert className="h-3 w-3" aria-hidden="true" />
+                18+ 分级
+              </Badge>
+            ) : (
+              <Badge tone="neutral">全年龄</Badge>
+            )}
           </div>
 
           <div className="absolute inset-x-0 bottom-0 flex flex-col gap-1.5 bg-gradient-to-t from-[#09090b] via-[#09090b]/85 to-transparent px-4 pt-16 pb-4">
@@ -220,27 +246,20 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 p-4">
+        <div className="flex flex-col gap-3.5 p-4">
           <div className="grid grid-cols-3 gap-2 rounded-xl border border-white/[0.06] bg-white/[0.02] px-3 py-2.5 text-center">
-            {[
-              { label: '累计对话', value: formatCompactNumber(character.metrics.chat_count), amber: false },
-              { label: '浏览热度', value: formatCompactNumber(character.metrics.view_count), amber: false },
-              { label: '累计获赏', value: formatCompactNumber(character.metrics.tip_total_coins), amber: true },
-            ].map((item, idx) => (
-              <div
-                key={item.label}
-                className={cn('flex flex-col gap-0.5', idx === 1 && 'border-x border-white/[0.06]')}
-              >
+            {summaryStats.map(([label, value, amber], idx) => (
+              <div key={label} className={cn('flex flex-col gap-0.5', idx === 1 && 'border-x border-white/[0.06]')}>
                 <span
                   className={cn(
                     'inline-flex items-center justify-center gap-1 text-xs font-semibold tabular-nums',
-                    item.amber ? 'text-[var(--naro-amber-bright)]' : 'text-[var(--naro-text)]',
+                    amber ? 'text-[var(--naro-amber-bright)]' : 'text-[var(--naro-text)]',
                   )}
                 >
-                  {item.amber ? <Coins className="h-3 w-3" aria-hidden="true" /> : null}
-                  {item.value}
+                  {amber ? <Coins className="h-3 w-3" aria-hidden="true" /> : null}
+                  {value}
                 </span>
-                <span className="text-[11px] text-[var(--naro-text-muted)]">{item.label}</span>
+                <span className="text-[11px] text-[var(--naro-text-muted)]">{label}</span>
               </div>
             ))}
           </div>
@@ -256,9 +275,7 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
               size="md"
               aria-pressed={isLiked}
               loading={likeMutation.isPending}
-              onClick={() => {
-                if (requireAuth()) likeMutation.mutate()
-              }}
+              onClick={() => requireAuth() && likeMutation.mutate()}
               className={cn(
                 'w-full tabular-nums',
                 isLiked && 'border-rose-400/35 bg-rose-500/15 text-rose-200 hover:bg-rose-500/20',
@@ -274,9 +291,7 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
               size="md"
               aria-pressed={isFavorited}
               loading={favoriteMutation.isPending}
-              onClick={() => {
-                if (requireAuth()) favoriteMutation.mutate()
-              }}
+              onClick={() => requireAuth() && favoriteMutation.mutate()}
               className={cn(
                 'w-full tabular-nums',
                 isFavorited &&
@@ -313,9 +328,7 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
                     aria-pressed={userRating === star}
                     disabled={rateMutation.isPending}
                     onMouseEnter={() => setHoverStar(star)}
-                    onClick={() => {
-                      if (requireAuth()) rateMutation.mutate(star)
-                    }}
+                    onClick={() => requireAuth() && rateMutation.mutate(star)}
                     className="h-8 w-8 rounded-lg"
                   >
                     <Star
@@ -349,7 +362,6 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
               {character.creator.username.slice(0, 1).toUpperCase()}
             </div>
           )}
-
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <div className="flex items-center gap-1.5">
               <span className="truncate text-sm font-semibold text-[var(--naro-text)]">
@@ -375,30 +387,16 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
               size="sm"
               aria-pressed={isFollowing}
               loading={followMutation.isPending}
-              onClick={() => {
-                if (requireAuth()) followMutation.mutate()
-              }}
+              onClick={() => requireAuth() && followMutation.mutate()}
               className={cn(
                 'h-9 w-full',
                 isFollowing && 'border-amber-400/35 bg-[var(--naro-amber-soft)] text-[var(--naro-amber-bright)]',
               )}
             >
-              {isFollowing ? (
-                <UserCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              ) : (
-                <UserPlus className="h-3.5 w-3.5" aria-hidden="true" />
-              )}
+              <FollowIcon className="h-3.5 w-3.5" aria-hidden="true" />
               {isFollowing ? '已关注' : '关注'}
             </Button>
-
-            <Button
-              variant="amber"
-              size="sm"
-              onClick={() => {
-                if (requireAuth()) setTipOpen(true)
-              }}
-              className="h-9 w-full"
-            >
+            <Button variant="amber" size="sm" onClick={() => requireAuth() && setTipOpen(true)} className="h-9 w-full">
               <Gift className="h-3.5 w-3.5" aria-hidden="true" />
               打赏支持
             </Button>
@@ -408,16 +406,15 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
 
       <SurfaceCard className="flex flex-col gap-2.5 p-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-xs font-medium text-[var(--naro-text-secondary)]">SillyTavern 角色卡导出</span>
+          <span className="text-xs font-medium text-[var(--naro-text-secondary)]">分享与角色卡导出</span>
           <Badge tone="outline">{character.spec_version.toUpperCase()}</Badge>
         </div>
+        <Button variant="ghost" size="sm" onClick={() => void handleCopyShareLink()} className="h-9 w-full">
+          <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+          复制分享链接
+        </Button>
         <div className="grid grid-cols-2 gap-2">
-          {(
-            [
-              { format: 'png', label: '导出 PNG (V3)', Icon: ImageDown },
-              { format: 'json', label: '导出 JSON (V3)', Icon: FileJson },
-            ] as const
-          ).map(({ format, label, Icon }) => (
+          {EXPORT_ACTIONS.map(({ format, label, Icon }) => (
             <Button
               key={format}
               variant="ghost"
@@ -440,6 +437,10 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
         characterId={character.id}
         characterName={character.name}
         creatorName={character.creator.username}
+        onSuccess={() => {
+          void queryClient.invalidateQueries({ queryKey: queryKeys.characterTips(character.id) })
+          void queryClient.invalidateQueries({ queryKey: queryKeys.characterComments(character.id) })
+        }}
       />
     </div>
   )

@@ -1,334 +1,338 @@
-import { keepPreviousData, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import {
   AlertTriangle,
-  ChevronLeft,
-  ChevronRight,
   Compass,
-  Filter,
+  Heart,
   HeartHandshake,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   Sparkles,
   X,
 } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/primitives/Button'
 import { EmptyState, Skeleton } from '@/components/primitives/Card'
 import { Input } from '@/components/primitives/Input'
 import { CharacterPosterCard } from '@/features/market/CharacterPosterCard'
-import {
-  DEFAULT_MARKET_FILTERS,
-  MARKET_CATEGORIES,
-  MARKET_FOCUS_SEARCH_EVENT,
-  MARKET_PAGE_SIZE,
-  MARKET_POSTER_GRID_CLASS,
-  MARKET_SEARCH_DEBOUNCE_MS,
-  MARKET_SKELETON_KEYS,
-  MARKET_SORT_OPTIONS,
-  type MarketFilterState,
-} from '@/features/market/marketConstants'
+import { MarketZoneStrip } from '@/features/market/MarketZoneStrip'
+import * as M from '@/features/market/marketConstants'
 import { type TagFilterSelection, TagFilterSheet } from '@/features/market/TagFilterSheet'
-import { type CharacterListQuery, fetchCharacters } from '@/services/characterApi'
+import { fetchCharacterMarketSummary, fetchCharacters } from '@/services/characterApi'
+import { createChatSession } from '@/services/chatSessionApi'
 import { extractErrorMessage } from '@/services/http'
 import { queryKeys } from '@/services/queryKeys'
 import { useAuthStore } from '@/stores/authStore'
+import { useUiStore } from '@/stores/uiStore'
+import type { ApiSchema } from '@/types/api'
 import { cn } from '@/utils/cn'
+
+const P = M.MARKET_PILL_STYLES
+const L = M.MARKET_LAYOUT_STYLES
+const pillClass = (active: boolean, pad = 'px-2.5') =>
+  cn('h-7 shrink-0 rounded-full border text-xs', pad, active ? P.active : P.idle)
 
 /**
  * 叙梦 Naro 角色广场主视图（`/`）。
- * 提供防抖关键词搜索（URL `?q=` 双向同步与 `/` 快捷键聚焦）、题材胶囊筛选、三态标签包含/排除筛选、
- * 多维排序、仅看关注切换与 3:4 电影感响应海报网格。
+ * 集成顶部剧情/绅士分区条、双向同步 `?q=` 与 `?tag=` 的检索控制、单行高密度主筛选栏、
+ * 三态分组标签与精确查找抽屉、3:4 电影感海报网格、一键发起对话及多页累积「加载更多」。
  */
 export function MarketPage() {
   const navigate = useNavigate()
   const [searchParams, setSearchParams] = useSearchParams()
   const searchInputRef = useRef<HTMLInputElement | null>(null)
+  const user = useAuthStore((s) => s.user)
+  const openAuthModal = useAuthStore((s) => s.openAuthModal)
+  const contentZone = useUiStore((s) => s.preferences.contentZone)
+  const setSearchCommandOpen = useUiStore((s) => s.setSearchCommandOpen)
 
-  const user = useAuthStore((state) => state.user)
-  const openAuthModal = useAuthStore((state) => state.openAuthModal)
-
-  const urlQueryKeyword = searchParams.get('q') ?? ''
-  const [searchInput, setSearchInput] = useState(urlQueryKeyword)
-  const [debouncedKeyword, setDebouncedKeyword] = useState(urlQueryKeyword.trim())
-  const [filters, setFilters] = useState<MarketFilterState>(DEFAULT_MARKET_FILTERS)
-  const [tagSheetOpen, setTagSheetOpen] = useState(false)
-
-  const { category, sort, onlyFollowing, includeTags, excludeTags, page } = filters
-
-  const updateFilters = useCallback((patch: Partial<MarketFilterState>) => {
-    setFilters((prev) => ({ ...prev, ...patch, page: patch.page ?? 1 }))
-  }, [])
-
-  const syncUrlKeyword = useCallback(
-    (keyword: string) => {
-      setSearchParams(
-        (prev) => {
-          const next = new URLSearchParams(prev)
-          if (keyword) next.set('q', keyword)
-          else next.delete('q')
-          return next
-        },
-        { replace: true },
-      )
-    },
-    [setSearchParams],
+  const urlKeyword = searchParams.get('q') ?? ''
+  const urlTag = searchParams.get('tag')?.trim() ?? ''
+  const [searchInput, setSearchInput] = useState(urlKeyword)
+  const [debouncedKeyword, setDebouncedKeyword] = useState(urlKeyword.trim())
+  const [filters, setFilters] = useState<M.MarketFilterState>(() =>
+    M.createInitialMarketFilters(useUiStore.getState().preferences.contentZone, urlTag),
   )
+  const [tagSheetOpen, setTagSheetOpen] = useState(false)
+  const [quickChattingId, setQuickChattingId] = useState<string | null>(null)
+  const lastUrlTagRef = useRef(urlTag)
+  const lastZoneRef = useRef(contentZone)
+
+  const updateFilters = (patch: Partial<M.MarketFilterState>) => setFilters((prev) => ({ ...prev, ...patch }))
+  const syncUrl = (patch: { q?: string | null; tag?: string | null }) =>
+    setSearchParams((prev) => M.patchMarketSearchParams(prev, patch), { replace: true })
+  const syncTagParam = (tags: string[]) => {
+    const firstTag = tags[0] ?? null
+    lastUrlTagRef.current = firstTag ?? ''
+    syncUrl({ tag: firstTag })
+  }
 
   useEffect(() => {
-    setSearchInput((prev) => (prev === urlQueryKeyword ? prev : urlQueryKeyword))
-    setDebouncedKeyword((prev) => (prev === urlQueryKeyword.trim() ? prev : urlQueryKeyword.trim()))
-  }, [urlQueryKeyword])
+    setSearchInput((prev) => (prev === urlKeyword ? prev : urlKeyword))
+    setDebouncedKeyword((prev) => (prev === urlKeyword.trim() ? prev : urlKeyword.trim()))
+    if (urlTag !== lastUrlTagRef.current) {
+      lastUrlTagRef.current = urlTag
+      if (urlTag) setFilters((prev) => M.mergeUrlTagIntoFilters(prev, urlTag))
+    }
+  }, [urlKeyword, urlTag])
+
+  useEffect(() => {
+    if (contentZone === lastZoneRef.current) return
+    lastZoneRef.current = contentZone
+    setFilters((prev) => ({ ...prev, isNsfw: M.contentZoneToIsNsfw(contentZone) }))
+  }, [contentZone])
 
   useEffect(() => {
     const trimmed = searchInput.trim()
     if (trimmed === debouncedKeyword) return undefined
     const timer = window.setTimeout(() => {
       setDebouncedKeyword(trimmed)
-      updateFilters({ page: 1 })
-      syncUrlKeyword(trimmed)
-    }, MARKET_SEARCH_DEBOUNCE_MS)
+      setSearchParams((prev) => M.patchMarketSearchParams(prev, { q: trimmed || null }), { replace: true })
+    }, M.MARKET_SEARCH_DEBOUNCE_MS)
     return () => window.clearTimeout(timer)
-  }, [searchInput, debouncedKeyword, syncUrlKeyword, updateFilters])
+  }, [searchInput, debouncedKeyword, setSearchParams])
 
   useEffect(() => {
-    const handleFocusSearch = () => {
+    const onFocus = () => {
       searchInputRef.current?.focus()
       searchInputRef.current?.select()
     }
-    window.addEventListener(MARKET_FOCUS_SEARCH_EVENT, handleFocusSearch)
-    return () => window.removeEventListener(MARKET_FOCUS_SEARCH_EVENT, handleFocusSearch)
+    window.addEventListener(M.MARKET_FOCUS_SEARCH_EVENT, onFocus)
+    return () => window.removeEventListener(M.MARKET_FOCUS_SEARCH_EVENT, onFocus)
   }, [])
 
   useEffect(() => {
-    if (!user && onlyFollowing) updateFilters({ onlyFollowing: false })
-  }, [user, onlyFollowing, updateFilters])
+    if (!user && (filters.onlyFollowing || filters.onlyFavorited)) {
+      setFilters((prev) => ({ ...prev, onlyFollowing: false, onlyFavorited: false }))
+    }
+  }, [user, filters.onlyFollowing, filters.onlyFavorited])
 
-  const effectiveOnlyFollowing = Boolean(user && onlyFollowing)
-
-  const queryParams: CharacterListQuery = useMemo(
-    () => ({
-      keyword: debouncedKeyword || undefined,
-      category: category || undefined,
-      include_tags: includeTags.length > 0 ? includeTags : undefined,
-      exclude_tags: excludeTags.length > 0 ? excludeTags : undefined,
-      sort,
-      only_following: effectiveOnlyFollowing ? true : undefined,
-      page,
-      page_size: MARKET_PAGE_SIZE,
-    }),
-    [debouncedKeyword, category, includeTags, excludeTags, sort, effectiveOnlyFollowing, page],
-  )
-
-  const charactersQuery = useQuery({
-    queryKey: queryKeys.characters(queryParams as Record<string, unknown>),
-    queryFn: ({ signal }) => fetchCharacters(queryParams, signal),
+  const isAuthed = Boolean(user)
+  const summaryQuery = useQuery({
+    queryKey: queryKeys.characterMarketSummary(),
+    queryFn: ({ signal }) => fetchCharacterMarketSummary(signal),
+    staleTime: 60_000,
+  })
+  const baseQuery = M.buildMarketBaseQuery(filters, debouncedKeyword, isAuthed)
+  const charactersQuery = useInfiniteQuery({
+    queryKey: queryKeys.characters(baseQuery as Record<string, unknown>),
+    initialPageParam: 1,
+    queryFn: ({ pageParam, signal }) => fetchCharacters({ ...baseQuery, page: pageParam }, signal),
+    getNextPageParam: (lastPage, allPages) => (lastPage.has_more ? (lastPage.page ?? allPages.length) + 1 : undefined),
     placeholderData: keepPreviousData,
   })
 
-  const items = charactersQuery.data?.items ?? []
-  const total = charactersQuery.data?.total ?? 0
-  const hasMore = Boolean(charactersQuery.data?.has_more)
-  const totalPages = Math.max(1, Math.ceil(total / MARKET_PAGE_SIZE))
-  const activeTagCount = includeTags.length + excludeTags.length
-  const hasActiveFilters = Boolean(debouncedKeyword || category || activeTagCount > 0 || effectiveOnlyFollowing)
+  const items = M.dedupeCharactersById(charactersQuery.data?.pages ?? [])
+  const total = charactersQuery.data?.pages[0]?.total ?? 0
+  const activeChips = M.buildActiveFilterChips(filters)
+  const quickHotTags = M.resolveQuickHotTags(summaryQuery.data)
+  const activeAdvancedCount = M.countActiveAdvancedFilters(filters)
+  const effectiveFollowing = isAuthed && filters.onlyFollowing
+  const effectiveFavorited = isAuthed && filters.onlyFavorited
+  const hasActiveFilters = M.hasActiveMarketFilters(filters, debouncedKeyword, isAuthed)
 
-  const handleToggleFollowing = () => {
+  const toggleAuthFilter = (field: 'onlyFollowing' | 'onlyFavorited') => {
     if (!user) {
-      toast.info('请先登录后查看已关注创作者的角色')
+      toast.info(M.MARKET_AUTH_FILTER_TIPS[field])
       openAuthModal('login')
       return
     }
-    updateFilters({ onlyFollowing: !onlyFollowing })
+    updateFilters({ [field]: !filters[field] })
   }
-
-  const handleApplyTags = (selection: TagFilterSelection) => {
-    updateFilters({ includeTags: selection.includeTags, excludeTags: selection.excludeTags })
+  const toggleIncludeTag = (tag: string) => {
+    const next = M.toggleIncludeTagInFilters(filters, tag)
+    setFilters(next)
+    syncTagParam(next.includeTags)
   }
-
+  const removeChip = (chip: M.MarketActiveFilterChip) => {
+    const next = M.removeFilterChipFromState(filters, chip)
+    setFilters(next)
+    if (chip.kind === 'include') syncTagParam(next.includeTags)
+  }
+  const handleSortClick = (value: M.MarketSortValue) =>
+    value === 'random' && filters.sort === 'random' ? void charactersQuery.refetch() : updateFilters({ sort: value })
   const handleClearSearch = () => {
     setSearchInput('')
     setDebouncedKeyword('')
-    updateFilters({ page: 1 })
-    syncUrlKeyword('')
+    syncUrl({ q: null })
     searchInputRef.current?.focus()
   }
-
-  const handleResetAllFilters = () => {
+  const handleApplySheet = (selection: TagFilterSelection) => {
+    updateFilters(selection)
+    syncTagParam(selection.includeTags)
+  }
+  const handleResetAll = () => {
     setSearchInput('')
     setDebouncedKeyword('')
-    setFilters(DEFAULT_MARKET_FILTERS)
-    syncUrlKeyword('')
+    setFilters(M.DEFAULT_MARKET_FILTERS)
+    lastUrlTagRef.current = ''
+    syncUrl({ q: null, tag: null })
+  }
+  const handleQuickChat = async (item: ApiSchema<'CharacterListItem'>) => {
+    if (!user) {
+      toast.info('请先登录后即可与角色开启对话')
+      openAuthModal('login')
+      return
+    }
+    if (quickChattingId) return
+    setQuickChattingId(item.id)
+    try {
+      const session = await createChatSession({ character_id: item.id })
+      navigate(`/chat/${session.id}`)
+    } catch (error) {
+      toast.error(extractErrorMessage(error, '创建对话会话失败，请稍后重试'))
+    } finally {
+      setQuickChattingId(null)
+    }
   }
 
-  const handleChangePage = (nextPage: number) => {
-    updateFilters({ page: nextPage })
-    window.scrollTo?.({ top: 0, behavior: 'smooth' })
-  }
+  const renderPill = (key: string, label: string, active: boolean, onClick: () => void, cls: string) => (
+    <Button key={key} variant="subtle" size="sm" aria-pressed={active} onClick={onClick} className={cls}>
+      {label}
+    </Button>
+  )
 
   return (
-    <div className="mx-auto flex w-full max-w-[1600px] flex-col gap-5">
-      <section className="flex flex-col gap-4 border-b border-white/[0.08] pb-5">
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div className="flex min-w-0 flex-col gap-1.5">
-            <h1 className="m-0 text-xl font-semibold tracking-tight text-[var(--naro-text)] md:text-2xl">
-              叙梦 Naro · 角色广场
-            </h1>
-            <p className="m-0 text-xs text-[var(--naro-text-muted)] md:text-sm">
-              探索沉浸式 AI 角色卡、世界书与分支叙事剧场，按 `/` 随时直达检索。
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <div className="relative min-w-0 flex-1 sm:min-w-64 lg:w-72 lg:flex-initial">
-              <Search
-                className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-[var(--naro-text-muted)]"
-                aria-hidden="true"
-              />
-              <Input
-                ref={searchInputRef}
-                type="search"
-                aria-label="搜索角色名称或简介"
-                placeholder="搜索角色、世界观或关键词..."
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-                className="h-9 pr-9 pl-9 text-xs md:text-sm"
-              />
-              {searchInput ? (
-                <Button
-                  variant="subtle"
-                  size="icon"
-                  aria-label="清空搜索关键词"
-                  onClick={handleClearSearch}
-                  className="absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2 rounded-lg"
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </Button>
-              ) : null}
-            </div>
-
-            <Button
-              variant={activeTagCount > 0 ? 'amber' : 'ghost'}
-              size="md"
-              onClick={() => setTagSheetOpen(true)}
-              className="h-9 shrink-0 px-3 text-xs md:text-sm"
-            >
-              <Filter className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>标签筛选</span>
-              {activeTagCount > 0 ? (
-                <span className="rounded-full bg-black/25 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
-                  +{includeTags.length}/-{excludeTags.length}
-                </span>
-              ) : null}
-            </Button>
-
-            <Button
-              variant="primary"
-              size="md"
-              onClick={() => navigate('/studio')}
-              className="h-9 shrink-0 px-3.5 text-xs md:text-sm"
-            >
-              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>创作角色</span>
-            </Button>
-          </div>
+    <div className={L.page}>
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex min-w-0 flex-col gap-1">
+          <h1 className="m-0 text-xl font-semibold tracking-tight text-[var(--naro-text)] md:text-2xl">
+            叙梦 Naro · 角色广场
+          </h1>
+          <p className="m-0 text-xs text-[var(--naro-text-muted)]">
+            高密度沉浸式 AI 角色卡库，支持剧情/绅士分区与多维三态标签检索。
+          </p>
         </div>
-
-        <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-          <div role="group" aria-label="题材分类筛选" className="flex flex-wrap items-center gap-1.5">
-            {MARKET_CATEGORIES.map((item) => (
+        <div className="flex items-center gap-2">
+          <div className="relative min-w-0 flex-1 sm:w-64 lg:w-80 lg:flex-initial">
+            <Search className={L.searchIcon} aria-hidden="true" />
+            <Input
+              ref={searchInputRef}
+              type="search"
+              aria-label="搜索角色名称或简介"
+              placeholder="搜索角色、世界观或关键词..."
+              value={searchInput}
+              onChange={(e) => setSearchInput(e.target.value)}
+              className="h-9 pr-9 pl-9 text-xs md:text-sm"
+            />
+            {searchInput ? (
               <Button
-                key={item.value || 'all'}
                 variant="subtle"
-                size="sm"
-                aria-pressed={category === item.value}
-                onClick={() => updateFilters({ category: item.value })}
-                className={cn(
-                  'h-8 rounded-full border px-3 text-xs',
-                  category === item.value
-                    ? 'border-amber-400/40 bg-[var(--naro-amber-soft)] font-semibold text-[var(--naro-amber-bright)]'
-                    : 'border-white/[0.08] bg-white/[0.03] text-[var(--naro-text-secondary)] hover:border-white/[0.16]',
-                )}
+                size="icon"
+                aria-label="清空搜索关键词"
+                onClick={handleClearSearch}
+                className="absolute top-1/2 right-1 h-7 w-7 -translate-y-1/2 rounded-lg"
               >
-                {item.label}
+                <X className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
-            ))}
+            ) : null}
           </div>
+          <Button
+            variant="ghost"
+            size="sm"
+            aria-label="打开全局命令搜索"
+            onClick={() => setSearchCommandOpen(true)}
+            className="hidden h-9 shrink-0 rounded-xl px-2.5 text-xs text-[var(--naro-text-muted)] sm:inline-flex"
+          >
+            <kbd className="font-mono text-[11px]">⌘K</kbd>
+          </Button>
+        </div>
+      </header>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="group"
-              aria-label="排序方式"
-              className="inline-flex items-center gap-1 rounded-xl border border-white/[0.08] bg-white/[0.03] p-1"
-            >
-              {MARKET_SORT_OPTIONS.map((option) => (
-                <Button
-                  key={option.value}
-                  variant="subtle"
-                  size="sm"
-                  aria-pressed={sort === option.value}
-                  onClick={() => updateFilters({ sort: option.value })}
-                  className={cn(
-                    'h-7 rounded-lg px-2.5 text-xs',
-                    sort === option.value &&
-                      'bg-[var(--naro-amber-soft)] font-semibold text-[var(--naro-amber-bright)]',
-                  )}
-                >
-                  {option.label}
-                </Button>
-              ))}
-            </div>
+      <MarketZoneStrip
+        isNsfw={filters.isNsfw}
+        storyCount={summaryQuery.data?.story_count ?? 0}
+        nsfwCount={summaryQuery.data?.nsfw_count ?? 0}
+        totalCount={summaryQuery.data?.total_count ?? 0}
+        isLoading={summaryQuery.isPending}
+        onSelectZone={(nextIsNsfw) => updateFilters({ isNsfw: nextIsNsfw })}
+        onCreateCharacter={() => navigate('/studio')}
+      />
 
+      <section aria-label="角色广场筛选工具栏" className={L.toolbar}>
+        <div className="flex flex-col gap-2.5 lg:flex-row lg:items-center lg:gap-3">
+          <div role="group" aria-label="排序方式" className={L.sortGroup}>
+            {M.MARKET_SORT_OPTIONS.map((o) => {
+              const active = filters.sort === o.value
+              const cls = cn('h-7 rounded-lg px-2.5 text-xs', active && P.sortActive)
+              return renderPill(o.value, o.label, active, () => handleSortClick(o.value), cls)
+            })}
+          </div>
+          <div role="group" aria-label="快捷热门标签" className={L.hotTagRow}>
+            {quickHotTags.map((tag) => {
+              const active = filters.includeTags.includes(tag)
+              return renderPill(tag, `#${tag}`, active, () => toggleIncludeTag(tag), pillClass(active))
+            })}
+          </div>
+          <div className="flex shrink-0 flex-wrap items-center gap-1.5">
             <Button
               variant="ghost"
               size="sm"
-              aria-pressed={effectiveOnlyFollowing}
-              onClick={handleToggleFollowing}
-              className={cn(
-                'h-9 rounded-xl px-3 text-xs',
-                effectiveOnlyFollowing &&
-                  'border-amber-400/40 bg-[var(--naro-amber-soft)] text-[var(--naro-amber-bright)]',
-              )}
+              aria-pressed={effectiveFavorited}
+              onClick={() => toggleAuthFilter('onlyFavorited')}
+              className={cn('h-8 rounded-xl px-2.5 text-xs', effectiveFavorited && P.favoritedActive)}
+            >
+              <Heart
+                className={cn('h-3.5 w-3.5', effectiveFavorited && 'fill-rose-400 text-rose-400')}
+                aria-hidden="true"
+              />
+              只看收藏
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              aria-pressed={effectiveFollowing}
+              onClick={() => toggleAuthFilter('onlyFollowing')}
+              className={cn('h-8 rounded-xl px-2.5 text-xs', effectiveFollowing && P.active)}
             >
               <HeartHandshake className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>仅看关注</span>
+              仅看关注
+            </Button>
+            <Button
+              variant={activeAdvancedCount > 0 ? 'amber' : 'ghost'}
+              size="sm"
+              onClick={() => setTagSheetOpen(true)}
+              className="h-8 rounded-xl px-3 text-xs"
+            >
+              <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+              筛选
+              {activeAdvancedCount > 0 ? (
+                <span className="rounded-full bg-black/25 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums">
+                  {activeAdvancedCount}
+                </span>
+              ) : null}
             </Button>
           </div>
         </div>
-
-        {activeTagCount > 0 ? (
+        <div role="group" aria-label="题材分类筛选" className={L.categoryRow}>
+          {M.MARKET_CATEGORIES.map((c) =>
+            renderPill(
+              c.value || 'all',
+              c.label,
+              filters.category === c.value,
+              () => updateFilters({ category: c.value }),
+              pillClass(filters.category === c.value, 'px-3'),
+            ),
+          )}
+        </div>
+        {activeChips.length > 0 ? (
           <div className="flex flex-wrap items-center gap-1.5">
-            {[
-              ...includeTags.map((tag) => ({ tag, kind: 'include' as const })),
-              ...excludeTags.map((tag) => ({ tag, kind: 'exclude' as const })),
-            ].map(({ tag, kind }) => (
+            {activeChips.map((chip) => (
               <Button
-                key={`${kind}-${tag}`}
+                key={chip.key}
                 variant="subtle"
                 size="sm"
-                aria-label={`移除${kind === 'include' ? '包含' : '排除'}标签 ${tag}`}
-                onClick={() =>
-                  updateFilters(
-                    kind === 'include'
-                      ? { includeTags: includeTags.filter((item) => item !== tag) }
-                      : { excludeTags: excludeTags.filter((item) => item !== tag) },
-                  )
-                }
-                className={cn(
-                  'h-7 rounded-full border px-2.5 text-[11px]',
-                  kind === 'include'
-                    ? 'border-amber-400/35 bg-[var(--naro-amber-soft)] text-[var(--naro-amber-bright)]'
-                    : 'border-red-400/35 bg-[var(--naro-danger-soft)] text-[var(--naro-danger)]',
-                )}
+                aria-label={chip.ariaLabel}
+                onClick={() => removeChip(chip)}
+                className={cn('h-7 rounded-full border px-2.5 text-[11px]', chip.toneClass)}
               >
-                <span>
-                  {kind === 'include' ? '+' : '-'} {tag}
-                </span>
+                {chip.label}
                 <X className="h-3 w-3" aria-hidden="true" />
               </Button>
             ))}
-            <Button variant="subtle" size="sm" onClick={handleResetAllFilters} className="h-7 px-2 text-xs">
+            <Button variant="subtle" size="sm" onClick={handleResetAll} className="h-7 px-2 text-xs">
               清空全部筛选
             </Button>
           </div>
@@ -336,16 +340,13 @@ export function MarketPage() {
       </section>
 
       {charactersQuery.isPending ? (
-        <section aria-label="角色列表加载中" className={MARKET_POSTER_GRID_CLASS}>
-          {MARKET_SKELETON_KEYS.map((key) => (
+        <section aria-label="角色列表加载中" className={M.MARKET_POSTER_GRID_CLASS}>
+          {M.MARKET_SKELETON_KEYS.map((key) => (
             <Skeleton key={key} className="aspect-[3/4] w-full rounded-2xl border border-white/[0.06]" />
           ))}
         </section>
       ) : charactersQuery.isError ? (
-        <section
-          role="alert"
-          className="flex flex-col items-center justify-center gap-3 rounded-2xl border border-red-400/25 bg-[var(--naro-danger-soft)] px-6 py-12 text-center"
-        >
+        <section role="alert" className={L.errorPanel}>
           <AlertTriangle className="h-7 w-7 text-[var(--naro-danger)]" aria-hidden="true" />
           <h2 className="m-0 text-sm font-semibold text-[var(--naro-text)]">加载角色广场失败</h2>
           <p className="m-0 max-w-md text-xs text-red-200/90">
@@ -367,13 +368,13 @@ export function MarketPage() {
           title={hasActiveFilters ? '未找到符合筛选条件的角色' : '角色广场暂未上架作品'}
           description={
             hasActiveFilters
-              ? '尝试调整关键词、切换题材分类或放宽标签包含与排除规则。'
+              ? '尝试调整关键词、切换内容分区或放宽标签与精确查找条件。'
               : '成为第一位在叙梦 Naro 发布沉浸式角色卡的创作者。'
           }
           action={
             <>
               {hasActiveFilters ? (
-                <Button variant="ghost" size="sm" onClick={handleResetAllFilters}>
+                <Button variant="ghost" size="sm" onClick={handleResetAll}>
                   清除筛选
                 </Button>
               ) : null}
@@ -389,54 +390,53 @@ export function MarketPage() {
           <section
             aria-label="角色海报广场"
             className={cn(
-              MARKET_POSTER_GRID_CLASS,
+              M.MARKET_POSTER_GRID_CLASS,
               'transition-opacity duration-150',
-              charactersQuery.isFetching && 'opacity-75',
+              charactersQuery.isFetching && !charactersQuery.isFetchingNextPage && 'opacity-75',
             )}
           >
             {items.map((item) => (
-              <CharacterPosterCard key={item.id} item={item} />
+              <CharacterPosterCard
+                key={item.id}
+                item={item}
+                selectedTags={filters.includeTags}
+                quickChatPending={quickChattingId === item.id}
+                onTagClick={toggleIncludeTag}
+                onCreatorClick={(name) => updateFilters({ creatorName: filters.creatorName === name ? '' : name })}
+                onQuickChat={(target) => void handleQuickChat(target)}
+              />
             ))}
           </section>
-
-          <nav
-            aria-label="角色广场分页导航"
-            className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-4 text-xs text-[var(--naro-text-muted)]"
-          >
+          <footer className={L.footer}>
             <span className="tabular-nums">
-              共 <strong className="font-semibold text-[var(--naro-text)]">{total}</strong> 位角色 · 第 {page} /{' '}
-              {totalPages} 页
+              已展示 <strong className="font-semibold text-[var(--naro-text)]">{items.length}</strong> / {total} 位角色
             </span>
-            <div className="flex items-center gap-2">
+            {charactersQuery.hasNextPage ? (
               <Button
                 variant="ghost"
-                size="sm"
-                disabled={page <= 1 || charactersQuery.isFetching}
-                onClick={() => handleChangePage(Math.max(1, page - 1))}
+                size="md"
+                loading={charactersQuery.isFetchingNextPage}
+                disabled={charactersQuery.isPlaceholderData}
+                onClick={() => void charactersQuery.fetchNextPage()}
+                className="min-w-36 rounded-full"
               >
-                <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                上一页
+                加载更多
               </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                disabled={!hasMore || charactersQuery.isFetching}
-                onClick={() => handleChangePage(page + 1)}
-              >
-                下一页
-                <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Button>
-            </div>
-          </nav>
+            ) : (
+              <span className="text-[11px] text-[var(--naro-text-muted)]">已浏览全部匹配角色 · 已到底</span>
+            )}
+          </footer>
         </>
       )}
 
       <TagFilterSheet
         open={tagSheetOpen}
         onOpenChange={setTagSheetOpen}
-        includeTags={includeTags}
-        excludeTags={excludeTags}
-        onApply={handleApplyTags}
+        includeTags={filters.includeTags}
+        excludeTags={filters.excludeTags}
+        creatorName={filters.creatorName}
+        characterId={filters.characterId}
+        onApply={handleApplySheet}
       />
     </div>
   )

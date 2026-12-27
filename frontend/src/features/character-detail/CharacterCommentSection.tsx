@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronLeft, ChevronRight, CornerDownRight, MessageSquare, Send, Trash2, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Coins, CornerDownRight, MessageSquare, Send, Trash2, X } from 'lucide-react'
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { toast } from 'sonner'
 import { Button } from '@/components/primitives/Button'
@@ -11,10 +11,18 @@ import { extractErrorMessage } from '@/services/http'
 import { queryKeys } from '@/services/queryKeys'
 import { useAuthStore } from '@/stores/authStore'
 import type { ApiSchema } from '@/types/api'
-import { formatRelativeTime } from '@/utils/sanitize'
+import { cn } from '@/utils/cn'
+import { formatCompactNumber, formatRelativeTime } from '@/utils/sanitize'
 
 const COMMENTS_PAGE_SIZE = 10
 const MAX_COMMENT_LENGTH = 1000
+
+type CommentSortOrder = 'latest' | 'oldest'
+
+const COMMENT_SORT_OPTIONS: ReadonlyArray<{ value: CommentSortOrder; label: string }> = [
+  { value: 'latest', label: '最新' },
+  { value: 'oldest', label: '最早' },
+]
 
 export interface CharacterCommentSectionProps {
   characterId: string
@@ -24,7 +32,7 @@ export interface CharacterCommentSectionProps {
 
 /**
  * 角色详情页社区评论与楼中楼回复模块。
- * 支持分页浏览、发表评论、指定父评论楼中楼回复及经二次确认弹窗安全删评。
+ * 支持最新/最早排序切换、玩家等级与打赏支持徽标展示、分页浏览、楼中楼回复及二次确认安全删评。
  */
 export function CharacterCommentSection({
   characterId,
@@ -36,6 +44,7 @@ export function CharacterCommentSection({
   const openAuthModal = useAuthStore((s) => s.openAuthModal)
 
   const [page, setPage] = useState(1)
+  const [sort, setSort] = useState<CommentSortOrder>('latest')
   const [draft, setDraft] = useState('')
   const [replyTarget, setReplyTarget] = useState<ApiSchema<'CharacterCommentData'> | null>(null)
   const [pendingDelete, setPendingDelete] = useState<ApiSchema<'CharacterCommentData'> | null>(null)
@@ -44,14 +53,15 @@ export function CharacterCommentSection({
   useEffect(() => {
     if (!characterId) return
     setPage(1)
+    setSort('latest')
     setReplyTarget(null)
     setPendingDelete(null)
     setDraft('')
   }, [characterId])
 
   const commentsQuery = useQuery({
-    queryKey: queryKeys.characterComments(characterId, page),
-    queryFn: ({ signal }) => fetchCharacterComments(characterId, { page, page_size: COMMENTS_PAGE_SIZE }, signal),
+    queryKey: queryKeys.characterComments(characterId, page, sort),
+    queryFn: ({ signal }) => fetchCharacterComments(characterId, { sort, page, page_size: COMMENTS_PAGE_SIZE }, signal),
     enabled: Boolean(characterId),
   })
 
@@ -101,6 +111,12 @@ export function CharacterCommentSection({
     },
   })
 
+  const handleSortChange = (nextSort: CommentSortOrder) => {
+    if (nextSort === sort) return
+    setSort(nextSort)
+    setPage(1)
+  }
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (!user) {
@@ -129,13 +145,38 @@ export function CharacterCommentSection({
 
   return (
     <SurfaceCard className="flex flex-col gap-5">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
           <MessageSquare className="h-4 w-4 text-[var(--naro-amber-bright)]" aria-hidden="true" />
           <h2 className="m-0 text-base font-semibold text-[var(--naro-text)]">社区评论</h2>
           <Badge tone="neutral" className="tabular-nums">
             {totalComments}
           </Badge>
+        </div>
+
+        <div
+          className="inline-flex items-center gap-1 rounded-lg border border-white/[0.08] bg-white/[0.03] p-0.5"
+          role="group"
+          aria-label="评论排序方式"
+        >
+          {COMMENT_SORT_OPTIONS.map((option) => {
+            const active = sort === option.value
+            return (
+              <Button
+                key={option.value}
+                variant="subtle"
+                size="sm"
+                aria-pressed={active}
+                onClick={() => handleSortChange(option.value)}
+                className={cn(
+                  'h-7 px-2.5 text-xs',
+                  active && 'bg-[var(--naro-amber-soft)] text-[var(--naro-amber-bright)]',
+                )}
+              >
+                {option.label}
+              </Button>
+            )
+          })}
         </div>
       </div>
 
@@ -224,6 +265,9 @@ export function CharacterCommentSection({
             const canDelete = Boolean(user && (user.user_id === comment.user_id || user.user_id === characterCreatorId))
             const parentComment = comment.parent_id ? commentById.get(comment.parent_id) : undefined
             const isCreatorAuthor = comment.user_id === characterCreatorId
+            const playerLevel = comment.player_level ?? 1
+            const creatorLevel = comment.creator_level ?? 1
+            const tippedTotal = comment.tipped_total ?? 0
 
             return (
               <article
@@ -245,7 +289,21 @@ export function CharacterCommentSection({
                     )}
                     <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                       <span className="truncate text-sm font-medium text-[var(--naro-text)]">{comment.username}</span>
+                      <Badge tone="neutral" className="tabular-nums">
+                        Lv.{playerLevel}
+                      </Badge>
+                      {creatorLevel > 1 ? (
+                        <Badge tone="outline" className="tabular-nums">
+                          C{creatorLevel}
+                        </Badge>
+                      ) : null}
                       {isCreatorAuthor ? <Badge tone="amber">创作者</Badge> : null}
+                      {tippedTotal > 0 ? (
+                        <Badge tone="amber" className="tabular-nums">
+                          <Coins className="h-3 w-3" aria-hidden="true" />
+                          已打赏 {formatCompactNumber(tippedTotal)} 币
+                        </Badge>
+                      ) : null}
                       <span className="text-xs text-[var(--naro-text-muted)]">
                         {formatRelativeTime(comment.created_at)}
                       </span>

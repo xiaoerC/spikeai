@@ -20,6 +20,7 @@ _VALID_ADMIN_SECRET = "prod-admin-jwt-signing-secret-key-at-least-32-chars"
 def _build_production_settings(
     *,
     debug: bool = False,
+    allow_fake_ip_proxy_dns: bool = False,
     cors_origins: str = "https://app.spikeai.example,https://admin.spikeai.example",
     jwt_client_secret: str = _VALID_CLIENT_SECRET,
     jwt_admin_secret: str = _VALID_ADMIN_SECRET,
@@ -30,6 +31,7 @@ def _build_production_settings(
         {
             "APP_ENV": "production",
             "DEBUG": debug,
+            "ALLOW_FAKE_IP_PROXY_DNS": allow_fake_ip_proxy_dns,
             "CORS_ORIGINS": cors_origins,
             "JWT_CLIENT_SECRET": jwt_client_secret,
             "JWT_ADMIN_SECRET": jwt_admin_secret,
@@ -55,6 +57,12 @@ def test_production_rejects_debug_enabled() -> None:
     """生产环境开启 DEBUG=True 必须拒绝启动。"""
     with pytest.raises(ValidationError, match="DEBUG"):
         _build_production_settings(debug=True)
+
+
+def test_production_rejects_fake_ip_proxy_dns_enabled() -> None:
+    """生产环境严禁放行本机开发态 TUN Fake-IP 代理域名解析。"""
+    with pytest.raises(ValidationError, match="ALLOW_FAKE_IP_PROXY_DNS"):
+        _build_production_settings(allow_fake_ip_proxy_dns=True)
 
 
 @pytest.mark.parametrize(

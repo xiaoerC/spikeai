@@ -248,8 +248,7 @@ export function LLMProvidersPage() {
     {
       title: '操作',
       key: 'actions',
-      fixed: 'right',
-      width: 196,
+      width: 184,
       render: (_value: unknown, record) => (
         <PermissionGuard
           code="admin:llm:write"
@@ -322,7 +321,7 @@ export function LLMProvidersPage() {
           columns={columns}
           dataSource={providersQuery.data ?? []}
           loading={providersQuery.isPending || providersQuery.isFetching}
-          scroll={{ x: 1460 }}
+          scroll={{ x: 1120 }}
           pagination={{ pageSize: 20, showTotal: (total) => `共 ${formatInteger(total)} 个加密渠道` }}
         />
       </div>

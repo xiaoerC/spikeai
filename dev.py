@@ -16,6 +16,7 @@ Usage:
     python dev.py status          # 查看基础设施与三个本地端口状态
     python dev.py stop            # 停止本地 8080 / 5173 / 3000 服务进程树
     python dev.py seed            # 幂等执行 backend/scripts/seed_init.py
+    python dev.py seed-demo       # 幂等执行 backend/scripts/seed_demo.py
     python dev.py infra-up        # 启动 Docker 本地开发三件套
     python dev.py infra-down      # 停止 Docker 本地开发三件套
     python dev.py env             # 查看当前激活环境 (local / remote) 与两套档案摘要
@@ -631,6 +632,22 @@ def run_seed() -> int:
     return completed.returncode
 
 
+def run_seed_demo() -> int:
+    """幂等执行开发演示数据播种脚本 ``backend/scripts/seed_demo.py``。"""
+    env_cfg = _parse_dotenv(ROOT_DIR / ".env")
+    _prepare_environment(env_cfg, _resolve_infra_endpoints(env_cfg))
+    seed_script = BACKEND_DIR / "scripts" / "seed_demo.py"
+    if not seed_script.is_file():
+        logger.error("未找到演示播种脚本: %s", seed_script)
+        return 1
+    completed = subprocess.run(  # noqa: S603
+        [_resolve_executable("uv"), "run", "--project", "backend", "python", str(seed_script)],
+        cwd=str(ROOT_DIR),
+        check=False,
+    )
+    return completed.returncode
+
+
 def run_infra_up() -> int:
     """调用 Docker Compose 拉起本机开发三件套。"""
     if not (ROOT_DIR / ".env").is_file():
@@ -783,6 +800,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("status", help="查看基础设施与三个本地端口状态")
     sub.add_parser("stop", help="停止本地 8080 / 5173 / 3000 服务进程树")
     sub.add_parser("seed", help="幂等执行后端数据播种脚本")
+    sub.add_parser("seed-demo", help="幂等执行开发演示数据播种脚本")
     sub.add_parser("infra-up", help="启动 Docker 本地开发三件套")
     sub.add_parser("infra-down", help="停止 Docker 本地开发三件套（保留数据卷）")
 
@@ -814,6 +832,8 @@ def main(argv: list[str] | None = None) -> int:
         return show_status()
     if args.command == "seed":
         return run_seed()
+    if args.command == "seed-demo":
+        return run_seed_demo()
     if args.command == "infra-up":
         return run_infra_up()
     if args.command == "infra-down":

@@ -39,6 +39,7 @@ def _make_settings(**overrides: Any) -> Settings:
     payload: dict[str, Any] = {
         "APP_ENV": "test",
         "DEBUG": False,
+        "ALLOW_FAKE_IP_PROXY_DNS": False,
         "CORS_ORIGINS": "http://127.0.0.1:5173",
         "JWT_CLIENT_SECRET": "unit-test-client-signing-material-minimum-32-chars",
         "JWT_ADMIN_SECRET": "unit-test-admin-signing-material-minimum-32-chars",

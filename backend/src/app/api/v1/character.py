@@ -26,16 +26,19 @@ from app.schemas.character import (
     CharacterCommentCreateRequest,
     CharacterCommentData,
     CharacterCommentDeleteData,
+    CharacterCommentSort,
     CharacterCreateRequest,
     CharacterDeleteData,
     CharacterDetailData,
     CharacterExportFormat,
     CharacterImportData,
     CharacterListItem,
+    CharacterMarketSummaryData,
     CharacterSort,
     CharacterSpecVersion,
     CharacterStatusUpdateRequest,
     CharacterTipData,
+    CharacterTipLeaderboardData,
     CharacterTipRequest,
     CharacterUpdateRequest,
     CreatorEditableStatus,
@@ -90,6 +93,19 @@ def _build_download_headers(filename: str) -> dict[str, str]:
 
 
 @router.get(
+    "/summary",
+    response_model=ApiResponse[CharacterMarketSummaryData],
+    summary="获取角色广场分区计数与热门标签摘要",
+)
+async def get_character_market_summary(
+    request: Request, db: DbDep
+) -> ApiResponse[CharacterMarketSummaryData]:
+    """实时统计公开角色广场的剧情卡/绅士卡数量与 Top 热门标签。"""
+    data = await CharacterService.get_market_summary(db)
+    return ok(data=data, request_id=_request_id(request))
+
+
+@router.get(
     "", response_model=ApiResponse[PaginatedData[CharacterListItem]],
     summary="分页检索角色市场或本人创作者工坊",
 )
@@ -97,20 +113,25 @@ async def list_characters(
     request: Request, db: DbDep, current_user: OptUserDep,
     keyword: Annotated[str | None, Query(max_length=120)] = None,
     category: Annotated[str | None, Query(max_length=32)] = None,
+    is_nsfw: Annotated[bool | None, Query()] = None,
     include_tags: Annotated[list[str] | None, Query()] = None,
     exclude_tags: Annotated[list[str] | None, Query()] = None,
     sort: Annotated[CharacterSort, Query()] = "hot",
     creator_id: Annotated[uuid.UUID | None, Query()] = None,
+    creator_name: Annotated[str | None, Query(max_length=64)] = None,
+    character_id: Annotated[uuid.UUID | None, Query()] = None,
     only_following: Annotated[bool, Query()] = False,
+    only_favorited: Annotated[bool, Query()] = False,
     mine: Annotated[bool, Query()] = False,
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> ApiResponse[PaginatedData[CharacterListItem]]:
-    """检索公开角色市场或本人创作者工坊, 支持三态标签筛选与多维排序。"""
+    """检索公开角色市场或本人创作者工坊, 支持分区、收藏、精确查找与三态标签筛选。"""
     data = await CharacterService.list_characters(
-        db, current_user=current_user, keyword=keyword, category=category,
+        db, current_user=current_user, keyword=keyword, category=category, is_nsfw=is_nsfw,
         include_tags=_parse_tag_query(include_tags), exclude_tags=_parse_tag_query(exclude_tags),
-        sort=sort, creator_id=creator_id, only_following=only_following,
+        sort=sort, creator_id=creator_id, creator_name=creator_name, character_id=character_id,
+        only_following=only_following, only_favorited=only_favorited,
         mine=mine, page=page, page_size=page_size,
     )
     return ok(data=data, request_id=_request_id(request))
@@ -291,12 +312,29 @@ async def rate_character(
 )
 async def list_character_comments(
     request: Request, character_id: uuid.UUID, db: DbDep, current_user: OptUserDep,
+    sort: Annotated[CharacterCommentSort, Query()] = "latest",
     page: Annotated[int, Query(ge=1)] = 1,
     page_size: Annotated[int, Query(ge=1, le=100)] = 20,
 ) -> ApiResponse[PaginatedData[CharacterCommentData]]:
-    """分页返回未删除评论, 遵循角色可见性防 IDOR 保护。"""
+    """分页返回未删除评论, 支持最新/最早排序并遵循角色可见性防 IDOR 保护。"""
     data = await CharacterInteractionService.list_comments(
-        db, character_id, current_user=current_user, page=page, page_size=page_size
+        db, character_id, current_user=current_user, sort=sort, page=page, page_size=page_size
+    )
+    return ok(data=data, request_id=_request_id(request))
+
+
+@router.get(
+    "/{character_id}/tips",
+    response_model=ApiResponse[CharacterTipLeaderboardData],
+    summary="获取角色卡真实打赏榜",
+)
+async def list_character_tips(
+    request: Request, character_id: uuid.UUID, db: DbDep, current_user: OptUserDep,
+    limit: Annotated[int, Query(ge=1, le=50)] = 10,
+) -> ApiResponse[CharacterTipLeaderboardData]:
+    """实时从不可变资金流水账本聚合角色卡打赏排行榜。"""
+    data = await CharacterInteractionService.list_tip_leaderboard(
+        db, character_id, current_user=current_user, limit=limit
     )
     return ok(data=data, request_id=_request_id(request))
 
