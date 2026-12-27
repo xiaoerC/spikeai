@@ -30,6 +30,8 @@ from app.models.chat import (
 )
 from app.models.user import User, UserProfile, UserWallet
 from app.models.world_book import WORLDBOOK_EMBEDDING_DIM, WorldBook, WorldBookEntry
+from app.schemas.chat import CreateSessionRequest
+from app.services.chat.session_service import ChatSessionService
 from app.services.tree_service import (
     fork_branch,
     get_branch_ancestor_chain,
@@ -231,22 +233,26 @@ async def test_pg_recursive_cte_dag_fork_and_truncate(
         role="assistant",
         content="进入大厅",
     )
-    main_branch.head_message_id = m3.id
-
     async with pg_session_factory() as db, db.begin():
+        db.add(char)
+        await db.flush()
+        db.add_all([metrics, session])
+        await db.flush()
+        db.add(main_branch)
+        await db.flush()
         db.add_all(
             [
-                char,
-                metrics,
-                session,
-                main_branch,
                 ChatControlPanel(session_id=session.id),
                 ChatNarrativeState(session_id=session.id, branch_id=main_branch.id),
                 m1,
-                m2,
-                m3,
             ]
         )
+        await db.flush()
+        db.add(m2)
+        await db.flush()
+        db.add(m3)
+        await db.flush()
+        main_branch.head_message_id = m3.id
 
     async with pg_session_factory() as db:
         chain = await get_branch_ancestor_chain(db, session.id, m3.id)
@@ -259,7 +265,7 @@ async def test_pg_recursive_cte_dag_fork_and_truncate(
             session_id=session.id,
             from_message_id=m2.id,
             name="支线 B",
-            switch_to_branch=True,
+            switch_to_new=True,
         )
         m4 = ChatMessage(
             id=uuid.uuid4(),
@@ -282,17 +288,48 @@ async def test_pg_recursive_cte_dag_fork_and_truncate(
 
     # 回溯截断支线 B 至 m2, 仅软删 m4 且不破坏主线共享祖先 m1/m2 及主线 m3
     async with pg_session_factory() as db:
-        truncated_count = await truncate_branch(
+        truncated = await truncate_branch(
             db,
             user_id=user.id,
             session_id=session.id,
             branch_id=forked.id,
             keep_until_message_id=m2.id,
         )
-    assert truncated_count == 1
+    assert truncated.deleted_count == 1
+    assert truncated.deleted_message_ids == [m4.id]
 
     async with pg_session_factory() as db:
         main_chain_after = await get_branch_ancestor_chain(db, session.id, m3.id)
         m4_row = (await db.execute(select(ChatMessage).where(ChatMessage.id == m4.id))).scalar_one()
     assert [m.id for m in main_chain_after] == [m1.id, m2.id, m3.id]
     assert m4_row.is_deleted is True
+
+
+async def test_pg_create_session_with_greeting_respects_fk_order(
+    pg_session_factory: async_sessionmaker[AsyncSession],
+) -> None:
+    """真实 PG 16 强外键约束下, 带开场白创建新会话应按拓扑无冲突落盘。"""
+    user = await _create_pg_user(pg_session_factory)
+    char = Character(
+        id=uuid.uuid4(),
+        creator_id=user.id,
+        name="开场白外键校验角色",
+        first_message="你好, {{user}}, 欢迎来到{{char}}的观测站。",
+        status="published",
+    )
+    async with pg_session_factory() as db, db.begin():
+        db.add(char)
+        await db.flush()
+        db.add(CharacterMetrics(character_id=char.id))
+
+    async with pg_session_factory() as db:
+        detail = await ChatSessionService.create_session(
+            db,
+            user_id=user.id,
+            payload=CreateSessionRequest(character_id=char.id, user_name="测试旅人"),
+        )
+
+    assert detail.message_count == 1
+    assert detail.active_branch_id is not None
+    assert len(detail.branches) == 1
+    assert detail.branches[0].head_message_id is not None

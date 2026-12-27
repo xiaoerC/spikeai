@@ -52,8 +52,8 @@ docker exec spikeai-postgres pg_dump -U "$POSTGRES_MIGRATION_USER" -Fc "$POSTGRE
   > "runtime/backups/pg_${POSTGRES_DB}_$(date +%Y%m%d_%H%M%S).dump"
 
 # 2. 仅在临时一次性任务容器中使用迁移账号执行单轨迁移（0001–0002，严禁应用运行期 DDL）
-uv run --project backend alembic upgrade head
-uv run --project backend alembic current
+uv run --directory backend alembic upgrade head
+uv run --directory backend alembic current
 
 # 3. 首次上线幂等初始化内置 RBAC 权限树与超级管理员（生产环境必须配置 SEED_SUPERADMIN_PASSWORD）
 uv run --project backend python backend/scripts/seed_init.py

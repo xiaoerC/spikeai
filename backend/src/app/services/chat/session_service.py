@@ -269,7 +269,12 @@ class ChatSessionService:
             user_name=user_name,
             now=now,
         )
-        db.add_all((session, main_branch, control_panel, narrative_state))
+        # 严格按 PostgreSQL 外键拓扑分步落盘: session -> main_branch -> 附属状态与开场白消息
+        db.add(session)
+        await db.flush()
+        db.add(main_branch)
+        await db.flush()
+        db.add_all((control_panel, narrative_state))
 
         if greeting_text := _select_greeting_text(character, payload.greeting_index):
             rendered = _render_greeting(
@@ -284,6 +289,7 @@ class ChatSessionService:
                 is_deleted=False, created_at=now, updated_at=now,
             )
             db.add(greeting_msg)
+            await db.flush()
             main_branch.head_message_id = greeting_msg.id
             session.message_count = 1
             session.last_message_at = now
