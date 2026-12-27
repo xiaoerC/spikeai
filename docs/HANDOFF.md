@@ -20,14 +20,23 @@
 
 ## 2. 本机一键启动流程
 
-### 步骤 1：准备环境变量与基础设施
+### 步骤 1：初始化双套环境并启动本机基础设施（支持 `local` ⇄ `remote` 一键切换）
 ```bash
-# 复制模板并修改默认口令（详见 .env.example）
-cp .env.example .env
+# 1. 一键生成两套独立配置档案：.env.local（本机 Docker 强随机密钥）与 .env.remote（公网服务器模板）
+uv run --project backend python dev.py env init
 
-# 启动本机 PostgreSQL 16 (pgvector) + Redis 7 + MinIO
-docker compose --env-file .env -f docker/docker-compose.yml up -d
-docker compose --env-file .env -f docker/docker-compose.yml ps
+# 2. 查看当前激活环境与两套档案脱敏连接摘要
+uv run --project backend python dev.py env
+
+# 3. 随时切换环境（原子同步至生效 .env，不覆盖原始档案）
+uv run --project backend python dev.py env use local   # 本机 Docker (PG16/Redis7/MinIO)
+uv run --project backend python dev.py env use remote  # 公网服务器环境
+
+# 4. 启动 / 停止本机 Docker PostgreSQL 16 (pgvector) + Redis 7 + MinIO
+uv run --project backend python dev.py infra-up
+docker compose --env-file .env.local -f docker/docker-compose.yml ps
+# 切到 remote 时可按需释放本机容器内存（保留数据卷）：
+uv run --project backend python dev.py infra-down
 ```
 
 ### 步骤 2：安装并同步前后端依赖

@@ -17,6 +17,11 @@ Usage:
     python dev.py stop            # 停止本地 8080 / 5173 / 3000 服务进程树
     python dev.py seed            # 幂等执行 backend/scripts/seed_init.py
     python dev.py infra-up        # 启动 Docker 本地开发三件套
+    python dev.py infra-down      # 停止 Docker 本地开发三件套
+    python dev.py env             # 查看当前激活环境 (local / remote) 与两套档案摘要
+    python dev.py env init        # 初始化 .env.local 与 .env.remote 双环境档案
+    python dev.py env use local   # 切换至本机 Docker 环境 (.env.local -> .env)
+    python dev.py env use remote  # 切换至公网服务器环境 (.env.remote -> .env)
 """
 
 from __future__ import annotations
@@ -40,6 +45,16 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlparse
+
+from scripts.env_profiles import (
+    VALID_PROFILES,
+    detect_active_profile,
+    init_local_profile,
+    init_remote_profile,
+    list_profiles,
+    summarize_env_file,
+    switch_profile,
+)
 
 
 def _configure_stdio_utf8() -> None:
@@ -619,14 +634,23 @@ def run_seed() -> int:
 def run_infra_up() -> int:
     """调用 Docker Compose 拉起本机开发三件套。"""
     if not (ROOT_DIR / ".env").is_file():
-        logger.error("未找到仓库根 .env，请先复制 .env.example 为 .env 并替换默认口令。")
+        logger.error(
+            "未找到仓库根 .env，请先执行 `python dev.py env init && python dev.py env use local`。"
+        )
         return 1
+    active = detect_active_profile(ROOT_DIR)
+    if active == "remote":
+        logger.warning(
+            "当前激活环境为 remote，infra-up 将使用 .env.local 拉起本机 Docker"
+            "（不改变当前激活环境）。"
+        )
+    env_file = ".env.local" if (ROOT_DIR / ".env.local").is_file() else ".env"
     completed = subprocess.run(  # noqa: S603
         [
             _resolve_executable("docker"),
             "compose",
             "--env-file",
-            ".env",
+            env_file,
             "-f",
             "docker/docker-compose.yml",
             "up",
@@ -638,8 +662,100 @@ def run_infra_up() -> int:
     return completed.returncode
 
 
+def run_infra_down() -> int:
+    """停止本机 Docker 开发三件套容器（保留数据卷，不删数据）。"""
+    env_file = ".env.local" if (ROOT_DIR / ".env.local").is_file() else ".env"
+    cmd = [
+        _resolve_executable("docker"),
+        "compose",
+        "-f",
+        "docker/docker-compose.yml",
+        "down",
+    ]
+    if (ROOT_DIR / env_file).is_file():
+        cmd[2:2] = ["--env-file", env_file]
+    completed = subprocess.run(cmd, cwd=str(ROOT_DIR), check=False)  # noqa: S603
+    return completed.returncode
+
+
+def run_env_command(action: str | None, target: str | None, *, force: bool = False) -> int:
+    """管理 ``local`` (本机 Docker) 与 ``remote`` (公网服务器) 双套环境档案及切换。"""
+    if action in (None, "status", "list"):
+        active, snapshots = list_profiles(ROOT_DIR)
+        active_env = ROOT_DIR / ".env"
+        print(f"{'=' * 72}\n  [SpikeAI v2] 双环境配置状态\n{'=' * 72}", flush=True)
+        print(
+            f"  当前激活环境 : {active or '未绑定档案 (直接读取 .env)'}\n"
+            f"  生效 .env    : {summarize_env_file(active_env)}\n",
+            flush=True,
+        )
+        for snap in snapshots:
+            marker = "*" if snap.is_active else " "
+            state = "已就绪" if snap.exists else "未创建"
+            print(
+                f"  [{marker}] {snap.name:<6s} ({snap.path.name}, {state}) -> {snap.summary}",
+                flush=True,
+            )
+        print(
+            "\n  切换示例: python dev.py env use local  |  python dev.py env use remote",
+            flush=True,
+        )
+        return 0
+
+    if action == "init":
+        local_path, local_created = init_local_profile(ROOT_DIR, overwrite=force)
+        remote_path, remote_created = init_remote_profile(ROOT_DIR, overwrite=force)
+        logger.info(
+            "本机 Docker 档案 %s: %s",
+            local_path.name,
+            "已新生成（自动生成强随机密钥）"
+            if local_created
+            else "已存在，跳过覆盖（如需重建请加 --force）",
+        )
+        logger.info(
+            "公网服务器档案 %s: %s",
+            remote_path.name,
+            "已新生成模板（请按需填入公网库地址与凭据）"
+            if remote_created
+            else "已存在，跳过覆盖（如需重建请加 --force）",
+        )
+        if not (ROOT_DIR / ".env").is_file():
+            snap = switch_profile(ROOT_DIR, "local")
+            logger.info("已默认激活 local 环境 -> %s", snap.summary)
+        return 0
+
+    if action == "use":
+        if not target:
+            logger.error(
+                "请指定目标环境，例如: python dev.py env use local 或 python dev.py env use remote"
+            )
+            return 1
+        try:
+            snap = switch_profile(ROOT_DIR, target)
+        except (ValueError, FileNotFoundError) as exc:
+            logger.error("%s", exc)
+            return 1
+        logger.info("已切换至 [%s] 环境 (.env <- %s)", snap.name, snap.path.name)
+        logger.info("当前生效连接摘要: %s", snap.summary)
+        if any(_port_in_use(port) for _name, port, _url, _exp in LOCAL_SERVICE_PORTS):
+            logger.warning(
+                "检测到本地 8080/5173/3000 正在运行，请执行 `python dev.py up --restart`"
+                " 使新配置生效。"
+            )
+        return 0
+
+    logger.error("未知 env 子命令: %s（支持 status / init / use）", action)
+    return 1
+
+
 def _add_stack_options(parser: argparse.ArgumentParser, *, allow_no_backend: bool) -> None:
     """注册服务启动参数。"""
+    parser.add_argument(
+        "--env",
+        dest="env_profile",
+        choices=list(VALID_PROFILES),
+        help="启动前先切换至指定环境档案 (local / remote)",
+    )
     parser.add_argument("--restart", action="store_true", help="启动前先清理旧占用端口")
     parser.add_argument("--no-browser", action="store_true", help="启动后不自动打开浏览器")
     parser.add_argument("--no-frontend", action="store_true", help="跳过 C 端前端 (:5173)")
@@ -668,6 +784,27 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("stop", help="停止本地 8080 / 5173 / 3000 服务进程树")
     sub.add_parser("seed", help="幂等执行后端数据播种脚本")
     sub.add_parser("infra-up", help="启动 Docker 本地开发三件套")
+    sub.add_parser("infra-down", help="停止 Docker 本地开发三件套（保留数据卷）")
+
+    env_p = sub.add_parser(
+        "env",
+        help="管理并切换本机 Docker (local) 与公网服务器 (remote) 两套环境",
+    )
+    env_p.add_argument(
+        "env_action",
+        nargs="?",
+        choices=["status", "init", "use"],
+        default="status",
+        help="status 查看状态 | init 生成双套配置档案 | use <local|remote> 切换环境",
+    )
+    env_p.add_argument(
+        "env_target",
+        nargs="?",
+        choices=list(VALID_PROFILES),
+        help="目标环境 (local / remote)",
+    )
+    env_p.add_argument("--force", action="store_true", help="配合 init 使用，强制覆写已有档案")
+
     _add_stack_options(parser, allow_no_backend=True)
     args = parser.parse_args(argv)
 
@@ -679,6 +816,16 @@ def main(argv: list[str] | None = None) -> int:
         return run_seed()
     if args.command == "infra-up":
         return run_infra_up()
+    if args.command == "infra-down":
+        return run_infra_down()
+    if args.command == "env":
+        return run_env_command(args.env_action, args.env_target, force=bool(args.force))
+
+    requested_profile = getattr(args, "env_profile", None)
+    if requested_profile:
+        code = run_env_command("use", requested_profile)
+        if code != 0:
+            return code
 
     include_backend = bool(getattr(args, "include_backend", True)) and not bool(
         getattr(args, "no_backend", False)

@@ -7,6 +7,7 @@
 | 路径 / 锚点 | 职责 |
 |---|---|
 | `[gates.py:main]` | 统一质量门禁执行器（`fast` / `static` / `test` / `build` / `hygiene` / `all`，支持 `--only backend\|frontend\|admin\|scripts`、`--serial`、`--agent`） |
+| `[env_profiles.py:switch_profile]` | 双环境配置档案管理器（`.env.local` 本机 Docker ⇄ `.env.remote` 公网服务器原子切换与脱敏摘要） |
 | `[export_openapi.py:extract_openapi_spec]` | 离线导出 FastAPI OpenAPI 3.1 Schema，调用 `openapi-typescript` 生成与校验 `packages/api-types/src/openapi.d.ts` 及弱响应棘轮 |
 | `[security_scan.py:collect_findings]` | 零依赖确定性静态安全扫描器（`SEC001`–`SEC005`）与棘轮门禁（`--strict`） |
 | `[security_baseline.json]` | 静态安全扫描存量基线（只减不增） |
