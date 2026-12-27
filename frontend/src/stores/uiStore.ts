@@ -1,7 +1,16 @@
 import { create } from 'zustand'
 
-/** 右侧 Inspector 上下文面板标签页标识。 */
-export type InspectorTab = 'persona' | 'worldbook' | 'memory' | 'params'
+/** 右侧统一 Inspector 工作台标签页标识。 */
+export type InspectorTab =
+  | 'persona'
+  | 'state'
+  | 'control'
+  | 'tree'
+  | 'worldbook'
+  | 'mods'
+  | 'tavern'
+  | 'memory'
+  | 'params'
 
 export const INSPECTOR_MIN_WIDTH = 280
 export const INSPECTOR_MAX_WIDTH = 480
@@ -32,10 +41,7 @@ export interface UiState {
 }
 
 /**
- * C 端全局布局与沉浸专注态 Zustand Store。
- *
- * @example
- * const sidebarCollapsed = useUiStore((state) => state.sidebarCollapsed)
+ * C 端全局布局、沉浸专注态与统一右侧 Inspector Zustand Store。
  */
 export const useUiStore = create<UiState>((set) => ({
   sidebarCollapsed: false,

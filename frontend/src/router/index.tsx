@@ -12,8 +12,10 @@ const CharacterDetailPage = lazy(() =>
 const StudioPage = lazy(() => import('@/features/studio/StudioPage').then((mod) => ({ default: mod.StudioPage })))
 const HistoryPage = lazy(() => import('@/features/history/HistoryPage').then((mod) => ({ default: mod.HistoryPage })))
 const ProfilePage = lazy(() => import('@/features/profile/ProfilePage').then((mod) => ({ default: mod.ProfilePage })))
-const ChatEntryPage = lazy(() =>
-  import('@/features/chat-entry/ChatEntryPage').then((mod) => ({ default: mod.ChatEntryPage })),
+const ChatWorkbenchPage = lazy(() =>
+  import('@/features/chat-workbench/ChatWorkbenchPage').then((mod) => ({
+    default: mod.ChatWorkbenchPage,
+  })),
 )
 
 function withSuspense(Page: ComponentType) {
@@ -37,8 +39,8 @@ export const router = createBrowserRouter([
       { path: 'studio/:characterId', element: withSuspense(StudioPage) },
       { path: 'history', element: withSuspense(HistoryPage) },
       { path: 'profile', element: withSuspense(ProfilePage) },
-      { path: 'chat', element: withSuspense(ChatEntryPage) },
-      { path: 'chat/:sessionId', element: withSuspense(ChatEntryPage) },
+      { path: 'chat', element: withSuspense(ChatWorkbenchPage) },
+      { path: 'chat/:sessionId', element: withSuspense(ChatWorkbenchPage) },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

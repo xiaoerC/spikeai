@@ -7,6 +7,11 @@
 ## [Unreleased]
 
 ### Added
+- **Phase 4 · C 端极致沉浸对话工作台与全生态真联调 (`frontend/`)**：
+  - 落地基于 `fetch` + `ReadableStream` + `eventsource-parser` + `AbortController` 的 6 事件结构化 SSE 客户端、RAF 60fps 节流高频瞬态 `chatRuntimeStore`（与 TanStack Query 历史缓存物理隔离，卸载与切换自动中止调用 `/stop`）及基于 `idb-keyval` 的增量 IndexedDB 快照缓存。
+  - 落地 `<SandboxFrame />`（`<iframe sandbox="allow-scripts">` 禁 `allow-same-origin` + `default-src 'none'` 严格 CSP + `event.source` 与实例令牌双向校验高度同步）与记忆化 `MessageBlockRegistry`（思考链折叠、上下文追踪徽标、代码块复制、自定义状态栏沙箱隔离）。
+  - 落地三栏剧场对话工作台（`@tanstack/react-virtual` 动态虚拟滚动 ~855px 阅读列、IME 组合态安全发送栏、TTS/BGM 音频条卸载清理）与统一右侧可拖拽调宽 Docked Inspector（移动端切换 Vaul BottomSheet），完整集成 6-Tab 纯语义状态机、38 项主控变量编辑器、透明实时指标模型选择器、`@xyflow/react + dagre` 剧情分支 DAG 画布、单轨世界书实时命中与召回调试、Mod 付费购买与激活优先级矩阵及酒馆预设/0.2s 安全正则沙箱。
+  - 扩展至 48 项前端 Vitest 单测并通过包含模拟 SSE 推流与无同源 CSP 沙箱断言的四场景 Playwright 实测。
 - **Phase 3 · C 端 React 19 四断点自适应壳层与社区核心闭环 (`frontend/`)**：
   - 完善暗夜暖金基础交互原语（`Input`、`Textarea`、`Select`、`Badge`、`SurfaceCard`、`Skeleton`、`EmptyState`、`ConfirmDialog`、`SafeHtml` 优先原生 Sanitizer API 回退严格白名单 `DOMPurify` Fragment）与全量消费 `@spikeai/api-types` 的强类型业务 API 层（含 401 单飞静默刷新与 `Idempotency-Key` 幂等保护）。
   - 升级四断点 `AppShell`（Mobile 底部 5-Tab + 安全区、Tablet 64px 图标轨、Desktop 224px 可折叠侧栏、`/` 全局快捷搜索与登录态星元余额徽标）与全局自适应 `<AuthModal />`（登录、邀请码注册、全端吊销改密，零硬编码凭据）。

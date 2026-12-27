@@ -1,8 +1,5 @@
 /**
  * C 端 TanStack Query 统一缓存键工厂，消除跨页面与抽屉的硬编码 queryKey 拼写漂移。
- *
- * @example
- * useQuery({ queryKey: queryKeys.wallet(), queryFn: ({ signal }) => fetchWalletBalance(signal) })
  */
 export const queryKeys = {
   health: () => ['system', 'health'] as const,
@@ -24,8 +21,18 @@ export const queryKeys = {
   sessions: (params?: Record<string, unknown>) =>
     params ? (['chat', 'sessions', params] as const) : (['chat', 'sessions'] as const),
   sessionDetail: (sessionId: string) => ['chat', 'session', sessionId] as const,
-  sessionMessages: (sessionId: string) => ['chat', 'messages', sessionId] as const,
-  worldbooks: () => ['worldbooks'] as const,
-  presets: () => ['presets'] as const,
+  sessionMessages: (sessionId: string, branchId?: string | null) =>
+    branchId ? (['chat', 'messages', sessionId, branchId] as const) : (['chat', 'messages', sessionId] as const),
+  sessionTree: (sessionId: string) => ['chat', 'tree', sessionId] as const,
+  controlPanel: (sessionId: string) => ['chat', 'control-panel', sessionId] as const,
+  narrativeState: (sessionId: string) => ['chat', 'narrative-state', sessionId] as const,
+  worldbooks: (params?: Record<string, unknown>) =>
+    params ? (['worldbooks', 'list', params] as const) : (['worldbooks', 'list'] as const),
+  worldbookDetail: (worldbookId: string) => ['worldbooks', 'detail', worldbookId] as const,
+  mods: (params?: Record<string, unknown>) =>
+    params ? (['mods', 'list', params] as const) : (['mods', 'list'] as const),
+  activeMods: () => ['mods', 'active'] as const,
+  presets: () => ['tavern', 'presets'] as const,
   llmModels: () => ['llm', 'models'] as const,
+  ttsVoices: () => ['tts', 'voices'] as const,
 } as const

@@ -12,4 +12,4 @@
 - `studio/`: 桌面双栏实时预览角色创作工坊、流式代理封面上传、SillyTavern V2/V3 PNG/JSON 导入与个人作品管理抽屉。
 - `history/`: 历史对话会话分页检索、置顶/归档/重命名与删除管理。
 - `profile/`: 均衡 Bento Grid 个人中心、资料编辑抽屉、CSO 双币钱包、7 天连续签到与不可变资金流水账本。
-- `chat-entry/`: 对话入口与真实会话详情承接页。
+- `chat-workbench/`: 极致沉浸三栏剧场对话工作台、虚拟滚动 SSE、CSP 沙箱、统一右侧 Inspector、DAG 分支画布与世界书/Mod/酒馆生态面板。
