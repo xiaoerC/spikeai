@@ -17,6 +17,7 @@ from app.api.v1.admin import admin_router
 from app.api.v1.auth import router as auth_router
 from app.api.v1.character import router as character_router
 from app.api.v1.chat import router as chat_router
+from app.api.v1.community import router as community_router
 from app.api.v1.health import router as health_router
 from app.api.v1.llm import router as llm_router
 from app.api.v1.mod import router as mod_router
@@ -33,6 +34,7 @@ api_v1_router.include_router(auth_router)
 api_v1_router.include_router(user_router)
 api_v1_router.include_router(wallet_router)
 api_v1_router.include_router(character_router)
+api_v1_router.include_router(community_router)
 api_v1_router.include_router(upload_router)
 api_v1_router.include_router(world_book_router)
 api_v1_router.include_router(mod_router)

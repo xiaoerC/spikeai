@@ -7,6 +7,11 @@
 ## [Unreleased]
 
 ### Added
+- **Phase 6 & 社区生态扩展闭环（`backend/` + `frontend/` + `dev.py`）**：
+  - 新增 `local ⇄ remote` 双环境档案切换器（`scripts/env_profiles.py` 与 `dev.py env` / `infra-down`）及仅限开发态的幂等演示播种脚本 `backend/scripts/seed_demo.py`（支持环境变量经 `MultiFernet` 加密接入外部 LLM 渠道，严禁明文入库）。
+  - 后端扩展真实聚合接口与社区控制面（OpenAPI 升级至 `106 paths / 311 schemas`）：角色广场分区计数与热门标签、收藏/作者名/UUID 精确筛选、设定字数、不可变账本打赏榜、评论排序与等级/打赏徽标、近 7 日对话活跃统计，以及 `/api/v1/community/{leaderboards,creators/{id},tags,presets}`。
+  - C 端全面对标并超越竞品体验：落地顶部剧情/绅士视觉分区条、单行高密度筛选与 5 大分组三态抽屉、重塑 3:4 海报卡与「加载更多」、`/` 全局搜索命令弹窗与持久化偏好设置弹窗、`/history`（及 `/character-cards`）续玩 Hero 卡 + 本周 7 日柱状图 + 时间线/海报网格双视图、详情页无同源 CSP `<SandboxFrame>` 交互序幕与真实打赏榜、以及对话阅读字号/遮罩联动。
+  - 补齐 4 大真实社区扩展闭环：社区风云榜（`/leaderboards`）、全站题材与标签专题（`/tags`）、创作者公开主页（`/creators/:creatorId`）及公开单轨世界书与系统酒馆预设广场（`/plaza`，支持在线检视与一键克隆复用）。
 - **Phase 5 · 运营后台 React 19 + Ant Design 5 全 9 大核心模块与生产收官 (`admin/`)**：
   - 落地 Admin 独立会话鉴权底座（`adminAuthStore` 独立存储键 `spikeai_admin_session_v2`、401 单飞刷新、`AdminLoginPage` 与 `AdminChangePasswordModal`）、全量消费 `@spikeai/api-types` 的 38 端点强类型服务层及 fail-closed 动态 RBAC 主壳层 `AdminShell` 与页面/按钮双级 `<PermissionGuard>`。
   - 落地 9 大真联调业务模块：实时 SQL 聚合运营大盘与近 7 日趋势、组织部门树/动态角色权限树/只读权限目录/管理员维护、C 端用户档案与踢下线治理、角色卡纯文本安全审阅与上下架审核（零 `dangerouslySetInnerHTML`）、分支感知只读对话审计、不可变资金账本与强幂等人工调账/单次防重放反向冲正、多协议加密 LLM 渠道治理（API Key 只写不回显 + `MultiFernet` 在线密钥轮换 + 安全探活 + 规范化模型目录 + 真实对话沙箱）、系统酒馆预设/0.2s 防 ReDoS 正则沙箱/全站世界书风控，以及严格只读不可篡改安全审计日志检索台。

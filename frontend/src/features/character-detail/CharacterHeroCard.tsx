@@ -16,6 +16,7 @@ import {
   Users,
 } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { toast } from 'sonner'
 import { Button } from '@/components/primitives/Button'
 import { Badge, type BadgeTone, SurfaceCard } from '@/components/primitives/Card'
@@ -350,12 +351,15 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
       </SurfaceCard>
 
       <SurfaceCard className="flex flex-col gap-3.5 p-4">
-        <div className="flex items-center gap-3">
+        <Link
+          to={`/creators/${character.creator.user_id}`}
+          className="group flex items-center gap-3 rounded-xl no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400/60"
+        >
           {character.creator.avatar_url ? (
             <img
               src={character.creator.avatar_url}
               alt={character.creator.username}
-              className="h-10 w-10 shrink-0 rounded-full border border-white/[0.12] object-cover"
+              className="h-10 w-10 shrink-0 rounded-full border border-white/[0.12] object-cover transition-transform group-hover:scale-105"
             />
           ) : (
             <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-amber-400/25 bg-[var(--naro-amber-soft)] text-sm font-semibold text-[var(--naro-amber-bright)]">
@@ -364,17 +368,20 @@ export function CharacterHeroCard({ character, startingChat, onStartChat }: Char
           )}
           <div className="flex min-w-0 flex-1 flex-col gap-0.5">
             <div className="flex items-center gap-1.5">
-              <span className="truncate text-sm font-semibold text-[var(--naro-text)]">
+              <span className="truncate text-sm font-semibold text-[var(--naro-text)] transition-colors group-hover:text-[var(--naro-amber-bright)]">
                 {character.creator.username}
               </span>
               <Badge tone="amber">Lv.{character.creator.creator_level ?? 1}</Badge>
             </div>
-            <span className="inline-flex items-center gap-1 text-xs tabular-nums text-[var(--naro-text-muted)]">
-              <Users className="h-3.5 w-3.5" aria-hidden="true" />
-              {formatCompactNumber(character.creator.follower_count ?? 0)} 位粉丝
-            </span>
+            <div className="flex items-center gap-1.5 text-xs text-[var(--naro-text-muted)]">
+              <span className="inline-flex items-center gap-1 tabular-nums">
+                <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                {formatCompactNumber(character.creator.follower_count ?? 0)} 位粉丝
+              </span>
+              <span className="text-[var(--naro-amber-bright)]/80">· 查看主页</span>
+            </div>
           </div>
-        </div>
+        </Link>
 
         {isSelfCreator ? (
           <div className="rounded-xl border border-white/[0.08] bg-white/[0.02] px-3 py-2 text-center text-xs text-[var(--naro-text-muted)]">

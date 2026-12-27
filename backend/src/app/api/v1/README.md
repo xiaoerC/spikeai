@@ -10,6 +10,7 @@
 - `[user.py:router]`：C 端用户资料查看、编辑与邀请统计路由。
 - `[wallet.py:router]`：C 端双币钱包余额、流水、每日签到与升序锁防死锁打赏路由。
 - `[character.py:router]`：角色市场筛选、防 IDOR 详情、CRUD、SillyTavern V2/V3 角色卡导入导出及点赞/收藏/评分/关注/评论/打赏路由。
+- `[community.py:router]`：社区排行榜、创作者公开主页、全站题材标签专题目录与公开系统预设广场只读路由。
 - `[upload.py:router]`：后端流式对象存储图片魔数上传与防目录穿越文件读取代理路由。
 - `[world_book.py:router]`：单轨世界书及词条 CRUD、SillyTavern JSON 导入导出与混合召回调测路由。
 - `[mod.py:router]`：Mod 广场、付费购买、激活权限校验与优先级矩阵重排路由。

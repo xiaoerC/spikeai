@@ -12,6 +12,7 @@ C 端前端网络通信、强类型 OpenAPI 接口客户端、结构化 SSE 流�
 - `[authApi.ts:loginClient]`: C 端登录、注册、Refresh 轮换、登出与改密接口封装。
 - `[userWalletApi.ts:fetchWalletBalance]`: 用户资料编辑、专属邀请统计、CSO 双币钱包余额、只追加资金流水与幂等每日签到接口封装。
 - `[characterApi.ts:fetchCharacters]`: 角色市场三态标签筛选、详情、CRUD、SillyTavern V2/V3 PNG/JSON 导入导出、序言安全预览及点赞/收藏/评分/关注/评论/打赏接口封装。
+- `[communityApi.ts:fetchCommunityLeaderboards]`: 社区角色/创作者排行榜、创作者公开主页、题材标签全目录与公开系统酒馆预设只读接口封装。
 - `[uploadApi.ts:uploadImageFile]`: 后端对象存储流式图片上传代理客户端。
 - `[chatSessionApi.ts:fetchChatSessions]`: 对话会话分页检索、创建、置顶/归档/重命名与删除接口封装。
 - `[chatWorkbenchApi.ts:fetchSessionMessages]`: 对话消息链、DAG 分支树操作（Fork/Switch/Truncate）、38 变量主控台、6-Tab 状态机、中止推流、公开模型目录与鉴权 TTS 合成客户端。

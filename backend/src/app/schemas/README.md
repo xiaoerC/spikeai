@@ -10,6 +10,7 @@
 - `[user.py:UserProfileData]`：C 端用户资料与邀请概览契约。
 - `[wallet.py:WalletBalanceData]`：C 端双币钱包余额、流水、每日签到与打赏契约。
 - `[character.py:CharacterListItem]`：角色市场、详情、互动、评论、打赏及 SillyTavern V2/V3 角色卡解析导入导出契约。
+- `[community.py:CommunityLeaderboardsData]`：社区角色/创作者排行榜、创作者公开主页、题材标签目录与公开系统酒馆预设契约。
 - `[upload.py:UploadImageData]`：后端对象存储流式图片上传响应契约。
 - `[world_book.py:WorldBookRecallResult]`：单轨世界书、词条、混合召回命中与 SillyTavern JSON 导入导出契约。
 - `[mod.py:ActiveModPatchSummary]`：Mod 广场、付费购买、激活权限矩阵与提示词补丁契约。

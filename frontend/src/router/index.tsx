@@ -17,6 +17,16 @@ const ChatWorkbenchPage = lazy(() =>
     default: mod.ChatWorkbenchPage,
   })),
 )
+const LeaderboardsPage = lazy(() =>
+  import('@/features/leaderboards/LeaderboardsPage').then((mod) => ({ default: mod.LeaderboardsPage })),
+)
+const TagsDirectoryPage = lazy(() =>
+  import('@/features/tags/TagsDirectoryPage').then((mod) => ({ default: mod.TagsDirectoryPage })),
+)
+const CreatorProfilePage = lazy(() =>
+  import('@/features/creators/CreatorProfilePage').then((mod) => ({ default: mod.CreatorProfilePage })),
+)
+const PlazaPage = lazy(() => import('@/features/plaza/PlazaPage').then((mod) => ({ default: mod.PlazaPage })))
 
 function withSuspense(Page: ComponentType) {
   return (
@@ -35,6 +45,10 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: withSuspense(MarketPage) },
       { path: 'characters/:characterId', element: withSuspense(CharacterDetailPage) },
+      { path: 'leaderboards', element: withSuspense(LeaderboardsPage) },
+      { path: 'tags', element: withSuspense(TagsDirectoryPage) },
+      { path: 'creators/:creatorId', element: withSuspense(CreatorProfilePage) },
+      { path: 'plaza', element: withSuspense(PlazaPage) },
       { path: 'studio', element: withSuspense(StudioPage) },
       { path: 'studio/:characterId', element: withSuspense(StudioPage) },
       { path: 'history', element: withSuspense(HistoryPage) },

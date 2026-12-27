@@ -1527,6 +1527,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/community/creators/{creator_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取创作者公开主页与代表作品
+         * @description 查询创作者公开资料、真实粉丝数、关注态及全部已上架作品。
+         */
+        get: operations["get_creator_public_profile_api_v1_community_creators__creator_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/leaderboards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取社区角色热度榜、畅聊榜与创作者榜
+         * @description 实时从 PostgreSQL 聚合角色与创作者多维度榜单。
+         */
+        get: operations["get_community_leaderboards_api_v1_community_leaderboards_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/presets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 公开浏览系统内置酒馆预设广场
+         * @description 只读返回全部已启用的系统级酒馆预设。
+         */
+        get: operations["list_public_system_presets_api_v1_community_presets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/community/tags": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 获取全站题材专题与热门标签目录
+         * @description 实时统计全部公开角色的题材分类与热门标签作品分布。
+         */
+        get: operations["get_community_tags_directory_api_v1_community_tags_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/health": {
         parameters: {
             query?: never;
@@ -5935,6 +6015,50 @@ export interface components {
              */
             request_id?: string | null;
         };
+        /** ApiResponse[CommunityLeaderboardsData] */
+        ApiResponse_CommunityLeaderboardsData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["CommunityLeaderboardsData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[CommunityTagsDirectoryData] */
+        ApiResponse_CommunityTagsDirectoryData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["CommunityTagsDirectoryData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
         /** ApiResponse[ControlPanelData] */
         ApiResponse_ControlPanelData_: {
             /**
@@ -5945,6 +6069,28 @@ export interface components {
             code?: number;
             /** @description 业务响应数据载荷 */
             data?: components["schemas"]["ControlPanelData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[CreatorPublicProfileData] */
+        ApiResponse_CreatorPublicProfileData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["CreatorPublicProfileData"] | null;
             /**
              * Message
              * @description 响应消息描述
@@ -6520,6 +6666,28 @@ export interface components {
             code?: number;
             /** @description 业务响应数据载荷 */
             data?: components["schemas"]["PublicLLMModelListData"] | null;
+            /**
+             * Message
+             * @description 响应消息描述
+             * @default ok
+             */
+            message?: string;
+            /**
+             * Request Id
+             * @description 请求链路追踪 ID
+             */
+            request_id?: string | null;
+        };
+        /** ApiResponse[PublicTavernPresetListData] */
+        ApiResponse_PublicTavernPresetListData_: {
+            /**
+             * Code
+             * @description 业务状态码, 0 表示成功
+             * @default 0
+             */
+            code?: number;
+            /** @description 业务响应数据载荷 */
+            data?: components["schemas"]["PublicTavernPresetListData"] | null;
             /**
              * Message
              * @description 响应消息描述
@@ -8712,6 +8880,120 @@ export interface components {
             preset_id?: string | null;
         };
         /**
+         * CommunityCategoryItem
+         * @description 题材分类专题聚合项。
+         */
+        CommunityCategoryItem: {
+            /**
+             * Category
+             * @description 分类标识
+             */
+            category: string;
+            /**
+             * Character Count
+             * @description 公开作品数量
+             * @default 0
+             */
+            character_count?: number;
+            /**
+             * Sample Character Name
+             * @description 代表作品角色名
+             * @default
+             */
+            sample_character_name?: string;
+            /**
+             * Sample Cover Url
+             * @description 代表作品海报封面地址
+             * @default
+             */
+            sample_cover_url?: string;
+            /**
+             * Total Chats
+             * @description 该题材累计对话数
+             * @default 0
+             */
+            total_chats?: number;
+        };
+        /**
+         * CommunityLeaderboardsData
+         * @description 社区角色榜与创作者榜综合聚合响应。
+         */
+        CommunityLeaderboardsData: {
+            /**
+             * Chat Characters
+             * @description 按累计对话数降序排列的畅聊榜
+             */
+            chat_characters?: components["schemas"]["CharacterListItem"][];
+            /**
+             * Generated At
+             * Format: date-time
+             * @description 榜单生成时间 (UTC)
+             */
+            generated_at: string;
+            /**
+             * Hot Characters
+             * @description 按综合热度降序排列的角色榜
+             */
+            hot_characters?: components["schemas"]["CharacterListItem"][];
+            /**
+             * Period
+             * @description 榜单时间维度 (all / week / month)
+             * @default all
+             * @enum {string}
+             */
+            period?: "all" | "week" | "month";
+            /**
+             * Top Creators
+             * @description 按综合影响力排列的创作者榜
+             */
+            top_creators?: components["schemas"]["CreatorLeaderboardItem"][];
+        };
+        /**
+         * CommunityTagItem
+         * @description 热门标签专题聚合项。
+         */
+        CommunityTagItem: {
+            /**
+             * Character Count
+             * @description 包含该标签的公开作品数
+             * @default 0
+             */
+            character_count?: number;
+            /**
+             * Sample Cover Url
+             * @description 代表作品海报封面地址
+             * @default
+             */
+            sample_cover_url?: string;
+            /**
+             * Tag
+             * @description 标签名称
+             */
+            tag: string;
+        };
+        /**
+         * CommunityTagsDirectoryData
+         * @description 全站题材专题与热门标签全目录聚合响应。
+         */
+        CommunityTagsDirectoryData: {
+            /**
+             * Categories
+             * @description 各题材分类作品统计与代表封面
+             */
+            categories?: components["schemas"]["CommunityCategoryItem"][];
+            /**
+             * Tags
+             * @description 全站公开标签按热度降序列表
+             */
+            tags?: components["schemas"]["CommunityTagItem"][];
+            /**
+             * Total Published Characters
+             * @description 全站公开角色卡总数
+             * @default 0
+             */
+            total_published_characters?: number;
+        };
+        /**
          * ControlPanelData
          * @description 会话级 38 变量主控台、玩家人设与记忆块配置响应载荷。
          */
@@ -8837,6 +9119,165 @@ export interface components {
             title?: string | null;
             /** User Name */
             user_name?: string | null;
+        };
+        /**
+         * CreatorLeaderboardItem
+         * @description 创作者排行榜单项 (基于真实角色卡、粉丝与打赏流水聚合)。
+         */
+        CreatorLeaderboardItem: {
+            /**
+             * Avatar Url
+             * @description 创作者头像地址
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Bio
+             * @description 创作者简介
+             * @default
+             */
+            bio?: string;
+            /**
+             * Character Count
+             * @description 公开角色卡总数
+             * @default 0
+             */
+            character_count?: number;
+            /**
+             * Creator Level
+             * @description 创作者等级
+             * @default 1
+             */
+            creator_level?: number;
+            /**
+             * Follower Count
+             * @description 真实粉丝关注数
+             * @default 0
+             */
+            follower_count?: number;
+            /**
+             * Hot Score Sum
+             * @description 名下角色综合热度总和
+             * @default 0
+             */
+            hot_score_sum?: number;
+            /**
+             * Total Chats
+             * @description 名下公开角色累计对话数
+             * @default 0
+             */
+            total_chats?: number;
+            /**
+             * Total Tips
+             * @description 名下公开角色累计获赏额
+             * @default 0
+             */
+            total_tips?: number;
+            /**
+             * User Id
+             * Format: uuid
+             * @description 创作者用户 ID
+             */
+            user_id: string;
+            /**
+             * Username
+             * @description 创作者昵称
+             */
+            username: string;
+        };
+        /**
+         * CreatorPublicProfileData
+         * @description 创作者公开主页完整档案与代表作品。
+         */
+        CreatorPublicProfileData: {
+            /**
+             * Avatar Url
+             * @description 创作者头像地址
+             * @default
+             */
+            avatar_url?: string;
+            /**
+             * Bio
+             * @description 创作者个人简介
+             * @default
+             */
+            bio?: string;
+            /**
+             * Character Count
+             * @description 公开上架角色卡数
+             * @default 0
+             */
+            character_count?: number;
+            /**
+             * Characters
+             * @description 创作者已公开发布的角色卡列表
+             */
+            characters?: components["schemas"]["CharacterListItem"][];
+            /**
+             * Creator Level
+             * @description 创作者等级
+             * @default 1
+             */
+            creator_level?: number;
+            /**
+             * Follower Count
+             * @description 真实粉丝关注数
+             * @default 0
+             */
+            follower_count?: number;
+            /**
+             * Is Following
+             * @description 当前访问者是否已关注该创作者
+             * @default false
+             */
+            is_following?: boolean;
+            /**
+             * Joined At
+             * Format: date-time
+             * @description 注册加入时间 (UTC)
+             */
+            joined_at: string;
+            /**
+             * Player Level
+             * @description 玩家等级
+             * @default 1
+             */
+            player_level?: number;
+            /**
+             * Total Chats
+             * @description 累计被对话次数
+             * @default 0
+             */
+            total_chats?: number;
+            /**
+             * Total Likes
+             * @description 累计获赞数
+             * @default 0
+             */
+            total_likes?: number;
+            /**
+             * Total Messages
+             * @description 累计产生消息轮次
+             * @default 0
+             */
+            total_messages?: number;
+            /**
+             * Total Tips
+             * @description 累计获赏总额
+             * @default 0
+             */
+            total_tips?: number;
+            /**
+             * User Id
+             * Format: uuid
+             * @description 创作者用户 ID
+             */
+            user_id: string;
+            /**
+             * Username
+             * @description 创作者展示昵称
+             */
+            username: string;
         };
         /** @enum {string} */
         CurrencyType: "star" | "moon";
@@ -10713,6 +11154,17 @@ export interface components {
              * @default 0
              */
             total?: number;
+        };
+        /**
+         * PublicTavernPresetListData
+         * @description 公开系统酒馆预设广场只读响应。
+         */
+        PublicTavernPresetListData: {
+            /**
+             * Items
+             * @description 全部启用态系统内置酒馆预设
+             */
+            items?: components["schemas"]["TavernPresetData"][];
         };
         /**
          * QuestItem
@@ -16171,6 +16623,109 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_creator_public_profile_api_v1_community_creators__creator_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                creator_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CreatorPublicProfileData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_community_leaderboards_api_v1_community_leaderboards_get: {
+        parameters: {
+            query?: {
+                period?: "all" | "week" | "month";
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CommunityLeaderboardsData_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_public_system_presets_api_v1_community_presets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_PublicTavernPresetListData_"];
+                };
+            };
+        };
+    };
+    get_community_tags_directory_api_v1_community_tags_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ApiResponse_CommunityTagsDirectoryData_"];
                 };
             };
         };

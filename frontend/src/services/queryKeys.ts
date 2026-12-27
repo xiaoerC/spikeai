@@ -36,6 +36,11 @@ export const queryKeys = {
     params ? (['mods', 'list', params] as const) : (['mods', 'list'] as const),
   activeMods: () => ['mods', 'active'] as const,
   presets: () => ['tavern', 'presets'] as const,
+  publicSystemPresets: () => ['community', 'presets'] as const,
+  leaderboards: (period?: string) =>
+    period ? (['community', 'leaderboards', period] as const) : (['community', 'leaderboards'] as const),
+  creatorProfile: (creatorId: string) => ['community', 'creator', creatorId] as const,
+  tagsDirectory: () => ['community', 'tags'] as const,
   llmModels: () => ['llm', 'models'] as const,
   ttsVoices: () => ['tts', 'voices'] as const,
 } as const

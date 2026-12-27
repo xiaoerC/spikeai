@@ -10,6 +10,7 @@
 - `[card_codec_service.py:parse_character_card_png]`：SillyTavern V2/V3 PNG (`tEXt`/`iTXt`) 与 JSON 无损编解码、像素/Chunk 防炸弹护栏与安全序言预览。
 - `[character_service.py:CharacterService]`：角色市场多维筛选、防 IDOR 详情、CRUD、审核态守卫及导入单轨世界书/导出角色卡服务。
 - `[character_interaction_service.py:CharacterInteractionService]`：角色卡点赞、收藏、评分、关注创作者、评论及复用 CSO 账本的打赏服务。
+- `[community_service.py:CommunityService]`：实时 SQL 聚合社区榜单、创作者公开档案、全站题材标签目录与公开系统预设服务。
 - `[mod_service.py:ModService]`：Mod 广场检索、创作者 CRUD、发布状态机与跨切片激活补丁重导出。
 - `[mod_activation_service.py:ModActivationService]`：付费 Mod 升序双锁 90/10 购买、凭证强校验激活、优先级矩阵重排与多锚点补丁聚合。
 - `[tree_service.py:get_branch_ancestor_chain]`：基于递归 CTE 的 DAG 剧情树祖先链查询、React Flow 拓扑构建与分支 Fork/Truncate/Switch 服务。

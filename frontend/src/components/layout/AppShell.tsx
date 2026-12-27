@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import {
+  BookOpen,
   Coins,
   Compass,
   History,
@@ -13,6 +14,8 @@ import {
   Search,
   Settings,
   Sparkles,
+  Tags,
+  Trophy,
   User,
 } from 'lucide-react'
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
@@ -39,6 +42,12 @@ const NAV_ITEMS: ReadonlyArray<NavItem> = [
   { id: 'studio', label: '创作', path: '/studio', icon: <Sparkles className="h-4 w-4" aria-hidden="true" /> },
   { id: 'history', label: '历史', path: '/history', icon: <History className="h-4 w-4" aria-hidden="true" /> },
   { id: 'profile', label: '我的', path: '/profile', icon: <User className="h-4 w-4" aria-hidden="true" /> },
+]
+
+const DISCOVERY_NAV_ITEMS: ReadonlyArray<NavItem> = [
+  { id: 'leaderboards', label: '榜单', path: '/leaderboards', icon: <Trophy className="h-4 w-4" aria-hidden="true" /> },
+  { id: 'tags', label: '题材', path: '/tags', icon: <Tags className="h-4 w-4" aria-hidden="true" /> },
+  { id: 'plaza', label: '设定广场', path: '/plaza', icon: <BookOpen className="h-4 w-4" aria-hidden="true" /> },
 ]
 
 function isNavItemActive(pathname: string, itemPath: string): boolean {
@@ -242,6 +251,42 @@ export function AppShell() {
                 </Button>
               )
             })}
+            <div className="my-1.5 border-t border-white/[0.06] pt-2">
+              <div
+                className={cn(
+                  'hidden px-3 pb-1 text-[10px] font-medium tracking-wider text-[var(--naro-text-muted)]',
+                  !effectiveSidebarCollapsed && 'xl:block',
+                )}
+              >
+                社区探索
+              </div>
+              <div className="flex flex-col gap-1">
+                {DISCOVERY_NAV_ITEMS.map((item) => {
+                  const active = isNavItemActive(location.pathname, item.path)
+                  return (
+                    <Button
+                      key={item.id}
+                      variant="subtle"
+                      size="md"
+                      aria-label={item.label}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={() => navigate(item.path)}
+                      className={cn(
+                        'h-9 w-full justify-center px-2.5',
+                        !effectiveSidebarCollapsed && 'xl:justify-start xl:px-3',
+                        active &&
+                          'border border-amber-400/25 bg-[var(--naro-amber-soft)] text-[var(--naro-amber-bright)] hover:bg-amber-500/20',
+                      )}
+                    >
+                      {item.icon}
+                      <span className={cn('hidden truncate text-xs', !effectiveSidebarCollapsed && 'xl:inline')}>
+                        {item.label}
+                      </span>
+                    </Button>
+                  )
+                })}
+              </div>
+            </div>
           </nav>
 
           <div className="flex flex-col gap-2 border-t border-white/[0.06] p-2.5">

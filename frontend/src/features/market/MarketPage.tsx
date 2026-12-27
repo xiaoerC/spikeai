@@ -50,14 +50,17 @@ export function MarketPage() {
 
   const urlKeyword = searchParams.get('q') ?? ''
   const urlTag = searchParams.get('tag')?.trim() ?? ''
+  const urlCategory = searchParams.get('category')?.trim() ?? ''
   const [searchInput, setSearchInput] = useState(urlKeyword)
   const [debouncedKeyword, setDebouncedKeyword] = useState(urlKeyword.trim())
-  const [filters, setFilters] = useState<M.MarketFilterState>(() =>
-    M.createInitialMarketFilters(useUiStore.getState().preferences.contentZone, urlTag),
-  )
+  const [filters, setFilters] = useState<M.MarketFilterState>(() => ({
+    ...M.createInitialMarketFilters(useUiStore.getState().preferences.contentZone, urlTag),
+    category: urlCategory,
+  }))
   const [tagSheetOpen, setTagSheetOpen] = useState(false)
   const [quickChattingId, setQuickChattingId] = useState<string | null>(null)
   const lastUrlTagRef = useRef(urlTag)
+  const lastUrlCategoryRef = useRef(urlCategory)
   const lastZoneRef = useRef(contentZone)
 
   const updateFilters = (patch: Partial<M.MarketFilterState>) => setFilters((prev) => ({ ...prev, ...patch }))
@@ -76,7 +79,11 @@ export function MarketPage() {
       lastUrlTagRef.current = urlTag
       if (urlTag) setFilters((prev) => M.mergeUrlTagIntoFilters(prev, urlTag))
     }
-  }, [urlKeyword, urlTag])
+    if (urlCategory !== lastUrlCategoryRef.current) {
+      lastUrlCategoryRef.current = urlCategory
+      setFilters((prev) => ({ ...prev, category: urlCategory }))
+    }
+  }, [urlKeyword, urlTag, urlCategory])
 
   useEffect(() => {
     if (contentZone === lastZoneRef.current) return
