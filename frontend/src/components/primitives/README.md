@@ -8,17 +8,13 @@ C 端暗夜暖金设计系统的底层交互原语目录。
 
 - `[Button.tsx:Button]`: 全站唯一允许包裹原生 `<button data-raw-allowed>` 的按钮原语，提供纯白高亮 `primary`、暖金 `amber`、暗夜玻璃 `ghost`、`subtle` 与 `danger` 变体。
 - `[AdaptiveSheet.tsx:AdaptiveSheet]`: 四断点自适应面板原语（`>= 768px` 渲染 Radix Dialog 居中弹窗或右侧玻璃抽屉，`< 768px` 渲染 Vaul 手势 BottomSheet），同时导出 `[AdaptiveSheet.tsx:useMediaQuery]` 媒体查询 Hook。
+- `[Input.tsx:Input]`: 暗夜暖金表单输入、多行文本 `[Input.tsx:Textarea]`、下拉选择 `[Input.tsx:Select]` 与字段标签 `[Input.tsx:FieldLabel]` 原语。
+- `[Card.tsx:SurfaceCard]`: 暗夜浮层卡片容器、状态徽标 `[Card.tsx:Badge]`、加载骨架 `[Card.tsx:Skeleton]` 与统一空态 `[Card.tsx:EmptyState]` 原语。
+- `[ConfirmDialog.tsx:ConfirmDialog]`: 基于 `AdaptiveSheet` 的破坏性操作二次确认原语，彻底替代原生 `window.confirm`。
+- `[SafeHtml.tsx:SafeHtml]`: 优先使用原生 Sanitizer API 并平滑回退严格白名单 `DOMPurify` Fragment 的轻量富文本安全渲染容器。
 
 ## 核心不变量
 
 - `Button` 显式声明 `type="button"` 默认值，杜绝表单内误触提交。
 - `useMediaQuery` 在卸载时必定注销 `matchMedia` 监听，无内存泄漏。
-
-## 副作用
-
-- `useMediaQuery` 监听浏览器 `window.matchMedia` 视口断点变化；Radix Dialog 与 Vaul Drawer 在打开时挂载 Portal 并锁定背景滚动。
-
-## 验证方式
-
-- `pnpm --filter @spikeai/frontend run lint:ui`
-- `pnpm --filter @spikeai/frontend run check:biome`
+- `SafeHtml` 零裸 `dangerouslySetInnerHTML`，严禁注入 `<script>`、`<iframe>`、`style` 与内联事件。

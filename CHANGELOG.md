@@ -7,6 +7,11 @@
 ## [Unreleased]
 
 ### Added
+- **Phase 3 · C 端 React 19 四断点自适应壳层与社区核心闭环 (`frontend/`)**：
+  - 完善暗夜暖金基础交互原语（`Input`、`Textarea`、`Select`、`Badge`、`SurfaceCard`、`Skeleton`、`EmptyState`、`ConfirmDialog`、`SafeHtml` 优先原生 Sanitizer API 回退严格白名单 `DOMPurify` Fragment）与全量消费 `@spikeai/api-types` 的强类型业务 API 层（含 401 单飞静默刷新与 `Idempotency-Key` 幂等保护）。
+  - 升级四断点 `AppShell`（Mobile 底部 5-Tab + 安全区、Tablet 64px 图标轨、Desktop 224px 可折叠侧栏、`/` 全局快捷搜索与登录态星元余额徽标）与全局自适应 `<AuthModal />`（登录、邀请码注册、全端吊销改密，零硬编码凭据）。
+  - 落地 3:4 电影感角色广场（`@container` 海报卡片、三态标签筛选器、分类/排序/关注筛选）、双栏角色详情页（`<SafeHtml>` 序言、备用开场白开聊、点赞/收藏/评分/真实粉丝数关注、90/10 打赏弹窗与楼中楼评论）、双栏实时预览角色创作工坊（流式代理封面上传、SillyTavern V2/V3 PNG/JSON 导入导出、个人作品抽屉）、历史对话中心及均衡 Bento Grid 个人与 CSO 钱包中心（7 天连续签到与不可变流水账本）。
+  - 补充 22 项前端 Vitest 单测并通过三视口（`390×844` / `768×1024` / `1440×900`）Playwright 零横向溢出实测。
 - **Phase 2 · 后端核心叙事与内容全领域引擎及管理后台运营 API（迁移 `0002`）**：
   - 新增 18 张业务表（全站共 29 张核心表 + 2 张 RBAC 多对多关联表）与可逆单轨 Alembic 迁移 `0002_narrative_and_content_tables.py`（含 `world_book_entries` 的 `pgvector` HNSW 余弦部分索引与运行时账号 DML 授权）。
   - 落地 SillyTavern V2/V3 PNG (`tEXt`/`iTXt`) 与 JSON 无损编解码、像素/Chunk 防炸弹保护、防 IDOR 角色市场/互动/打赏及流式图片代理。

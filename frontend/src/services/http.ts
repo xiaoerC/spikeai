@@ -3,11 +3,13 @@ import type { ApiResponseEnvelope, ApiSchema } from '@/types/api'
 
 const CSRF_HEADER_NAME = 'X-SpikeAI-Requested-With'
 const CSRF_HEADER_VALUE = 'fetch'
+const REFRESH_ENDPOINT_SUFFIX = '/auth/refresh'
 
 const STATUS_FALLBACK_MESSAGES: Record<number, string> = {
   401: '登录态已失效，请重新登录',
   403: '当前账号无权执行该操作',
   404: '请求的资源不存在',
+  409: '资源状态冲突，请刷新后重试',
   422: '请求参数校验失败',
   429: '请求过于频繁，请稍后再试',
   502: '网关服务异常，请稍后重试',
@@ -29,8 +31,14 @@ export class ApiBusinessError extends Error {
   }
 }
 
+interface RetryableRequestConfig extends InternalAxiosRequestConfig {
+  _retriedAfterRefresh?: boolean
+}
+
 let inMemoryAccessToken: string | null = null
 let unauthorizedHandler: (() => void) | null = null
+let tokenRefreshHandler: (() => Promise<string | null>) | null = null
+let inflightRefreshPromise: Promise<string | null> | null = null
 
 /** 读取当前内存态 Bearer 访问令牌。 */
 export function getAccessToken(): string | null {
@@ -50,6 +58,11 @@ export function clearAccessToken(): void {
 /** 注册全局 401 鉴权失效回调。 */
 export function setUnauthorizedHandler(handler: () => void): void {
   unauthorizedHandler = handler
+}
+
+/** 注册 401 令牌静默刷新回调（并发 401 合并为单次刷新请求）。 */
+export function setTokenRefreshHandler(handler: (() => Promise<string | null>) | null): void {
+  tokenRefreshHandler = handler
 }
 
 function isApiResponseEnvelope(payload: unknown): payload is ApiResponseEnvelope<unknown> {
@@ -96,9 +109,14 @@ export function extractErrorMessage(error: unknown, fallback = '请求失败，�
   return fallback
 }
 
+/** 构造携带 `Idempotency-Key` 的请求头配置片段。 */
+export function withIdempotencyHeader(idempotencyKey: string): Record<string, string> {
+  return { 'Idempotency-Key': idempotencyKey }
+}
+
 /**
  * C 端统一 Axios HTTP 实例。
- * 自动注入 Bearer 令牌、解包 `ApiResponseEnvelope` 并在 `code !== 0` 时拒绝请求。
+ * 自动注入 Bearer 令牌、解包 `ApiResponseEnvelope` 并在 401 时执行单飞 Refresh 重试。
  */
 export const http = axios.create({
   baseURL: '/api/v1',
@@ -120,6 +138,18 @@ http.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   return config
 })
 
+async function runSingleFlightRefresh(): Promise<string | null> {
+  if (!tokenRefreshHandler) {
+    return null
+  }
+  if (!inflightRefreshPromise) {
+    inflightRefreshPromise = tokenRefreshHandler().finally(() => {
+      inflightRefreshPromise = null
+    })
+  }
+  return inflightRefreshPromise
+}
+
 http.interceptors.response.use(
   (response: AxiosResponse) => {
     const payload: unknown = response.data
@@ -136,8 +166,21 @@ http.interceptors.response.use(
     }
     return response
   },
-  (error: AxiosError) => {
-    if (error.response?.status === 401) {
+  async (error: AxiosError) => {
+    const originalConfig = error.config as RetryableRequestConfig | undefined
+    const isUnauthorized = error.response?.status === 401
+    const isRefreshReq = Boolean(originalConfig?.url?.includes(REFRESH_ENDPOINT_SUFFIX))
+
+    if (isUnauthorized && originalConfig && !originalConfig._retriedAfterRefresh && !isRefreshReq) {
+      originalConfig._retriedAfterRefresh = true
+      const nextToken = await runSingleFlightRefresh()
+      if (nextToken) {
+        originalConfig.headers.Authorization = `Bearer ${nextToken}`
+        return http.request(originalConfig)
+      }
+    }
+
+    if (isUnauthorized) {
       clearAccessToken()
       unauthorizedHandler?.()
     }
@@ -146,22 +189,30 @@ http.interceptors.response.use(
 )
 
 /**
- * 探测后端存活状态（`GET /api/v1/health`）。
- *
- * @example
- * const health = await fetchHealth(controller.signal)
+ * 触发浏览器二进制文件下载并自动释放对象 URL。
  */
+export function triggerBlobDownload(blob: Blob, filename: string): void {
+  const objectUrl = URL.createObjectURL(blob)
+  try {
+    const anchor = document.createElement('a')
+    anchor.href = objectUrl
+    anchor.download = filename
+    anchor.rel = 'noopener'
+    document.body.appendChild(anchor)
+    anchor.click()
+    anchor.remove()
+  } finally {
+    URL.revokeObjectURL(objectUrl)
+  }
+}
+
+/** 探测后端存活状态（`GET /api/v1/health`）。 */
 export async function fetchHealth(signal?: AbortSignal): Promise<ApiSchema<'HealthData'>> {
   const response = await http.get<ApiSchema<'HealthData'>>('/health', { signal })
   return response.data
 }
 
-/**
- * 探测后端就绪与基础设施连通状态（`GET /api/v1/ready`）。
- *
- * @example
- * const ready = await fetchReady(controller.signal)
- */
+/** 探测后端就绪与基础设施连通状态（`GET /api/v1/ready`）。 */
 export async function fetchReady(signal?: AbortSignal): Promise<ApiSchema<'ReadyData'>> {
   const response = await http.get<ApiSchema<'ReadyData'>>('/ready', { signal })
   return response.data
